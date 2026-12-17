@@ -224,10 +224,17 @@ public final class Components {
     }
 
     public static @NotNull Component player(@NotNull CommandSourceStack source, @NotNull ServerPlayer player) {
+        MutableComponent displayName = player.getDisplayName().copy();
+        if (displayName.getStyle().getColor() == null) {
+            displayName.withColor(HelpfulCommands.styleManager().getColor(StyleColor.PRIMARY).getValue());
+        }
+
         return Component.empty()
-                .append(Component.object(new PlayerSprite(ResolvableProfile.createResolved(player.getGameProfile()), true)))
+                .append(Component.object(
+                        new PlayerSprite(ResolvableProfile.createResolved(player.getGameProfile()), true))
+                )
                 .append(" ")
-                .append(player.getDisplayName().copy());
+                .append(displayName);
     }
 
     public static @NotNull Component player(@NotNull CommandSourceStack source, @NotNull String playerName) {
