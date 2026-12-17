@@ -1,78 +1,62 @@
 package com.expecticament.helpfulcommands.command.world;
 
-import com.expecticament.helpfulcommands.command.HelpfulCommandsCommand;
-import com.expecticament.helpfulcommands.manager.ModCommandManager;
-import com.expecticament.helpfulcommands.manager.StylingManager;
-import com.expecticament.helpfulcommands.manager.translation.ComponentBuilder;
-import com.expecticament.helpfulcommands.permission.ModPermissions;
-import com.expecticament.helpfulcommands.style.HelpfulCommandsStyle;
-import com.expecticament.helpfulcommands.util.PermissionsUtil;
-import com.expecticament.helpfulcommands.util.ServerLevelUtil;
-import com.expecticament.helpfulcommands.util.StylingUtil;
+import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.Components;
+import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
-public class LightningCommand extends HelpfulCommandsCommand {
-    public LightningCommand(ModCommandManager.ModCommand modCommand) {
-        super(modCommand);
+public final class LightningCommand extends BaseCommand {
+    private static final PermissionCheck LIGHTNING = HcPermissions.require("command.lightning", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck LIGHTNING_POSITION = HcPermissions.require("command.lightning.position", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck LIGHTNING_ENTITY = HcPermissions.require("command.lightning.entity", PermissionLevel.GAMEMASTERS);
+
+    public LightningCommand(@NotNull HcCommand hcCommand) {
+        super(hcCommand, LIGHTNING);
     }
 
     @Override
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection commandSelection) {
-        ModCommandManager.ModCommand modCommand = getModCommand();
-
-        dispatcher.register(Commands.literal(modCommand.getName())
-                .requires(this::canExecute)
+    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+        argumentBuilder
                 .then(Commands.argument("position", Vec3Argument.vec3())
-                        .requires(src -> PermissionsUtil.hasPermission(src, ModPermissions.Permission.COMMAND_LIGHTNING_POSITION))
-                        .executes(ctx -> executePosition(ctx, Vec3Argument.getVec3(ctx, "position")))
+                        .requires(Commands.hasPermission(LIGHTNING_POSITION))
+                        .executes(ctx -> execute(ctx, Vec3Argument.getVec3(ctx, "position")))
                 )
-                .then(Commands.argument("entity", EntityArgument.entity())
-                        .requires(src -> PermissionsUtil.hasPermission(src, ModPermissions.Permission.COMMAND_LIGHTNING_ENTITY))
-                        .executes(ctx -> executeTarget(ctx, EntityArgument.getEntity(ctx, "entity")))
-                )
-        );
+                .then(Commands.argument("target", EntityArgument.entity())
+                        .requires(Commands.hasPermission(LIGHTNING_ENTITY))
+                        .executes(ctx -> execute(ctx, EntityArgument.getEntity(ctx, "target").position()))
+                );
     }
 
-    @Override
-    protected boolean checkBaseCommandRequirements(CommandSourceStack source) {
-        return PermissionsUtil.hasPermission(source, ModPermissions.Permission.COMMAND_LIGHTNING);
-    }
+    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull Vec3 position) {
+        CommandSourceStack source = ctx.getSource();
+        ServerLevel level = source.getLevel();
 
-    private int executePosition(CommandContext<CommandSourceStack> ctx, Vec3 position) {
-        CommandSourceStack src = ctx.getSource();
+        LightningBolt lightningBolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
+        lightningBolt.setPos(position.x(), position.y(), position.z());
+        level.addFreshEntity(lightningBolt);
 
-        validateAnySource(src);
-
-        ServerLevel serverLevel = src.getLevel();
-
-
-        LightningBolt livingEntity = new LightningBolt(EntityTypes.LIGHTNING_BOLT, serverLevel);
-        livingEntity.setPos(position.x(), position.y(), position.z());
-        serverLevel.addFreshEntity(livingEntity);
-
-        HelpfulCommandsStyle.TextStyles textStyles = StylingManager.getCurrentStyle().getTextStyles();
-        ComponentBuilder componentBuilder = new ComponentBuilder(src);
-        componentBuilder.setStyle(textStyles.getSuccess());
-        componentBuilder.appendTranslatable("commands.helpfulcommands.lightning", StylingUtil.getLocationText(position, ServerLevelUtil.getLevelLocation(serverLevel)));
-
-        src.sendSuccess(componentBuilder::build, true);
+        Component location = Components.location(source, position, level.dimension());
+        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.lightning", location), true);
 
         return Command.SINGLE_SUCCESS;
-    }
-
-    private int executeTarget(CommandContext<CommandSourceStack> ctx, Entity entity) {
-        return executePosition(ctx, entity.position());
     }
 }

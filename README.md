@@ -1,33 +1,98 @@
-<img alt="helpfulCommandsHeader" src="https://helpfulcommands.expecticament.com/img/header.png"></img>
-<br>
-
-A feature-rich Minecraft mod that adds many useful commands. Improve server management and give your players more fun and possibilities, or optimize your singleplayer experience - Helpful Commands works in both environments. The output is interactive and informative. It supports [LuckPerms](https://luckperms.net), and the mod is easy to configure. Commands support selectors, so you can use them on other players or entities.
-
-***
+<p align="center">
+    <img alt="Helpful Commands Banner" src="assets/banner.png">
+</p>
 
 <p align="center">
-<a href="https://helpfulcommands.expecticament.com"><img alt="documentation" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/ghpages_vector.svg"></a>
-<a href="https://github.com/Expecticament/helpful-commands"><img alt="github" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/available/github_vector.svg"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/helpful-commands"><img alt="curseforge" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/available/curseforge_vector.svg"></a>
-<a href="https://modrinth.com/mod/helpful-commands"><img alt="modrinth" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/available/modrinth_vector.svg"></a>
-<a href="https://ko-fi.com/expecticament"><img alt="kofi" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/donate/kofi-singular_vector.svg"></a>
+  <strong>A feature-rich Minecraft mod that adds useful commands to improve gameplay and server management.<br>Interactive and easy to configure, with flexible permission support.</strong>
+</p>
+
+<p align="center">
+    <a href="https://helpfulcommands.expecticament.com"><img alt="documentation" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/ghpages_vector.svg"></a>
+    <a href="https://github.com/expecticament/helpful-commands"><img alt="github" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/available/github_vector.svg"></a>
+    <a href="https://modrinth.com/mod/helpful-commands"><img alt="modrinth" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/available/modrinth_vector.svg"></a>
+    <a href="https://www.curseforge.com/minecraft/mc-mods/helpful-commands"><img alt="curseforge" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/available/curseforge_vector.svg"></a>
+    <a href="https://ko-fi.com/expecticament"><img alt="kofi" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy-minimal/donate/kofi-singular_vector.svg"></a>
 </p>
 
 ***
 
-## «✨» Features
-* **Lots of new commands:** everything from social and fun commands to powerful management tools - all toggleable, with flexible permission control
-* **Warps and homes:** create server warps and let players set custom homes - with configurable limits
-* **Interactive menus and output:** hover highlighted text for more details, or click to perform certain actions
-* **Selectors:** use commands on other players or entities, not just yourself
-* **Flexible permissions:** compatible with [LuckPerms](https://luckperms.net). Control permissions for command arguments as well as whole commands
-* **Easy configuration:** configure the mod in-game with tooltips and intuitive interactive buttons
-* **Server-side:** no client installation required - players get all features just by joining a modded server
+## ✨ Features
 
-## «📖» Documentation
-Check out the mod’s documentation [here](https://helpfulcommands.expecticament.com/). There you'll find detailed information about the mod, including all its features and commands.
+- **Lots of new commands:** everything from social and fun commands to powerful management tools.
+- **Interactive feedback:** hover over highlighted text for additional information or click to perform actions.
+- **Flexible permissions:** control access to individual commands and arguments.
+- **Entity selectors:** target individual players or other entities.
+- **Warps:** create, manage and restrict access to teleportation points.
+- **Inventory management:** view and edit inventories and Ender Chests, even when players are offline.
+- **Modules:** enable or disable groups of features.
+- **In-game configuration:** customize settings and adjust limits directly in-game.
+- **Server-side:** players can join your server without installing the mod.
 
-## «💻» Source Code & Contribution
-In Branches, select a version of the game for which you want to see the source code.
+## 📦 Installation
 
-Feel free to suggest any changes you believe would improve the mod. Use the [Issues](https://github.com/Expecticament/helpful-commands/issues) page to report bugs or submit feature ideas.
+| Mod loader  | Required dependencies  |
+|---|---|
+| Fabric | [Fabric API](https://modrinth.com/mod/fabric-api) |
+| NeoForge | None |
+
+- **Singleplayer:** place the mod in your client's `mods` folder.
+- **Server:** place the mod in your server's `mods` folder. Players don't need to install it.
+
+You can download the mod from [Modrinth](https://modrinth.com/mod/helpful-commands), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/helpful-commands), or [GitHub Releases](https://github.com/expecticament/helpful-commands/releases).
+
+## ⌨️ Commands
+
+Use `/hc commands` to browse available commands in-game, view descriptions and aliases.
+
+| Category | Commands |
+|---|---|
+| General | `/helpfulcommands` (`/hc`) |
+| Abilities | `/fly`, `/god`, `/speed`, `/reach` |
+| Inventory | `/disenchant`, `/echest`, `/hat`, `/invsee`, `/rename`, `/repair`, `/smelt` |
+| Teleportation | `/deathpos`, `/dimension`, `/jump`, `/spawn`, `/warp`, `/warps` |
+| Entities | `/coords`, `/dmg`, `/extinguish`, `/feed`, `/gm`, `/heal`, `/ignite`, `/near` |
+| World | `/killitems`, `/day`, `/night`, `/explosion`, `/fireball`, `/lightning` |
+| Fun | `/coinflip` |
+
+> Some commands belong to modules that are disabled by default.
+
+> See the [documentation](https://helpfulcommands.expecticament.com/) for the complete command reference, arguments, and permissions.
+
+## 🖼️ Screenshots
+<p align="center">
+    <img alt="Paginated /help command list" src="assets/command-list.png" width="49%">
+    <img alt="Argument descriptions" src="assets/warp.png" width="49%">
+    <img alt="Mod attribution with a homepage link" src="assets/about.png" width="49%">
+    <img alt="Mod attribution with a homepage link" src="assets/feedback.png" width="49%">
+</p>
+
+## ❓ FAQ
+
+**If Helpful Commands is installed on a server, do players also need to install it?**<br>
+No. Helpful Commands a server-side mod.
+
+**Does it work in singleplayer?**<br>
+Yes.
+
+**Do I need LuckPerms?**<br>
+No. Helpful Commands uses vanilla permission levels by default.
+But it is recommended to install LuckPerms on your server for more flexible permission control and meta support.
+
+**Can I include it in a modpack?**<br>
+Yes. No need to ask for permission.
+
+## 🔨 Building from source
+
+Requirements: a compatible JDK (see `java_version` in `gradle.properties`). [Eclipse Temurin](https://adoptium.net/) is recommended.
+
+```bash
+./gradlew build
+```
+
+Where to find the JARs:
+
+| Module | Output |
+|---|---|
+| API | `api/build/libs/` |
+| Fabric | `fabric/build/libs/` |
+| NeoForge | `neoforge/build/libs/` |

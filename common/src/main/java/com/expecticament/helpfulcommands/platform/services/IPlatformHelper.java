@@ -1,44 +1,43 @@
 package com.expecticament.helpfulcommands.platform.services;
 
-import com.expecticament.helpfulcommands.platform.Platform;
+import com.expecticament.helpfulcommands.api.platform.EnvironmentType;
+import com.expecticament.helpfulcommands.api.platform.PlatformType;
+import org.jetbrains.annotations.NotNull;
 
 public interface IPlatformHelper {
-
     /**
-     * Gets the current platform.
+     * Gets the type of the current platform.
      *
-     * @return The current platform.
+     * @return the type of the current platform
      */
-    Platform getPlatform();
+    @NotNull PlatformType getPlatformType();
 
     /**
      * Gets the mod version.
      *
-     * @return The mod version.
+     * @return the mod version
      */
-    String getModVersion();
+    @NotNull String getModVersion();
 
     /**
      * Checks if a mod with the given id is loaded.
      *
-     * @param modId The mod to check if it is loaded.
-     * @return {@code true} if the mod is loaded, {@code false} otherwise.
+     * @param modId the mod to check if it is loaded
+     * @return {@code true} if the mod is loaded, {@code false} otherwise
      */
     boolean isModLoaded(String modId);
 
     /**
-     * Check if the game is currently in a development environment.
+     * Gets the current environment type.
      *
-     * @return {@code true} if in a development environment, {@code false} otherwise.
+     * @return the environment type ({@link EnvironmentType#DEDICATED} or {@link EnvironmentType#INTEGRATED})
      */
-    boolean isDevelopmentEnvironment();
+    @NotNull EnvironmentType getEnvironmentType();
 
     /**
-     * Gets the name of the environment type as a string.
+     * Check if the game is currently in a development environment.
      *
-     * @return The name of the environment type.
+     * @return {@code true} if in a development environment, {@code false} otherwise
      */
-    default String getEnvironmentName() {
-        return isDevelopmentEnvironment() ? "development" : "production";
-    }
+    boolean isDevelopmentEnvironment();
 }

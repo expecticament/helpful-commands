@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "labels": [
+    "bot"
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "com.mojang:minecraft",
+        "net.fabricmc:fabric-loader",
+        "net.fabricmc.fabric-api:fabric-api",
+        "net.fabricmc:sponge-mixin",
+        "io.github.llamalad7:mixinextras-common"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDatasources": ["java-version"],
+      "enabled": false
+    },
+    {
+      "matchDepNames": ["net.fabricmc.fabric-loom"],
+      "registryUrls": ["https://maven.fabricmc.net"]
+    },
+    {
+      "groupName": "GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"]
+    },
+    {
+      "groupName": "Gradle plugins",
+      "matchManagers": ["gradle"],
+      "matchDepNames": [
+        "net.fabricmc.fabric-loom",
+        "net.neoforged.moddev",
+        "org.gradle.toolchains.foojay-resolver-convention"
+      ],
+      "matchUpdateTypes": ["patch"]
+    }
+  ]
+}

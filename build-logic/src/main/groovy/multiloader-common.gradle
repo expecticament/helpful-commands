@@ -10,9 +10,13 @@ base {
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version)
     withSourcesJar()
-    if (providers.gradleProperty("buildJavadocJar").getOrElse('false').toBoolean()) {
+    if (generate_javadoc.toBoolean()) {
         withJavadocJar()
     }
+}
+
+tasks.withType(Javadoc).configureEach {
+    enabled = generate_javadoc.toBoolean()
 }
 
 tasks.withType(Jar).configureEach {
@@ -51,9 +55,7 @@ processResources {
             'neoforge_version'             : neoforge_version,
             'neoforge_loader_version_range': neoforge_loader_version_range,
             'credits'                      : credits,
-            'java_version'                 : java_version,
-
-            'fabric_permissions_api_version' : fabric_permissions_api_version
+            'java_version'                 : java_version
     ]
 
     var jsonExpandProps = expandProps.collectEntries {
@@ -74,13 +76,13 @@ processResources {
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            artifactId base.archivesName.get()
+            artifactId = base.archivesName.get()
             from components.java
         }
     }
     repositories {
         maven {
-            url System.getenv('local_maven_url')
+            url = System.getenv('local_maven_url')
         }
     }
 }

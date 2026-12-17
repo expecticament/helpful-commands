@@ -1,15 +1,16 @@
 package com.expecticament.helpfulcommands.command.world;
 
-import com.expecticament.helpfulcommands.command.HelpfulCommandsCommand;
-import com.expecticament.helpfulcommands.manager.ModCommandManager;
-import com.expecticament.helpfulcommands.manager.StylingManager;
-import com.expecticament.helpfulcommands.manager.translation.ComponentBuilder;
-import com.expecticament.helpfulcommands.permission.ModPermissions;
-import com.expecticament.helpfulcommands.style.HelpfulCommandsStyle;
-import com.expecticament.helpfulcommands.util.PermissionsUtil;
-import com.expecticament.helpfulcommands.util.ServerLevelUtil;
+import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.style.StyleColor;
+import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.Components;
+import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -21,48 +22,39 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.clock.ServerClockManager;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.level.dimension.DimensionType;
+import org.jetbrains.annotations.NotNull;
 
-public class TimeCommand extends HelpfulCommandsCommand {
+public final class TimeCommand extends BaseCommand {
     private final int time;
-    private final ModPermissions.Permission permission;
+
+    public TimeCommand(@NotNull HcCommand hcCommand, int time) {
+        this.time = time;
+        super(hcCommand, HcPermissions.require("command." + hcCommand.getName(), PermissionLevel.GAMEMASTERS));
+    }
 
     private static final DynamicCommandExceptionType ERROR_NO_DEFAULT_CLOCK = new DynamicCommandExceptionType(
             (dimension) -> Component.translatableEscape("commands.time.no_default_clock", dimension)
     );
 
-    public TimeCommand(ModCommandManager.ModCommand modCommand, int time, ModPermissions.Permission permission) {
-        super(modCommand);
-        this.time = time;
-        this.permission = permission;
-    }
-
     @Override
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection commandSelection) {
-        ModCommandManager.ModCommand modCommand = getModCommand();
-
-        dispatcher.register(Commands.literal(modCommand.getName())
-                .requires(this::canExecute)
-                .executes(this::execute)
-        );
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
+        argumentBuilder.executes(this::execute);
     }
 
-    @Override
-    protected boolean checkBaseCommandRequirements(CommandSourceStack source) {
-        return PermissionsUtil.hasPermission(source, permission);
-    }
-
-    private int execute(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        CommandSourceStack src = ctx.getSource();
-
-        validateAnySource(src);
-
-        MinecraftServer server = src.getServer();
-
-        ServerClockManager clockManager = src.getServer().clockManager();
-        ServerLevel level = src.getLevel();
+    private int execute(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        MinecraftServer server = source.getServer();
+        ServerClockManager clockManager = source.getServer().clockManager();
+        ServerLevel level = source.getLevel();
         Holder<WorldClock> clock = getDefaultClock(level.dimensionTypeRegistration());
 
         long currentTotal = clockManager.getInstance(clock).totalTicks();
@@ -75,22 +67,38 @@ public class TimeCommand extends HelpfulCommandsCommand {
         clockManager.setTotalTicks(clock, currentTotal + ticksToAdd);
         server.forceGameTimeSynchronization();
 
-        HelpfulCommandsStyle.TextStyles textStyles = StylingManager.getCurrentStyle().getTextStyles();
+        long ticks = clockManager.getInstance(clock).totalTicks();
+        Component hover = Feedback.singularOrPlural(
+                source,
+                Constants.MOD_ID + ".commands.time.tick",
+                ticks,
+                Component.literal(String.valueOf(ticks))
+        );
+        Component timeComponent = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.time." + time,
+                        Components.colorStyle(StyleColor.PRIMARY).withHoverEvent(new HoverEvent.ShowText(hover))
+                )
+                .build();
 
-        ComponentBuilder hoverComponentBuilder = new ComponentBuilder(src);
-        hoverComponentBuilder.appendTranslatable("commands.helpfulcommands.time.ticks", Component.literal(String.valueOf(clockManager.getInstance(clock).totalTicks())));
-        ComponentBuilder timeComponentBuilder = new ComponentBuilder(src);
-        timeComponentBuilder.appendTranslatable("commands.helpfulcommands.time." + time).setStyle(textStyles.getPrimary().withHoverEvent(new HoverEvent.ShowText(hoverComponentBuilder.build())));
-
-        ComponentBuilder messageComponentBuilder = new ComponentBuilder(src);
-        messageComponentBuilder.appendTranslatable("commands.helpfulcommands.time", Component.literal(ServerLevelUtil.getLevelLocation(level)).setStyle(textStyles.getPrimary()), timeComponentBuilder.build()).setStyle(textStyles.getSuccess());
-
-        src.sendSuccess(messageComponentBuilder::build, true);
+        source.sendSuccess(() -> Feedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.time",
+                Component
+                        .literal(level.dimension().identifier().toString())
+                        .setStyle(Components.colorStyle(StyleColor.PRIMARY)),
+                timeComponent
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static Holder<WorldClock> getDefaultClock(Holder<DimensionType> dimensionType) throws CommandSyntaxException {
-        return dimensionType.value().defaultClock().orElseThrow(() -> ERROR_NO_DEFAULT_CLOCK.create(dimensionType.getRegisteredName()));
+    private static Holder<WorldClock> getDefaultClock(
+            @NotNull Holder<DimensionType> dimensionType
+    ) throws CommandSyntaxException {
+        return dimensionType
+                .value()
+                .defaultClock()
+                .orElseThrow(() -> ERROR_NO_DEFAULT_CLOCK.create(dimensionType.getRegisteredName()));
     }
 }

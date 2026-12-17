@@ -1,19 +1,22 @@
 package com.expecticament.helpfulcommands.platform;
 
 import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.api.platform.EnvironmentType;
+import com.expecticament.helpfulcommands.api.platform.PlatformType;
 import com.expecticament.helpfulcommands.platform.services.IPlatformHelper;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
+import org.jetbrains.annotations.NotNull;
 
-public class NeoForgePlatformHelper implements IPlatformHelper {
-
+public final class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
-    public Platform getPlatform() {
-        return Platform.NEO_FORGE;
+    public @NotNull PlatformType getPlatformType() {
+        return PlatformType.NEO_FORGE;
     }
 
     @Override
-    public String getModVersion() {
+    public @NotNull String getModVersion() {
         return ModList.get()
                 .getModContainerById(Constants.MOD_ID)
                 .map(container -> container.getModInfo().getVersion().toString())
@@ -26,12 +29,14 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public boolean isDevelopmentEnvironment() {
-        return !FMLLoader.getCurrent().isProduction();
+    public @NotNull EnvironmentType getEnvironmentType() {
+        return FMLLoader.getCurrent().getDist() == Dist.DEDICATED_SERVER
+                ? EnvironmentType.DEDICATED
+                : EnvironmentType.INTEGRATED;
     }
 
     @Override
-    public String getEnvironmentName() {
-        return IPlatformHelper.super.getEnvironmentName();
+    public boolean isDevelopmentEnvironment() {
+        return !FMLLoader.getCurrent().isProduction();
     }
 }

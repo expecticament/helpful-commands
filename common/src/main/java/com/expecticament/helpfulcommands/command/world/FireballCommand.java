@@ -1,88 +1,62 @@
 package com.expecticament.helpfulcommands.command.world;
 
-import com.expecticament.helpfulcommands.command.HelpfulCommandsCommand;
-import com.expecticament.helpfulcommands.manager.ConfigManager;
-import com.expecticament.helpfulcommands.manager.ModCommandManager;
-import com.expecticament.helpfulcommands.manager.StylingManager;
-import com.expecticament.helpfulcommands.manager.translation.ComponentBuilder;
-import com.expecticament.helpfulcommands.permission.ModPermissions;
-import com.expecticament.helpfulcommands.style.HelpfulCommandsStyle;
-import com.expecticament.helpfulcommands.util.PermissionsUtil;
+import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
-public class FireballCommand extends HelpfulCommandsCommand {
-    private static final Dynamic2CommandExceptionType POWER_CONFIG_VALUE_EXCEEDED = new Dynamic2CommandExceptionType((src, maxPower) ->
-            new ComponentBuilder((CommandSourceStack) src).appendTranslatable("commands.helpfulcommands.fireball.power_config_value_exceeded", Component.literal(String.valueOf(maxPower)).setStyle(StylingManager.getCurrentStyle().getTextStyles().getPrimary())).build()
-    );
+public final class FireballCommand extends BaseCommand {
+    private static final PermissionCheck FIREBALL = HcPermissions.require("command.fireball", PermissionLevel.GAMEMASTERS);
 
-    public FireballCommand(ModCommandManager.ModCommand modCommand) {
-        super(modCommand);
+    public FireballCommand(@NotNull HcCommand hcCommand) {
+        super(hcCommand, FIREBALL);
     }
 
     @Override
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection commandSelection) {
-        ModCommandManager.ModCommand modCommand = getModCommand();
-
-        dispatcher.register(Commands.literal(modCommand.getName())
-                .requires(this::canExecute)
-                .executes(this::execute)
-                .then(Commands.argument("power", IntegerArgumentType.integer(1))
-                        .executes(ctx -> execute(ctx, IntegerArgumentType.getInteger(ctx, "power")))
-                )
-        );
+    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+        argumentBuilder
+                .executes(ctx -> execute(ctx, 0))
+                .then(Commands.argument("power", IntegerArgument.integer(1))
+                        .executes(ctx -> execute(ctx, IntegerArgument.getInteger(ctx, "power")))
+                );
     }
 
-    @Override
-    protected boolean checkBaseCommandRequirements(CommandSourceStack source) {
-        return PermissionsUtil.hasPermission(source, ModPermissions.Permission.COMMAND_FIREBALL);
-    }
+    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx, int power) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerPlayer player = requirePlayer(source);
 
-    private int execute(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        return execute(ctx, 0);
-    }
-
-    private int execute(CommandContext<CommandSourceStack> ctx, int power) throws CommandSyntaxException {
-        CommandSourceStack src = ctx.getSource();
-
-        ServerPlayer player = validatePlayerOnly(src);
-
-        HelpfulCommandsStyle.TextStyles textStyles = StylingManager.getCurrentStyle().getTextStyles();
-
-        int maxPower = PermissionsUtil.getMetaOrElseConfigValue(src, ConfigManager.CONFIG_FIELD.FIREBALL_POWER_LIMIT);
-        if (power < 1) {
-            power = Math.min(5, maxPower);
-        } else if (power > maxPower) {
-            throw POWER_CONFIG_VALUE_EXCEEDED.create(src, maxPower);
+        int maxPower = 5; // TODO: config / permission meta
+        int usedPower = power < 1 ? maxPower : power;
+        if (usedPower > maxPower) {
+            throw POWER_EXCEEDED.create(source, maxPower);
         }
 
         ServerLevel level = player.level();
-
         Vec3 viewVector = player.getViewVector(1).normalize();
-        Vec3 spawnPos = player.position().add(viewVector.multiply(new Vec3(2, 2, 2)));
+        Vec3 spawnPos = player.position().add(viewVector.scale(2));
 
-        LargeFireball fireball = new LargeFireball(level, player, viewVector, power);
+        LargeFireball fireball = new LargeFireball(level, player, viewVector, usedPower);
         fireball.snapTo(spawnPos.x, spawnPos.y + 1.5, spawnPos.z, player.getYRot(), player.getXRot());
-
         level.addFreshEntity(fireball);
 
-        ComponentBuilder componentBuilder = new ComponentBuilder(src);
-        componentBuilder.appendTranslatable("commands.helpfulcommands.fireball");
-        componentBuilder.setStyle(textStyles.getSuccess());
-
-        src.sendSuccess(componentBuilder::build, true);
+        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.fireball"), true);
 
         return Command.SINGLE_SUCCESS;
     }

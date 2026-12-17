@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "",
+  "authors": [
+    {
+      "name": "expecticament",
+      "contact": {
+        "email": "contact@expecticament.com",
+        "homepage": "https://expecticament.com"
+      }
+    }
+  ],
+  "contact": {
+    "homepage": "https://helpfulcommands.expecticament.com",
+    "sources": "https://github.com/expecticament/helpful-commands",
+    "issues": "https://github.com/expecticament/helpful-commands/issues"
+  },
+  "license": "${license}",
+  "environment": "*",
+  "custom": {
+    "modmenu": {
+      "parent": "${parent_mod_id}",
+      "badges": [
+        "library"
+      ]
+    }
+  }
+}
+  

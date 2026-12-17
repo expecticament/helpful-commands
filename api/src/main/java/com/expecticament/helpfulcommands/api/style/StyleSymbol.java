@@ -1,0 +1,44 @@
+package com.expecticament.helpfulcommands.api.style;
+
+public enum StyleSymbol {
+    CROSS,
+    CHECKMARK,
+
+    INFO,
+    EXCLAMATION,
+
+    TELEPORT,
+    CLAIM,
+    EDIT,
+    RESET,
+    REMOVE,
+
+    MESSAGE,
+
+    PAGINATION_PREV,
+    PAGINATION_NEXT,
+    PAGINATION_MARKER,
+    PAGINATION_DECORATION,
+
+    TITLE_PREFIX,
+    TITLE_SEPARATOR,
+    TITLE_SUFFIX,
+
+    SECTION,
+    LIST_STARTING,
+    LIST_TRAILING,
+    LIST_ENDING,
+    BULLET_POINT,
+    SEPARATOR,
+
+    BUTTON_PREFIX,
+    BUTTON_SUFFIX,
+    BUTTON_SEPARATOR,
+
+    MODULE_PREFIX,
+    MODULE_SUFFIX,
+    MODULE_SEPARATOR,
+
+    ALIAS_PREFIX,
+    ALIAS_SUFFIX
+}

@@ -2,6 +2,16 @@ plugins {
     id 'multiloader-loader'
     id 'net.neoforged.moddev'
 }
+dependencies {
+    api(project(':api'))
+}
+
+tasks.named('jar', Jar) {
+    dependsOn project(':api').tasks.named('classes')
+    from(project(':api').sourceSets.main.output) {
+        exclude 'fabric.mod.json'
+    }
+}
 
 neoForge {
     version = neoforge_version
@@ -35,6 +45,7 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet project(':api').sourceSets.main
         }
     }
 }
@@ -44,12 +55,8 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
-    if (configurations.findByName(variant)) {
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'neoforge')
-            }
-        }
+    configurations.findByName(variant)?.attributes {
+        attribute(loaderAttribute, 'neoforge')
     }
 }
 sourceSets.configureEach {

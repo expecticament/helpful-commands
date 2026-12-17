@@ -7,8 +7,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
 
-    // fabric-permissions-api
-    include(implementation("me.lucko:fabric-permissions-api:${fabric_permissions_api_version}"))
+    // API
+    include(api(project(':api')))
 }
 
 loom {
@@ -35,12 +35,8 @@ loom {
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
-    if (configurations.findByName(variant)) {
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'fabric')
-            }
-        }
+    configurations.findByName(variant)?.attributes {
+        attribute(loaderAttribute, 'fabric')
     }
 }
 sourceSets.configureEach {

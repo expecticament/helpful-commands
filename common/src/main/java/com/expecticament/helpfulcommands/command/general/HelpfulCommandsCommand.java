@@ -1,0 +1,762 @@
+package com.expecticament.helpfulcommands.command.general;
+
+import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.HelpfulCommands;
+import com.expecticament.helpfulcommands.api.HelpfulCommandsAPIProvider;
+import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.command.HcCommandCategory;
+import com.expecticament.helpfulcommands.api.module.HcModule;
+import com.expecticament.helpfulcommands.api.module.ModuleManager;
+import com.expecticament.helpfulcommands.api.module.error.ModuleError;
+import com.expecticament.helpfulcommands.api.style.HcStyle;
+import com.expecticament.helpfulcommands.api.style.StyleColor;
+import com.expecticament.helpfulcommands.api.style.StyleManager;
+import com.expecticament.helpfulcommands.api.style.StyleSymbol;
+import com.expecticament.helpfulcommands.api.style.error.StyleSetError;
+import com.expecticament.helpfulcommands.api.util.Result;
+import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandManagerImpl;
+import com.expecticament.helpfulcommands.command.suggestion.ModuleSuggestionProvider;
+import com.expecticament.helpfulcommands.command.suggestion.StyleSuggestionProvider;
+import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.Components;
+import com.expecticament.helpfulcommands.text.Feedback;
+import com.expecticament.helpfulcommands.text.Pagination;
+import com.expecticament.helpfulcommands.translation.TranslationManager;
+import com.expecticament.helpfulcommands.util.CommandDispatcherUtil;
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.tree.CommandNode;
+import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.network.chat.*;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.net.URI;
+import java.util.*;
+
+public final class HelpfulCommandsCommand extends BaseCommand {
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG = HcPermissions.require(
+            "command.helpfulcommands.config",
+            PermissionLevel.ADMINS
+    );
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_SETTING = HcPermissions.require(
+            "command.helpfulcommands.config.setting",
+            PermissionLevel.ADMINS
+    );
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_MODULE = HcPermissions.require(
+            "command.helpfulcommands.config.module",
+            PermissionLevel.ADMINS
+    );
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_STYLE = HcPermissions.require(
+            "command.helpfulcommands.config.style",
+            PermissionLevel.ADMINS
+    );
+
+    private static final DynamicCommandExceptionType CONFIG_NOT_INITIALIZED = new DynamicCommandExceptionType(
+            (source) -> Feedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.helpfulcommands.config.error.not_initialized"
+            )
+    );
+    private static final Dynamic2CommandExceptionType MODULE_NOT_FOUND = new Dynamic2CommandExceptionType(
+            (source, id) -> Feedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.helpfulcommands.config.module.error.not_found",
+                    Components.module((CommandSourceStack) source, id.toString())
+            )
+    );
+    private static final Dynamic2CommandExceptionType STYLE_NOT_FOUND = new Dynamic2CommandExceptionType(
+            (source, id) -> Feedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.helpfulcommands.config.style.error.not_found",
+                    Components.style((CommandSourceStack) source, id.toString())
+            )
+    );
+
+    private static final int COMMANDS_PAGE_SIZE = 16;
+
+    private static abstract class CommandListEntry {}
+
+    private static final class CommandListEntryCategory extends CommandListEntry {
+        private final HcCommandCategory category;
+
+        public CommandListEntryCategory(@NotNull HcCommandCategory category) {
+            this.category = category;
+        }
+
+        public @NotNull HcCommandCategory getCategory() {
+            return category;
+        }
+    }
+
+    private static final class CommandListEntryCommand extends CommandListEntry {
+        private final HcCommand command;
+        private final Set<String> aliases;
+        private final boolean canUse;
+        private final StyleSymbol treeSymbol;
+
+        public CommandListEntryCommand(
+                @NotNull HcCommand command,
+                @Nullable Set<String> aliases,
+                boolean canUse,
+                @NotNull StyleSymbol treeSymbol
+        ) {
+            this.command = command;
+            this.aliases = aliases != null ? Set.copyOf(aliases) : Set.of();
+            this.canUse = canUse;
+            this.treeSymbol = treeSymbol;
+        }
+
+        public @NotNull HcCommand getCommand() {
+            return command;
+        }
+
+        public @NotNull Set<String> getAliases() {
+            return aliases;
+        }
+
+        public boolean canUse() {
+            return canUse;
+        }
+
+        public @NotNull StyleSymbol getTreeSymbol() {
+            return treeSymbol;
+        }
+    }
+
+    public HelpfulCommandsCommand(@NotNull HcCommand hcCommand) {
+        super(hcCommand, PermissionCheck.AlwaysPass.INSTANCE);
+    }
+
+    @Override
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
+        argumentBuilder
+                .executes(HelpfulCommandsCommand::about)
+                .then(Commands.literal("about").executes(HelpfulCommandsCommand::about))
+                .then(Commands.literal("commands")
+                        .executes(ctx -> commands(
+                                ctx,
+                                dispatcher,
+                                false,
+                                1)
+                        )
+                        .then(Commands.argument("show_all", BooleanArgument.bool())
+                                .executes(ctx -> commands(
+                                        ctx,
+                                        dispatcher,
+                                        BooleanArgument.getBool(ctx, "show_all"),
+                                        1)
+                                )
+                                .then(Commands.argument("page", IntegerArgument.integer(1))
+                                        .executes(ctx -> commands(
+                                                ctx,
+                                                dispatcher,
+                                                BooleanArgument.getBool(ctx, "show_all"),
+                                                IntegerArgument.getInteger(ctx, "page"))
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("config")
+                        .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG))
+                        .then(Commands.literal("setting")
+                                .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG_SETTING))
+                                .then(Commands.literal("list")
+                                        .then(Commands.argument("page", IntegerArgument.integer(1))
+
+                                        )
+                                )
+                                .then(Commands.literal("get")
+
+                                )
+                                .then(Commands.literal("set")
+
+                                )
+                                .then(Commands.literal("reset")
+
+                                )
+                        )
+                        .then(Commands.literal("module")
+                                .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG_MODULE))
+                                .then(Commands.literal("list")
+                                        .then(Commands.argument("page", IntegerArgument.integer(1))
+
+                                        )
+                                )
+                                .then(Commands.literal("get")
+
+                                )
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("module", StringArgument.word())
+                                                .suggests(
+                                                        SuggestionProviders.serverOnly(new ModuleSuggestionProvider())
+                                                )
+                                                .then(Commands.argument("enabled", BooleanArgument.bool())
+                                                        .executes(ctx ->
+                                                                setModuleEnabled(
+                                                                        ctx,
+                                                                        StringArgument.getString(ctx, "module"),
+                                                                        BooleanArgument.getBool(ctx, "enabled")
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("reset")
+                                        .then(Commands.argument("module", StringArgument.word())
+                                                .suggests(
+                                                        SuggestionProviders.serverOnly(new ModuleSuggestionProvider())
+                                                )
+                                                .executes(ctx ->
+                                                        setModuleEnabled(
+                                                                ctx,
+                                                                StringArgument.getString(ctx, "module"),
+                                                                null
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("style")
+                                .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG_STYLE))
+                                .then(Commands.literal("list")
+                                        .then(Commands.argument("page", IntegerArgument.integer(1))
+
+                                        )
+                                )
+                                .then(Commands.literal("get")
+
+                                )
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("style", IdentifierArgument.id())
+                                                .suggests(SuggestionProviders.serverOnly(new StyleSuggestionProvider()))
+                                                .executes(ctx ->
+                                                        setActiveStyle(
+                                                                ctx,
+                                                                IdentifierArgument.getId(ctx, "style")
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("reset")
+                                        .executes(ctx ->
+                                                setActiveStyle(ctx, HcStyle.DEFAULT.getId())
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("preferences")
+
+                );
+    }
+
+    //region About
+    private static int about(@NotNull CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        StyleManager styleManager = HelpfulCommands.styleManager();
+
+        Component versionEntry = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.details.version",
+                        Components.colorStyle(StyleColor.LIST_ENTRY),
+                        getModVersionComponent(source)
+                )
+                .build();
+        String apiVersion = HelpfulCommandsAPIProvider.get().getApiVersion();
+        Component apiVersionEntry = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.details.api_version",
+                        Components.colorStyle(StyleColor.LIST_ENTRY),
+                        Component.literal(apiVersion).setStyle(Style.EMPTY.withColor(getVersionColor(apiVersion)))
+                )
+                .build();
+        Component authorEntry = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.details.author",
+                        Components.colorStyle(StyleColor.LIST_ENTRY),
+                        Components.link(source, "expecticament", URI.create("https://expecticament.com"))
+                )
+                .build();
+        Component minecraftVersionEntry = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.environment.minecraft_version",
+                        Components.colorStyle(StyleColor.LIST_ENTRY),
+                        Component
+                                .literal(SharedConstants.getCurrentVersion().name())
+                                .setStyle(Components.colorStyle(StyleColor.SECONDARY))
+                )
+                .build();
+        Component platformEntry = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.environment.mod_loader",
+                        Components.colorStyle(StyleColor.LIST_ENTRY),
+                        Component
+                                .literal(HelpfulCommands.platform().getType().getDisplayName())
+                                .setStyle(Components.colorStyle(StyleColor.SECONDARY))
+                )
+                .build();
+        Component serverTypeEntry = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.environment.server_type",
+                        Components.colorStyle(StyleColor.LIST_ENTRY),
+                        Component
+                                .literal(TranslationManager.translate(
+                                        source,
+                                        Constants.MOD_ID
+                                                + ".commands.helpfulcommands.about.environment.server_type."
+                                                + HelpfulCommands
+                                                        .platform()
+                                                        .getEnvironmentType()
+                                                        .name()
+                                                        .toLowerCase(Locale.ROOT))
+                                )
+                                .setStyle(Components.colorStyle(StyleColor.SECONDARY))
+                )
+                .build();
+        Component documentationLink = Components.link(
+                source,
+                TranslationManager.translate(
+                        source,
+                        Constants.MOD_ID + ".commands.helpfulcommands.about.links.documentation"
+                ),
+                URI.create("https://helpfulcommands.expecticament.com")
+        );
+        Component gitHubLink = Components.link(
+                source,
+                "GitHub",
+                URI.create("https://github.com/expecticament/helpful-commands")
+        );
+        Component modrinthLink = Components.link(
+                source, "Modrinth",
+                URI.create("https://modrinth.com/mod/helpful-commands")
+        );
+        Component curseForgeLink = Components.link(
+                source, "CurseForge",
+                URI.create("https://www.curseforge.com/minecraft/mc-mods/helpful-commands")
+        );
+        Component bullet = Components.body(" " + styleManager.getSymbol(StyleSymbol.BULLET_POINT));
+
+        ComponentBuilder message = new ComponentBuilder(source)
+                .appendComponent(Components.title(
+                        Constants.MOD_NAME,
+                        TranslationManager.translate(source, Constants.MOD_ID + ".commands.helpfulcommands.about"))
+                )
+                .appendWhitespace()
+                .appendComponent(Components.body(
+                        TranslationManager.translate(source, "modmenu.descriptionTranslation." + Constants.MOD_ID))
+                )
+                .appendNewline()
+                .appendComponent(Components.section(
+                        TranslationManager.translate(
+                                source,
+                                Constants.MOD_ID + ".commands.helpfulcommands.about.details")
+                        )
+                )
+                .appendComponent(Components.intoBulletedListEntry(versionEntry))
+                .appendNewline()
+                .appendComponent(Components.intoBulletedListEntry(apiVersionEntry))
+                .appendNewline()
+                .appendComponent(Components.intoBulletedListEntry(authorEntry))
+                .appendNewline()
+                .appendNewline()
+                .appendComponent(Components.section(
+                        TranslationManager.translate(
+                                source,
+                                Constants.MOD_ID + ".commands.helpfulcommands.about.environment")
+                        )
+                )
+                .appendComponent(Components.intoBulletedListEntry(minecraftVersionEntry))
+                .appendNewline()
+                .appendComponent(Components.intoBulletedListEntry(platformEntry))
+                .appendNewline()
+                .appendComponent(Components.intoBulletedListEntry(serverTypeEntry))
+                .appendNewline()
+                .appendNewline()
+                .appendComponent(Components.section(
+                        TranslationManager.translate(
+                                source,
+                                Constants.MOD_ID + ".commands.helpfulcommands.about.links")
+                        )
+                )
+                .appendComponent(bullet)
+                .appendComponent(documentationLink)
+                .appendComponent(bullet)
+                .appendComponent(gitHubLink)
+                .appendComponent(bullet)
+                .appendComponent(modrinthLink)
+                .appendComponent(bullet)
+                .appendComponent(curseForgeLink)
+                .appendComponent(bullet);
+
+        source.sendSystemMessage(message.build());
+
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static @NotNull Component getModVersionComponent(@NotNull CommandSourceStack source) {
+        String version = HelpfulCommandsAPIProvider.get().getModVersion();
+        MutableComponent component = Component.literal(version);
+
+        if (version.contains("alpha")) {
+            HoverEvent hoverEvent = new HoverEvent.ShowText(Components.body(TranslationManager.translate(
+                    source,
+                    Constants.MOD_ID + ".commands.helpfulcommands.about.details.version_warning.alpha"))
+            );
+            return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)).withHoverEvent(hoverEvent));
+        }
+        if (version.contains("beta")) {
+            HoverEvent hoverEvent = new HoverEvent.ShowText(Components.body(TranslationManager.translate(
+                    source,
+                    Constants.MOD_ID + ".commands.helpfulcommands.about.details.version_warning.beta"))
+            );
+            return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)).withHoverEvent(hoverEvent));
+        }
+
+        return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)));
+    }
+
+    private static @NotNull ChatFormatting getVersionColor(@NotNull String version) {
+        if (version.contains("alpha")) {
+            return ChatFormatting.RED;
+        }
+        if (version.contains("beta")) {
+            return ChatFormatting.YELLOW;
+        }
+        if (version.equals("unknown")) {
+            return ChatFormatting.GRAY;
+        }
+
+        return ChatFormatting.GREEN;
+    }
+    //endregion
+
+    //region Commands
+    private static int commands(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            boolean showAll,
+            int page
+    ) {
+        CommandSourceStack source = ctx.getSource();
+        CommandManagerImpl commandManager = HelpfulCommands.commandManager();
+        Map<HcCommandCategory, List<HcCommand>> byCategory = commandManager.getCommandsByCategory();
+        Map<String, Set<String>> aliasesByCommand = CommandDispatcherUtil.getAliasesByCommand(dispatcher);
+
+        MutableComponent message = Component.empty().append(Components.title(
+                Constants.MOD_NAME,
+                TranslationManager.translate(source, Constants.MOD_ID + ".commands.helpfulcommands.commands"))
+        );
+
+        List<CommandListEntry> entries = new ArrayList<>();
+        for (Map.Entry<HcCommandCategory, List<HcCommand>> entry : byCategory.entrySet()) {
+            HcCommandCategory category = entry.getKey();
+            List<HcCommand> commands = entry.getValue();
+            if (commands.isEmpty()) {
+                continue;
+            }
+
+            List<CommandListEntryCommand> visibleCommands = new ArrayList<>();
+            for (HcCommand command : commands) {
+                CommandNode<CommandSourceStack> node = dispatcher.getRoot().getChild(command.getName());
+                boolean canUse = node != null && node.canUse(source);
+                if (!showAll && !canUse) {
+                    continue;
+                }
+
+                visibleCommands.add(new CommandListEntryCommand(
+                        command,
+                        aliasesByCommand.get(command.getName()),
+                        canUse,
+                        StyleSymbol.LIST_TRAILING)
+                );
+            }
+
+            if (visibleCommands.isEmpty()) {
+                continue;
+            }
+
+            entries.add(new CommandListEntryCategory(category));
+            CommandListEntryCommand last = visibleCommands.getLast();
+            for (CommandListEntryCommand visible : visibleCommands) {
+                boolean isLast = visible == last;
+                entries.add(isLast
+                        ? new CommandListEntryCommand(
+                                visible.getCommand(),
+                                visible.getAliases(),
+                                visible.canUse(),
+                                StyleSymbol.LIST_ENDING
+                        )
+                        : visible
+                );
+            }
+        }
+
+        if (entries.isEmpty()) {
+            message.append(Component
+                    .literal(TranslationManager.translate(
+                            source,
+                            Constants.MOD_ID + ".commands.helpfulcommands.commands.no_available_commands")
+                    )
+                    .setStyle(Components.colorStyle(StyleColor.SUBTLE)));
+        } else {
+            message.append(Pagination.of(
+                    source,
+                    entries,
+                    page,
+                    COMMANDS_PAGE_SIZE,
+                    entry -> renderCommandListEntry(source, dispatcher, entry),
+                    "/hc commands " + showAll + " %d")
+            );
+        }
+
+        source.sendSystemMessage(message);
+
+        return entries.size();
+    }
+
+    private static @NotNull Component renderCommandListEntry(
+            @NotNull CommandSourceStack source,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandListEntry entry
+    ) {
+        if (entry instanceof CommandListEntryCategory category) {
+            return getCategoryComponent(source, category.getCategory());
+        }
+        if (entry instanceof CommandListEntryCommand command) {
+            return getCommandComponent(
+                    source,
+                    dispatcher,
+                    command.getCommand(),
+                    command.getAliases(),
+                    command.canUse(),
+                    command.getTreeSymbol()
+            );
+        }
+
+        return Component.empty();
+    }
+
+    private static @NotNull Component getCategoryComponent(
+            @NotNull CommandSourceStack source,
+            @NotNull HcCommandCategory category
+    ) {
+        String id = category.getId();
+        StyleManager styleManager = HelpfulCommands.styleManager();
+        Style categoryNameStyle = Components.colorStyle(StyleColor.TERTIARY);
+
+        String categoryNameTrKey = category.getNameTranslationKey();
+        String categoryName = TranslationManager.translate(source, categoryNameTrKey);
+        if (categoryName.isBlank() || categoryName.equals(categoryNameTrKey)) {
+            categoryName = id;
+        }
+
+        ComponentBuilder hover = new ComponentBuilder(source)
+                .appendComponent(Component.literal(categoryName).setStyle(categoryNameStyle));
+
+        String categoryDescriptionTrKey = category.getDescriptionTranslationKey();
+        String categoryDescription = TranslationManager.translate(source, categoryDescriptionTrKey);
+        boolean hasDescription = !categoryDescription.isBlank()
+                && !categoryDescription.equals(categoryDescriptionTrKey);
+        if (hasDescription) {
+            hover.appendLiteral(categoryDescription, Components.colorStyle(StyleColor.BODY));
+        }
+
+        MutableComponent name = Component.literal(categoryName).setStyle(
+                categoryNameStyle.withHoverEvent(hasDescription ? new HoverEvent.ShowText(hover.build()) : null)
+        );
+
+        return Component.literal(styleManager.getSymbol(StyleSymbol.LIST_STARTING))
+                .setStyle(categoryNameStyle)
+                .append(name);
+    }
+
+    private static @NotNull Component getCommandComponent(
+            @NotNull CommandSourceStack source,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull HcCommand command,
+            @NotNull Set<String> aliases,
+            boolean canUse,
+            @NotNull StyleSymbol symbol
+    ) {
+        String commandName = command.getName();
+        StyleManager styleManager = HelpfulCommands.styleManager();
+        CommandNode<CommandSourceStack> node = dispatcher.getRoot().getChild(commandName);
+
+        Style commandNameStyle = Components.colorStyle(canUse ? StyleColor.AVAILABLE : StyleColor.UNAVAILABLE);
+
+        ComponentBuilder hover = new ComponentBuilder(source)
+                .appendComponent(Component.literal("/" + commandName).setStyle(commandNameStyle));
+
+        String commandDescriptionTrKey = command.getDescriptionTranslationKey();
+        String commandDescription = TranslationManager.translate(source, commandDescriptionTrKey);
+        if (!commandDescription.isBlank() && !commandDescription.equals(commandDescriptionTrKey)) {
+            hover
+                    .appendNewline()
+                    .appendLiteral(commandDescription, Components.colorStyle(StyleColor.BODY));
+        }
+
+        if (canUse) {
+            MutableComponent usageComponent = Component.empty().setStyle(Components.colorStyle(StyleColor.SUBTLE));
+
+            Map<CommandNode<CommandSourceStack>, String> usage = dispatcher.getSmartUsage(node, source);
+            if (!usage.isEmpty()) {
+                for (String entry : usage.values()) {
+                    usageComponent.append(Component.literal("\n/" + commandName + " " + entry));
+                }
+
+                hover
+                        .appendNewline()
+                        .appendComponent(usageComponent);
+            }
+        }
+
+        HcModule module = command.getModule();
+        if (module != null && !HelpfulCommands.moduleManager().isModuleEnabled(module.getId())) {
+            hover
+                    .appendNewline()
+                    .appendNewline()
+                    .appendLiteral(
+                            styleManager.getSymbol(StyleSymbol.CROSS),
+                            Components.colorStyle(StyleColor.UNAVAILABLE)
+                    )
+                    .appendWhitespace()
+                    .appendTranslatable(
+                            Constants.MOD_ID + ".commands.helpfulcommands.commands.command_disabled",
+                            Components.colorStyle(StyleColor.UNAVAILABLE)
+                    );
+        }
+
+        ClickEvent clickEvent = canUse ? new ClickEvent.SuggestCommand("/" + commandName + " ") : null;
+
+        MutableComponent commandNameComponent = Component.literal("/" + commandName).setStyle(commandNameStyle
+                .withHoverEvent(new HoverEvent.ShowText(hover.build()))
+                .withClickEvent(clickEvent)
+        );
+
+        MutableComponent commandAliasesComponent = Component.empty();
+        if (!aliases.isEmpty()) {
+            ComponentBuilder aliasesHover = new ComponentBuilder(source)
+                    .appendTranslatable(
+                            Constants.MOD_ID + ".commands.helpfulcommands.commands.aliases",
+                            commandNameComponent
+                    )
+                    .appendNewline();
+            for (String alias : aliases) {
+                aliasesHover
+                        .appendNewline()
+                        .appendComponent(Components.intoBulletedListEntry(Component.literal("/" + alias)));
+            }
+
+            commandAliasesComponent = Component
+                    .literal(" %s+%d%s".formatted(
+                            styleManager.getSymbol(StyleSymbol.ALIAS_PREFIX),
+                            aliases.size(),
+                            styleManager.getSymbol(StyleSymbol.ALIAS_SUFFIX))
+                    )
+                    .setStyle(Components.colorStyle(StyleColor.ALIAS)
+                            .withHoverEvent(new HoverEvent.ShowText(aliasesHover.build())));
+        }
+
+        MutableComponent moduleComponent = Component.empty();
+        if (module != null) {
+            Component moduleHover = new ComponentBuilder(source)
+                    .appendTranslatable(
+                            Constants.MOD_ID + ".commands.helpfulcommands.commands.module",
+                            commandNameComponent,
+                            Components.module(source, module)
+                    )
+                    .build();
+            moduleComponent
+                    .append(" ")
+                    .append(Components.moduleIcon(module, new HoverEvent.ShowText(moduleHover)));
+        }
+
+        return Component.literal(styleManager.getSymbol(symbol))
+                .setStyle(Components.colorStyle(StyleColor.TERTIARY))
+                .append(commandNameComponent)
+                .append(commandAliasesComponent)
+                .append(moduleComponent);
+    }
+    //endregion
+
+    //region Modules
+    private static int setModuleEnabled(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull String moduleId,
+            @Nullable Boolean enabled
+    ) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ModuleManager manager = HelpfulCommands.moduleManager();
+
+        HcModule module = manager.getModule(moduleId);
+        if (module == null) {
+            throw MODULE_NOT_FOUND.create(source, moduleId);
+        }
+
+        boolean newEnabled = enabled != null
+                ? enabled
+                : module.isEnabledByDefault(HelpfulCommands.platform().getEnvironmentType());
+        Result<HcModule, ModuleError> result = manager.setModuleEnabled(moduleId, newEnabled);
+        if (result.getError() == ModuleError.NOT_INITIALIZED) {
+            throw CONFIG_NOT_INITIALIZED.create(source);
+        }
+
+        source.sendSuccess(() -> Feedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.helpfulcommands.config.module.set." + newEnabled,
+                Components.module(source, module)
+        ), true);
+
+        return Command.SINGLE_SUCCESS;
+    }
+    //endregion
+
+    //region Styles
+    private static int setActiveStyle(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull Identifier id
+    ) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        StyleManager manager = HelpfulCommands.styleManager();
+
+        Result<HcStyle, StyleSetError> result = manager.setActiveStyle(id);
+        switch (result.getError()) {
+            case NOT_INITIALIZED -> throw CONFIG_NOT_INITIALIZED.create(source);
+            case NOT_FOUND -> throw STYLE_NOT_FOUND.create(source, id);
+            case null -> {}
+        }
+
+        source.sendSuccess(() -> Feedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.helpfulcommands.config.style.set",
+                Components.style(source, Objects.requireNonNull(result.getValue()))
+        ), true);
+
+        return Command.SINGLE_SUCCESS;
+    }
+    //endregion
+}

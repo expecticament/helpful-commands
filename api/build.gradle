@@ -1,0 +1,65 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    neoFormVersion = neo_form_version
+}
+
+group = 'com.expecticament.helpfulcommands'
+version = api_version
+
+base {
+    archivesName = "api"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+    withJavadocJar()
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // https://mvnrepository.com/artifact/org.jetbrains/annotations
+    compileOnly 'org.jetbrains:annotations:26.1.0'
+}
+
+processResources {
+    var expandProps = [
+            'parent_mod_id' : mod_id,
+            'mod_id'        : mod_id + "_api",
+            'mod_name'      : mod_name + " API",
+            'version'       : version,
+            'license'       : license
+    ]
+
+    filesMatching(['fabric.mod.json', 'com/expecticament/helpfulcommands/api/api.properties']) {
+        expand expandProps
+    }
+
+    inputs.properties(expandProps)
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+publishing {
+    publications {
+        register('maven', MavenPublication) {
+            from components.java
+            artifactId = 'api'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-parameters')
+}

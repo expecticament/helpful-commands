@@ -6,7 +6,7 @@ issueTrackerURL = "https://github.com/expecticament/helpful-commands/issues"
 modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
-#updateJSONURL="https://change.me.example.invalid/updates.json" (see https://docs.neoforged.net/docs/misc/updatechecker/)
+#updateJSONURL="https://change.me.example.invalid/updates.json" # (see https://docs.neoforged.net/docs/misc/updatechecker/)
 displayURL="https://helpfulcommands.expecticament.com"
 iconFile="assets/${mod_id}/icon.png"
 bannerFile="assets/${mod_id}/banner.png"
@@ -29,3 +29,7 @@ type="required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "luckperms"
+type = "optional"
+side = "SERVER"
