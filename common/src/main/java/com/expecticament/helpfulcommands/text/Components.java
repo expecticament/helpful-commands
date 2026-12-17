@@ -37,10 +37,6 @@ public final class Components {
         throw new AssertionError("This class cannot be instantiated");
     }
 
-    public static @NotNull Component body(@NotNull String text) {
-        return Component.literal(text).setStyle(colorStyle(StyleColor.BODY));
-    }
-
     public static @NotNull Component title(@NotNull String primary) {
         return title(primary, null);
     }
@@ -77,7 +73,10 @@ public final class Components {
 
     public static @NotNull Component link(@NotNull CommandSourceStack source, @NotNull String text, @NotNull URI uri) {
         return Component.literal(text).setStyle(colorStyle(StyleColor.LINK, false, false, true)
-                .withHoverEvent(new HoverEvent.ShowText(body(TranslationManager.translate(source, Constants.MOD_ID + ".hover.link"))))
+                .withHoverEvent(new HoverEvent.ShowText(new ComponentBuilder(source)
+                        .appendTranslatable(Constants.MOD_ID + ".hover.link")
+                        .build())
+                )
                 .withClickEvent(new ClickEvent.OpenUrl(uri))
         );
     }
@@ -173,7 +172,10 @@ public final class Components {
         String descriptionTrKey = module.getDescriptionTranslationKey();
         String description = TranslationManager.translate(source, descriptionTrKey);
         if (!description.isBlank() && !description.equals(descriptionTrKey)) {
-            style = style.withHoverEvent(new HoverEvent.ShowText(body(description)));
+            style = style.withHoverEvent(new HoverEvent.ShowText(new ComponentBuilder(source)
+                    .appendLiteral(description)
+                    .build())
+            );
         }
 
         return new ComponentBuilder(source)
@@ -202,7 +204,10 @@ public final class Components {
         String descriptionTrKey = hcStyle.getDescriptionTranslationKey();
         String description = TranslationManager.translate(source, descriptionTrKey);
         if (!description.isBlank() && !description.equals(descriptionTrKey)) {
-            style = style.withHoverEvent(new HoverEvent.ShowText(body(description)));
+            style = style.withHoverEvent(new HoverEvent.ShowText(new ComponentBuilder(source)
+                    .appendLiteral(description)
+                    .build())
+            );
         }
 
         // TODO: print which mod comes from

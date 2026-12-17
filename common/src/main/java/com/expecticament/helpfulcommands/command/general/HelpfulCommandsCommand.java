@@ -358,7 +358,9 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 source, "CurseForge",
                 URI.create("https://www.curseforge.com/minecraft/mc-mods/helpful-commands")
         );
-        Component bullet = Components.body(" " + styleManager.getSymbol(StyleSymbol.BULLET_POINT));
+        Component bullet = new ComponentBuilder(source)
+                .appendLiteral(" " + styleManager.getSymbol(StyleSymbol.BULLET_POINT))
+                .build();
 
         ComponentBuilder message = new ComponentBuilder(source)
                 .appendComponent(Components.title(
@@ -366,9 +368,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                         TranslationManager.translate(source, Constants.MOD_ID + ".commands.helpfulcommands.about"))
                 )
                 .appendWhitespace()
-                .appendComponent(Components.body(
-                        TranslationManager.translate(source, "modmenu.descriptionTranslation." + Constants.MOD_ID))
-                )
+                .appendTranslatable("modmenu.descriptionTranslation." + Constants.MOD_ID)
                 .appendNewline()
                 .appendComponent(Components.section(
                         TranslationManager.translate(
@@ -422,16 +422,18 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         MutableComponent component = Component.literal(version);
 
         if (version.contains("alpha")) {
-            HoverEvent hoverEvent = new HoverEvent.ShowText(Components.body(TranslationManager.translate(
-                    source,
-                    Constants.MOD_ID + ".commands.helpfulcommands.about.details.version_warning.alpha"))
+            HoverEvent hoverEvent = new HoverEvent.ShowText(new ComponentBuilder(source)
+                    .appendTranslatable(Constants.MOD_ID
+                            + ".commands.helpfulcommands.about.details.version_warning.alpha")
+                    .build()
             );
             return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)).withHoverEvent(hoverEvent));
         }
         if (version.contains("beta")) {
-            HoverEvent hoverEvent = new HoverEvent.ShowText(Components.body(TranslationManager.translate(
-                    source,
-                    Constants.MOD_ID + ".commands.helpfulcommands.about.details.version_warning.beta"))
+            HoverEvent hoverEvent = new HoverEvent.ShowText(new ComponentBuilder(source)
+                    .appendTranslatable(Constants.MOD_ID
+                            + ".commands.helpfulcommands.about.details.version_warning.beta")
+                    .build()
             );
             return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)).withHoverEvent(hoverEvent));
         }

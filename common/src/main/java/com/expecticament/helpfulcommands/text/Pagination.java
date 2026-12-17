@@ -163,7 +163,7 @@ public final class Pagination {
         String hoverKey = Constants.MOD_ID + ".pagination." + (previous ? "previous" : "next");
         ClickEvent clickEvent = enabled ? clickToPage(pageCommandFormat, targetPage) : null;
         HoverEvent hoverEvent = enabled
-                ? new HoverEvent.ShowText(Components.body(TranslationManager.translate(source, hoverKey)))
+                ? new HoverEvent.ShowText(new ComponentBuilder(source).appendTranslatable(hoverKey).build())
                 : null;
 
         return Components.button(
@@ -188,10 +188,13 @@ public final class Pagination {
         }
 
         String marker = HelpfulCommands.styleManager().getSymbol(StyleSymbol.PAGINATION_MARKER);
-        String hoverText = TranslationManager
-                .translate(source, Constants.MOD_ID + ".pagination.goto")
-                .formatted(page);
-        HoverEvent hover = new HoverEvent.ShowText(Components.body(hoverText));
+        HoverEvent hover = new HoverEvent.ShowText(new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".pagination.goto",
+                        Component.literal(Integer.toString(page))
+                )
+                .build()
+        );
 
         return Component.literal(marker).setStyle(Components.colorStyle(StyleColor.PAGINATION_MARKER_INACTIVE)
                         .withClickEvent(clickToPage(pageCommandFormat, page))
