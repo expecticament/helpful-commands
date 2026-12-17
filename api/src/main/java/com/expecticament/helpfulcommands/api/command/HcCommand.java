@@ -20,6 +20,7 @@ public final class HcCommand {
     public static final HcCommand ECHEST = new HcCommand("echest", HcCommandCategory.INVENTORY);
     public static final HcCommand HAT = new HcCommand("hat", HcCommandCategory.INVENTORY);
     public static final HcCommand INVSEE = new HcCommand("invsee", HcCommandCategory.INVENTORY);
+    public static final HcCommand MORE = new HcCommand("more", HcCommandCategory.INVENTORY);
     public static final HcCommand RENAME = new HcCommand("rename", HcCommandCategory.INVENTORY);
     public static final HcCommand REPAIR = new HcCommand("repair", HcCommandCategory.INVENTORY);
     public static final HcCommand SMELT = new HcCommand("smelt", HcCommandCategory.INVENTORY);

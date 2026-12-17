@@ -36,7 +36,7 @@ Use `/hc commands` to browse available commands in-game, view descriptions and a
 |---|---|
 | General | `/helpfulcommands` (`/hc`) |
 | Abilities | `/fly`, `/god`, `/speed`, `/reach` |
-| Inventory | `/disenchant`, `/echest`, `/hat`, `/invsee`, `/rename`, `/repair`, `/smelt` |
+| Inventory | `/disenchant`, `/echest`, `/hat`, `/invsee`, `/more`, `/rename`, `/repair`, `/smelt` |
 | Teleportation | `/deathpos`, `/dimension`, `/jump`, `/spawn`, `/warp`, `/warps` |
 | Entities | `/coords`, `/dmg`, `/extinguish`, `/feed`, `/gm`, `/heal`, `/ignite`, `/near` |
 | World | `/killitems`, `/day`, `/night`, `/explosion`, `/fireball`, `/lightning` |

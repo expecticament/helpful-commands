@@ -52,6 +52,7 @@ public final class CommandManagerImpl implements CommandManager {
         registerCommand(HcCommand.ECHEST, EchestCommand::new);
         registerCommand(HcCommand.HAT, HatCommand::new);
         registerCommand(HcCommand.INVSEE, InvseeCommand::new);
+        registerCommand(HcCommand.MORE, MoreCommand::new);
         registerCommand(HcCommand.RENAME, RenameCommand::new);
         registerCommand(HcCommand.REPAIR, RepairCommand::new);
         registerCommand(HcCommand.SMELT, SmeltCommand::new);

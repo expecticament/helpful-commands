@@ -52,6 +52,7 @@
   "helpfulcommands.commands.disenchant.description": "Removes enchantments from the item in the main hand.",
   "helpfulcommands.commands.echest.description": "Opens yours or another player's Ender Chest.",
   "helpfulcommands.commands.invsee.description": "Opens another player's inventory.",
+  "helpfulcommands.commands.more.description": "Gives a player more of the item in their main hand.",
   "helpfulcommands.commands.rename.description": "Sets or removes a custom name on the item in the main hand.",
   "helpfulcommands.commands.repair.description": "Repairs the item in the main hand.",
   "helpfulcommands.commands.smelt.description": "Smelts the item in the main hand.",
@@ -254,6 +255,13 @@
   "helpfulcommands.commands.invsee.info_slot.name": "Equipment Slots",
   "helpfulcommands.commands.invsee.info_slot.lore": "From left to right: boots, leggings, chestplate, helmet, offhand",
   "helpfulcommands.commands.invsee.error.save_failed": "Couldn't save the offline player's inventory. Check the server log",
+
+  "helpfulcommands.commands.more.self": "Gave yourself %1$s %2$s",
+  "helpfulcommands.commands.more.affected": "You received %1$s %2$s",
+  "helpfulcommands.commands.more.other": "Gave %1$s %2$s to %3$s",
+  "helpfulcommands.commands.more.others": "Gave %1$s items to %2$s players",
+  "helpfulcommands.commands.more.error.stack_full": "The item stack in your main hand is already full",
+  "helpfulcommands.commands.more.error.amount_exceeded": "Amount must be at most %1$s",
 
   "helpfulcommands.commands.rename.self": "Renamed your %1$s to %2$s",
   "helpfulcommands.commands.rename.affected": "Your %1$s has been renamed to %2$s",
