@@ -28,18 +28,6 @@
 - **In-game configuration:** customize settings and adjust limits directly in-game.
 - **Server-side:** players can join your server without installing the mod.
 
-## 📦 Installation
-
-| Mod loader  | Required dependencies  |
-|---|---|
-| Fabric | [Fabric API](https://modrinth.com/mod/fabric-api) |
-| NeoForge | None |
-
-- **Singleplayer:** place the mod in your client's `mods` folder.
-- **Server:** place the mod in your server's `mods` folder. Players don't need to install it.
-
-You can download the mod from [Modrinth](https://modrinth.com/mod/helpful-commands), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/helpful-commands), or [GitHub Releases](https://github.com/expecticament/helpful-commands/releases).
-
 ## ⌨️ Commands
 
 Use `/hc commands` to browse available commands in-game, view descriptions and aliases.
@@ -57,6 +45,18 @@ Use `/hc commands` to browse available commands in-game, view descriptions and a
 > Some commands belong to modules that are disabled by default.
 
 > See the [documentation](https://helpfulcommands.expecticament.com/) for the complete command reference, arguments, and permissions.
+
+## 📦 Installation
+
+| Mod loader  | Required dependencies  |
+|---|---|
+| Fabric | [Fabric API](https://modrinth.com/mod/fabric-api) |
+| NeoForge | None |
+
+- **Singleplayer:** place the mod in your client's `mods` folder.
+- **Server:** place the mod in your server's `mods` folder. Players don't need to install it.
+
+You can download the mod from [Modrinth](https://modrinth.com/mod/helpful-commands), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/helpful-commands), or [GitHub Releases](https://github.com/expecticament/helpful-commands/releases).
 
 ## 🖼️ Screenshots
 <p align="center">
