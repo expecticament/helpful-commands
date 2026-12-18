@@ -69,7 +69,7 @@ You can download the mod from [Modrinth](https://modrinth.com/mod/helpful-comman
 ## ❓ FAQ
 
 **If Helpful Commands is installed on a server, do players also need to install it?**<br>
-No. Helpful Commands a server-side mod.
+No. Helpful Commands is a server-side mod.
 
 **Does it work in singleplayer?**<br>
 Yes.
