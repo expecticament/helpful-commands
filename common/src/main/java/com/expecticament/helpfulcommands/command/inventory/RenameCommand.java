@@ -7,12 +7,10 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -28,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class RenameCommand extends BaseCommand {
     private static final PermissionCheck RENAME = HcPermissions.require(
@@ -37,26 +36,6 @@ public final class RenameCommand extends BaseCommand {
     private static final PermissionCheck RENAME_OTHERS = HcPermissions.require(
             "command.rename.others",
             PermissionLevel.GAMEMASTERS
-    );
-
-    private enum RenameResult {
-        RENAMED,
-        REMOVED,
-        SAME_NAME,
-        NO_CUSTOM_NAME
-    }
-
-    private static final DynamicCommandExceptionType SAME_NAME = new DynamicCommandExceptionType(source ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.rename.error.same_name"
-            )
-    );
-    private static final DynamicCommandExceptionType NO_CUSTOM_NAME = new DynamicCommandExceptionType(source ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.rename.error.no_custom_name"
-            )
     );
 
     public RenameCommand(@NotNull HcCommand hcCommand) {
@@ -73,66 +52,29 @@ public final class RenameCommand extends BaseCommand {
         argumentBuilder
                 .then(Commands.argument("new_name", StringArgument.string())
                         .suggests(SuggestLiteralString.suggestLiteral("\"\""))
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                StringArgument.getString(ctx, "new_name"))
-                        )
+                                StringArgument.getString(ctx, "new_name"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(Commands.hasPermission(RENAME_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         StringArgument.getString(ctx, "new_name"),
-                                        EntityArgument.getPlayers(ctx, "targets"))
-                                )
+                                        EntityArgument.getPlayers(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull String newName
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-        ItemStack itemStack = player.getMainHandItem();
-        if (itemStack.isEmpty()) {
-            throw EMPTY_MAIN_HAND.create(source);
-        }
-
-        Component oldName = Components.item(itemStack);
-        RenameResult result = rename(itemStack, newName);
-        Component message = switch (result) {
-            case SAME_NAME -> throw SAME_NAME.create(source);
-            case NO_CUSTOM_NAME -> throw NO_CUSTOM_NAME.create(source);
-            case RENAMED -> CommandFeedback.successMessage(
-                    source,
-                    Constants.MOD_ID + ".commands.rename.self",
-                    oldName,
-                    nameComponent(newName)
-            );
-            case REMOVED -> CommandFeedback.successMessage(
-                    source,
-                    Constants.MOD_ID + ".commands.rename.remove.self",
-                    oldName
-            );
-        };
-
-        source.sendSuccess(() -> message, true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String newName,
             @NotNull Collection<ServerPlayer> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, newName);
-        }
+        boolean selfOnly = targets.size() == 1 && targets.iterator().next() == source.getPlayer();
 
         boolean remove = newName.isEmpty();
         Component newNameComponent = nameComponent(newName);
@@ -145,12 +87,14 @@ public final class RenameCommand extends BaseCommand {
         for (ServerPlayer target : targets) {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
+                if (selfOnly) {
+                    throw EMPTY_MAIN_HAND.create(source);
+                }
                 continue;
             }
 
             Component oldName = Components.item(itemStack);
-            RenameResult result = rename(itemStack, newName);
-            if (result == RenameResult.SAME_NAME || result == RenameResult.NO_CUSTOM_NAME) {
+            if (!rename(itemStack, newName)) {
                 continue;
             }
 
@@ -175,23 +119,23 @@ public final class RenameCommand extends BaseCommand {
         return feedback.getTotal();
     }
 
-    private static @NotNull RenameResult rename(@NotNull ItemStack itemStack, @NotNull String newName) {
+    private static boolean rename(@NotNull ItemStack itemStack, @NotNull String newName) {
         if (newName.isEmpty()) {
             if (itemStack.get(DataComponents.CUSTOM_NAME) == null) {
-                return RenameResult.NO_CUSTOM_NAME;
+                return false;
             }
             itemStack.remove(DataComponents.CUSTOM_NAME);
 
-            return RenameResult.REMOVED;
+            return true;
         }
 
         if (itemStack.getHoverName().getString().equals(newName)) {
-            return RenameResult.SAME_NAME;
+            return false;
         }
 
         itemStack.set(DataComponents.CUSTOM_NAME, Component.literal(newName));
 
-        return RenameResult.RENAMED;
+        return true;
     }
 
     private static @NotNull Component nameComponent(@NotNull String name) {

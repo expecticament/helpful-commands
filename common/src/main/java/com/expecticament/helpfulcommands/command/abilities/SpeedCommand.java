@@ -7,11 +7,9 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,6 +25,7 @@ import net.minecraft.world.entity.player.Abilities;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class SpeedCommand extends BaseCommand {
     private static final PermissionCheck SPEED = HcPermissions.require(
@@ -145,56 +144,31 @@ public final class SpeedCommand extends BaseCommand {
         return Commands.literal(type.key)
                 .requires(Commands.hasPermission(type.getPermission()))
                 .then(Commands.argument("multiplier", FloatArgument.floatArg(0))
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
                                 type,
-                                FloatArgument.getFloat(ctx, "multiplier"))
-                        )
+                                FloatArgument.getFloat(ctx, "multiplier"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(Commands.hasPermission(type.getOthersPermission()))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         type,
                                         FloatArgument.getFloat(ctx, "multiplier"),
-                                        EntityArgument.getPlayers(ctx, "targets"))
-                                )
+                                        EntityArgument.getPlayers(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull SpeedType type,
-            float multiplier
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        if (!setSpeed(player, type, multiplier)) {
-            return 0;
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                "%s.commands.speed.%s.self".formatted(Constants.MOD_ID, type.getKey()),
-                Component.literal(String.valueOf(multiplier)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull SpeedType type,
             float multiplier,
             @NotNull Collection<ServerPlayer> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, type, multiplier);
-        }
 
         Component multiplierComponent = Component
                 .literal(String.valueOf(multiplier))
@@ -218,11 +192,8 @@ public final class SpeedCommand extends BaseCommand {
 
         ServerPlayer target = feedback.getOnlyEntry();
         Component message = target != null
-                ? feedback.singleSuccessMessage(multiplierComponent, Components.player(source, target))
-                : feedback.multipleSuccessMessage(
-                        multiplierComponent,
-                        feedback.countComponent(CommandFeedback.ENTITIES)
-                );
+                ? feedback.singleSuccessMessage(Components.player(source, target), multiplierComponent)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), multiplierComponent);
 
         source.sendSuccess(() -> message, true);
 

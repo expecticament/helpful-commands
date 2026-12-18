@@ -46,14 +46,14 @@ public final class JumpCommand extends BaseCommand {
                         .executes(ctx -> execute(
                                 ctx,
                                 DoubleArgument.getDouble(ctx, "distance"),
-                                false)
-                        )
+                                false
+                        ))
                         .then(Commands.argument("check_blocks", BooleanArgument.bool())
                                 .executes(ctx -> execute(
                                         ctx,
                                         DoubleArgument.getDouble(ctx, "distance"),
-                                        BooleanArgument.getBool(ctx, "check_blocks"))
-                                )
+                                        BooleanArgument.getBool(ctx, "check_blocks")
+                                ))
                         )
                 );
     }

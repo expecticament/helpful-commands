@@ -7,7 +7,6 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -32,6 +31,7 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public final class SmeltCommand extends BaseCommand {
@@ -63,49 +63,25 @@ public final class SmeltCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(SmeltCommand::executeSelf)
+                .executes(ctx -> execute(
+                        ctx,
+                        List.of(requirePlayer(ctx.getSource()))
+                ))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .requires(Commands.hasPermission(SMELT_OTHERS))
-                        .executes(ctx -> executeOthers(
+                        .executes(ctx -> execute(
                                 ctx,
-                                EntityArgument.getPlayers(ctx, "targets"))
-                        )
+                                EntityArgument.getPlayers(ctx, "targets")
+                        ))
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-        ItemStack itemStack = player.getMainHandItem();
-        if (itemStack.isEmpty()) {
-            throw EMPTY_MAIN_HAND.create(source);
-        }
-
-        Component inputName = Components.item(itemStack);
-        if (!smelt(itemStack, player)) {
-            throw ITEM_NOT_SMELTABLE.create(source);
-        }
-
-        Component message = CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.smelt.self",
-                inputName
-        );
-        source.sendSuccess(() -> message, true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<ServerPlayer> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx);
-        }
+        boolean selfOnly = targets.size() == 1 && targets.iterator().next() == source.getPlayer();
 
         CommandFeedback<AffectedItem, Component> feedback = AffectedItem.feedback(
                 source,
@@ -116,11 +92,17 @@ public final class SmeltCommand extends BaseCommand {
         for (ServerPlayer target : targets) {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
+                if (selfOnly) {
+                    throw EMPTY_MAIN_HAND.create(source);
+                }
                 continue;
             }
 
             Component inputName = Components.item(itemStack);
             if (!smelt(itemStack, target)) {
+                if (selfOnly) {
+                    throw ITEM_NOT_SMELTABLE.create(source);
+                }
                 continue;
             }
 

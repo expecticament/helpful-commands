@@ -7,23 +7,21 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class ExtinguishCommand extends BaseCommand {
     private static final PermissionCheck EXTINGUISH = HcPermissions.require(
@@ -47,43 +45,21 @@ public final class ExtinguishCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(ExtinguishCommand::executeSelf)
+                .executes(ctx -> execute(ctx, List.of(requirePlayer(ctx.getSource()))))
                 .then(Commands.argument("targets", EntityArgument.entities())
                         .requires(Commands.hasPermission(EXTINGUISH_OTHERS))
-                        .executes(ctx -> executeOthers(
+                        .executes(ctx -> execute(
                                 ctx,
-                                EntityArgument.getEntities(ctx, "targets"))
-                        )
+                                EntityArgument.getEntities(ctx, "targets")
+                        ))
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        if (!extinguish(player)) {
-            return 0;
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.extinguish.self"),
-                true
-        );
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<? extends Entity> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx);
-        }
 
         CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,

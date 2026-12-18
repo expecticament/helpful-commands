@@ -51,14 +51,14 @@ public final class KillitemsCommand extends BaseCommand {
                         .executes(ctx -> execute(
                                 ctx,
                                 IntegerArgument.getInteger(ctx, "range_cubic"),
-                                null)
-                        )
+                                null
+                        ))
                         .then(Commands.argument("filter", ItemPredicateArgument.itemPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         IntegerArgument.getInteger(ctx, "range_cubic"),
-                                        ItemPredicateArgument.getItemPredicate(ctx, "filter"))
-                                )
+                                        ItemPredicateArgument.getItemPredicate(ctx, "filter")
+                                ))
                         )
                 );
     }

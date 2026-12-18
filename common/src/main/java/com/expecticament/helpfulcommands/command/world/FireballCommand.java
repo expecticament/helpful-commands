@@ -44,8 +44,8 @@ public final class FireballCommand extends BaseCommand {
                 .then(Commands.argument("power", IntegerArgument.integer(1))
                         .executes(ctx -> execute(
                                 ctx,
-                                IntegerArgument.getInteger(ctx, "power"))
-                        )
+                                IntegerArgument.getInteger(ctx, "power")
+                        ))
                 );
     }
 

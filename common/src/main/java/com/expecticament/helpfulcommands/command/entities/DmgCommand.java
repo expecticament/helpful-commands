@@ -120,8 +120,8 @@ public final class DmgCommand extends BaseCommand {
 
         Entity target = feedback.getOnlyEntry();
         Component message = target != null
-                ? feedback.singleSuccessMessage(amountComponent, Components.entity(source, target))
-                : feedback.multipleSuccessMessage(amountComponent, feedback.countComponent(CommandFeedback.ENTITIES));
+                ? feedback.singleSuccessMessage(Components.entity(source, target), amountComponent)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), amountComponent);
 
         source.sendSuccess(() -> message, true);
 

@@ -8,11 +8,9 @@ import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.util.SoundUtil;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -23,12 +21,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class HatCommand extends BaseCommand {
     private static final PermissionCheck HAT = HcPermissions.require(
@@ -56,67 +55,36 @@ public final class HatCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(HatCommand::executeSelf)
+                .executes(ctx -> {
+                    ServerPlayer player = requirePlayer(ctx.getSource());
+                    ItemStack hat = player.getMainHandItem().copy();
+                    player.setItemInHand(InteractionHand.MAIN_HAND, player.getItemBySlot(EquipmentSlot.HEAD));
+                    return execute(ctx, hat, List.of(player));
+                })
                 .then(Commands.argument("item", ItemArgument.item())
                         .requires(Commands.hasPermission(HAT_ITEM))
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                ItemArgument.getItem(ctx, "item").createItemStack(1), false)
-                        )
+                                ItemArgument.getItem(ctx, "item").createItemStack(1),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(Commands.hasPermission(HAT_ITEM_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         ItemArgument.getItem(ctx, "item").createItemStack(1),
-                                        EntityArgument.getPlayers(ctx, "targets"))
-                                )
+                                        EntityArgument.getPlayers(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = requirePlayer(ctx.getSource());
-        return executeSelf(ctx, player.getMainHandItem().copy(), true);
-    }
-
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull ItemStack itemStack,
-            boolean fromMainHand
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        if (fromMainHand) {
-            Inventory inventory = player.getInventory();
-            inventory.setItem(inventory.getSelectedSlot(), player.getItemBySlot(EquipmentSlot.HEAD));
-        }
-
-        if (!equipHat(player, itemStack)) {
-            return 0;
-        }
-
-        String key = Constants.MOD_ID + ".commands.hat." + (itemStack.isEmpty() ? "remove.self" : "self");
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                key,
-                Components.item(itemStack)
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull ItemStack itemStack,
             @NotNull Collection<ServerPlayer> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, itemStack, false);
-        }
 
         boolean remove = itemStack.isEmpty();
         Component itemName = Components.item(itemStack);
@@ -139,8 +107,8 @@ public final class HatCommand extends BaseCommand {
 
         ServerPlayer target = feedback.getOnlyEntry();
         Component message = target != null
-                ? feedback.singleSuccessMessage(itemName, Components.player(source, target))
-                : feedback.multipleSuccessMessage(itemName, feedback.countComponent(CommandFeedback.ENTITIES));
+                ? feedback.singleSuccessMessage(Components.player(source, target), itemName)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), itemName);
 
         source.sendSuccess(() -> message, true);
 

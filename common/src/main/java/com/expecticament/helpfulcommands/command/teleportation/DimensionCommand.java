@@ -7,12 +7,10 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -20,7 +18,6 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
@@ -28,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 public final class DimensionCommand extends BaseCommand {
@@ -46,14 +44,6 @@ public final class DimensionCommand extends BaseCommand {
         FAILED
     }
 
-    private static final Dynamic2CommandExceptionType ALREADY_THERE = new Dynamic2CommandExceptionType(
-            (source, dimension) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.dimension.error.already_there",
-                    (Component) dimension
-            )
-    );
-
     public DimensionCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, DIMENSION);
     }
@@ -67,57 +57,28 @@ public final class DimensionCommand extends BaseCommand {
     ) {
         argumentBuilder
                 .then(Commands.argument("dimension", DimensionArgument.dimension())
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                DimensionArgument.getDimension(ctx, "dimension"))
-                        )
+                                DimensionArgument.getDimension(ctx, "dimension"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(DIMENSION_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         DimensionArgument.getDimension(ctx, "dimension"),
-                                        EntityArgument.getEntities(ctx, "targets"))
-                                )
+                                        EntityArgument.getEntities(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull ServerLevel level
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        Result result = switchDimension(player, level);
-        Component dimension = Components.dimension(source, level.dimension());
-        if (result == Result.ALREADY_THERE) {
-            throw ALREADY_THERE.create(source, dimension);
-        }
-        if (result == Result.FAILED) {
-            throw FAILED_TO_TELEPORT.create(source);
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.dimension.self",
-                dimension
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull ServerLevel level,
             @NotNull Collection<? extends Entity> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, level);
-        }
 
         Component dimension = Components.dimension(source, level.dimension());
 
@@ -155,7 +116,7 @@ public final class DimensionCommand extends BaseCommand {
         return feedback.getTotal();
     }
 
-    private static @NotNull DimensionCommand.Result switchDimension(
+    private static @NotNull Result switchDimension(
             @NotNull Entity entity,
             @NotNull ServerLevel level
     ) {

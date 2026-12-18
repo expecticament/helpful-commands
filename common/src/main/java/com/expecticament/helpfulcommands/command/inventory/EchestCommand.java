@@ -128,9 +128,13 @@ public final class EchestCommand extends BaseCommand {
             @NotNull SimpleContainer inventory,
             @NotNull Component title
     ) {
-        viewer.openMenu(new SimpleMenuProvider(
-                (id, viewerInventory, player) -> new EchestMenu(id, viewerInventory, target, inventory),
-                title
-        ));
+        viewer.openMenu(new SimpleMenuProvider((id, viewerInventory, player) ->
+                new EchestMenu(
+                        id,
+                        viewerInventory,
+                        target,
+                        inventory
+                ), title)
+        );
     }
 }

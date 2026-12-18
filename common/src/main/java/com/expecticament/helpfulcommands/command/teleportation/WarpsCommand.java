@@ -82,13 +82,6 @@ public final class WarpsCommand extends BaseCommand {
                     Components.warp(name.toString())
             )
     );
-    private static final Dynamic2CommandExceptionType SAME_NAME = new Dynamic2CommandExceptionType((source, name) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warps.error.same_name",
-                    Components.warp(name.toString())
-            )
-    );
     private static final Dynamic2CommandExceptionType NO_PERMISSION_INFO = new Dynamic2CommandExceptionType((source, name) ->
             CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
@@ -351,6 +344,9 @@ public final class WarpsCommand extends BaseCommand {
 
         String oldName = current.getName();
         Result<HcWarp, WarpError> result = manager.setWarpName(oldName, newName);
+        if (result.getError() == WarpError.SAME_NAME) {
+            return 0;
+        }
         if (result.getError() == WarpError.ALREADY_EXISTS) {
             HcWarp existing = manager.getWarp(newName);
             throw ALREADY_EXISTS.create(source, existing != null ? existing.getName() : newName);
@@ -445,7 +441,7 @@ public final class WarpsCommand extends BaseCommand {
             case NOT_INITIALIZED -> NOT_INITIALIZED.create(source);
             case NOT_FOUND -> NOT_FOUND.create(source, name);
             case ALREADY_EXISTS -> ALREADY_EXISTS.create(source, name);
-            case SAME_NAME -> SAME_NAME.create(source, name);
+            case SAME_NAME -> throw new IllegalStateException(result.getMessage());
             case INVALID_ARGUMENT -> INVALID_ARGUMENT.create(source, name, result.getMessage());
         };
     }

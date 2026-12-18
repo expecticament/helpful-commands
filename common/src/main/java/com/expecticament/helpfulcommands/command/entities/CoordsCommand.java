@@ -57,8 +57,8 @@ public final class CoordsCommand extends BaseCommand {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> share(
                                         ctx,
-                                        EntityArgument.getPlayers(ctx, "targets"))
-                                )
+                                        EntityArgument.getPlayers(ctx, "targets")
+                                ))
                         )
                 )
                 .then(Commands.literal("query")
@@ -67,8 +67,8 @@ public final class CoordsCommand extends BaseCommand {
                                 .requires(Commands.hasPermission(COORDS_QUERY_OTHER))
                                 .executes(ctx -> queryOther(
                                         ctx,
-                                        EntityArgument.getPlayer(ctx, "target"))
-                                )
+                                        EntityArgument.getPlayer(ctx, "target")
+                                ))
                         )
                 );
     }

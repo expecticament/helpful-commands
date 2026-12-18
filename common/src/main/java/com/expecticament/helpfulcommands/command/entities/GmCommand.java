@@ -7,11 +7,9 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -24,6 +22,7 @@ import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class GmCommand extends BaseCommand {
     private static final PermissionCheck GM = HcPermissions.require(
@@ -89,49 +88,27 @@ public final class GmCommand extends BaseCommand {
     ) {
         return Commands.literal(literal)
                 .requires(Commands.hasPermission(permission))
-                .executes(ctx -> executeSelf(ctx, gameType))
+                .executes(ctx -> execute(
+                        ctx,
+                        gameType,
+                        List.of(requirePlayer(ctx.getSource()))
+                ))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .requires(Commands.hasPermission(othersPermission))
-                        .executes(ctx -> executeOthers(
+                        .executes(ctx -> execute(
                                 ctx,
                                 gameType,
-                                EntityArgument.getPlayers(ctx, "targets"))
-                        )
+                                EntityArgument.getPlayers(ctx, "targets")
+                        ))
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull GameType gameType
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        if (!player.setGameMode(gameType)) {
-            return 0;
-        }
-
-        Component modeName = gameModeName(gameType);
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.gm.self",
-                modeName
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull GameType gameType,
             @NotNull Collection<ServerPlayer> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, gameType);
-        }
 
         Component gameModeName = gameModeName(gameType);
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
@@ -152,8 +129,8 @@ public final class GmCommand extends BaseCommand {
 
         ServerPlayer target = feedback.getOnlyEntry();
         Component message = target != null
-                ? feedback.singleSuccessMessage(gameModeName, Components.player(source, target))
-                : feedback.multipleSuccessMessage(gameModeName, feedback.countComponent(CommandFeedback.ENTITIES));
+                ? feedback.singleSuccessMessage(Components.player(source, target), gameModeName)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), gameModeName);
 
         source.sendSuccess(() -> message, true);
 

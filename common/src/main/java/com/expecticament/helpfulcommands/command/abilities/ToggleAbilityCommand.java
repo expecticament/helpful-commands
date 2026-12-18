@@ -6,11 +6,9 @@ import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -20,9 +18,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
 
 public abstract class ToggleAbilityCommand extends BaseCommand {
     private final PermissionCheck othersPermission;
@@ -48,52 +46,33 @@ public abstract class ToggleAbilityCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(ctx -> executeSelf(ctx, null))
+                .executes(ctx -> {
+                    ServerPlayer player = requirePlayer(ctx.getSource());
+                    return execute(ctx, !isEnabled(player), List.of(player));
+                })
                 .then(Commands.argument("state", BooleanArgument.bool())
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                BooleanArgument.getBool(ctx, "state"))
-                        )
+                                BooleanArgument.getBool(ctx, "state"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(Commands.hasPermission(othersPermission))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         BooleanArgument.getBool(ctx, "state"),
-                                        EntityArgument.getPlayers(ctx, "targets"))
-                                )
+                                        EntityArgument.getPlayers(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @Nullable Boolean state
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        boolean enabled = state != null ? state : !isEnabled(player);
-        if (!apply(player, enabled)) {
-            return 0;
-        }
-
-        String key = getTranslationKey() + "." + enabled + ".self";
-        source.sendSuccess(() -> CommandFeedback.successMessage(source, key), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private int executeOthers(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             boolean state,
             @NotNull Collection<ServerPlayer> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, state);
-        }
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,

@@ -7,11 +7,9 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,6 +23,7 @@ import net.minecraft.world.food.FoodData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class FeedCommand extends BaseCommand {
     private static final PermissionCheck FEED = HcPermissions.require(
@@ -48,44 +47,21 @@ public final class FeedCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(FeedCommand::executeSelf)
+                .executes(ctx -> execute(ctx, List.of(requirePlayer(ctx.getSource()))))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .requires(Commands.hasPermission(FEED_OTHERS))
-                        .executes(ctx -> executeOthers(
+                        .executes(ctx -> execute(
                                 ctx,
-                                EntityArgument.getPlayers(ctx, "targets"))
-                        )
+                                EntityArgument.getPlayers(ctx, "targets")
+                        ))
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-
-        ServerPlayer sourcePlayer = requirePlayer(source);
-
-        if (!feed(sourcePlayer)) {
-            return 0;
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.feed.self"
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<ServerPlayer> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx);
-        }
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,

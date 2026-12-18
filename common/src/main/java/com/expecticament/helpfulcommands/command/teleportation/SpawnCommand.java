@@ -104,28 +104,28 @@ public final class SpawnCommand extends BaseCommand {
                                 .requires(Commands.hasPermission(SPAWN_PLAYER_QUERY))
                                 .executes(ctx -> executePlayerQuery(
                                         ctx,
-                                        null)
-                                )
+                                        null
+                                ))
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .requires(Commands.hasPermission(SPAWN_PLAYER_QUERY_OTHER))
                                         .executes(ctx -> executePlayerQuery(
                                                 ctx,
-                                                EntityArgument.getPlayer(ctx, "target"))
-                                        )
+                                                EntityArgument.getPlayer(ctx, "target")
+                                        ))
                                 )
                         )
                         .then(Commands.literal("tp")
                                 .requires(Commands.hasPermission(SPAWN_PLAYER_TP))
                                 .executes(ctx -> executePlayerTp(
                                         ctx,
-                                        null)
-                                )
+                                        null
+                                ))
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .requires(Commands.hasPermission(SPAWN_PLAYER_TP_OTHER))
                                         .executes(ctx -> executePlayerTp(
                                                 ctx,
-                                                EntityArgument.getPlayer(ctx, "target"))
-                                        )
+                                                EntityArgument.getPlayer(ctx, "target")
+                                        ))
                                 )
                         )
                 )

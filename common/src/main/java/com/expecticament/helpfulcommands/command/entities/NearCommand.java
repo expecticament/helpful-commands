@@ -57,8 +57,8 @@ public final class NearCommand extends BaseCommand {
                 .executes(ctx -> execute(ctx, 0))
                 .then(Commands.argument("range_cubic", IntegerArgument.integer(1))
                         .executes(ctx -> execute(
-                                ctx, IntegerArgument.getInteger(ctx, "range_cubic"))
-                        )
+                                ctx, IntegerArgument.getInteger(ctx, "range_cubic")
+                        ))
                 );
     }
 

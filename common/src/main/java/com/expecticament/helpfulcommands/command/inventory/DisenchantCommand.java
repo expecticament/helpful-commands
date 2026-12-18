@@ -12,8 +12,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -60,22 +58,6 @@ public final class DisenchantCommand extends BaseCommand {
             @NotNull List<RemovedEnchantment> removed
     ) {}
 
-    private static final Dynamic2CommandExceptionType NO_ENCHANTMENTS = new Dynamic2CommandExceptionType(
-            (source, itemStack) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.disenchant.error.no_enchantments",
-                    Components.item((ItemStack) itemStack)
-            )
-    );
-    private static final Dynamic3CommandExceptionType NO_ENCHANTMENT = new Dynamic3CommandExceptionType(
-            (source, itemStack, enchantmentName) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.disenchant.error.no_enchantment",
-                    Components.item((ItemStack) itemStack),
-                    (Component) enchantmentName
-            )
-    );
-
     public DisenchantCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, DISENCHANT);
     }
@@ -88,76 +70,50 @@ public final class DisenchantCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(ctx -> executeSelf(ctx, null))
+                .executes(ctx -> execute(
+                        ctx,
+                        null,
+                        List.of(requirePlayer(ctx.getSource()))
+                ))
                 .then(Commands.argument("enchantment", ResourceArgument.resource(Registries.ENCHANTMENT))
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                ResourceArgument.getEnchantment(ctx, "enchantment"))
-                        )
+                                ResourceArgument.getEnchantment(ctx, "enchantment"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(DISENCHANT_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         ResourceArgument.getEnchantment(ctx, "enchantment"),
-                                        EntityArgument.getEntities(ctx, "targets"))
-                                )
+                                        EntityArgument.getEntities(ctx, "targets")
+                                ))
                         )
                 )
                 .then(Commands.literal("*")
-                        .executes(ctx -> executeSelf(ctx, null))
+                        .executes(ctx -> execute(
+                                ctx,
+                                null,
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(DISENCHANT_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         null,
-                                        EntityArgument.getEntities(ctx, "targets"))
-                                )
+                                        EntityArgument.getEntities(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @Nullable Holder<Enchantment> enchantment
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-        ItemStack itemStack = player.getMainHandItem();
-        if (itemStack.isEmpty()) {
-            throw EMPTY_MAIN_HAND.create(source);
-        }
-
-        List<RemovedEnchantment> removed = disenchant(itemStack, enchantment);
-        if (removed.isEmpty()) {
-            if (enchantment != null) {
-                throw NO_ENCHANTMENT.create(source, itemStack, enchantmentNameComponent(enchantment));
-            }
-
-            throw NO_ENCHANTMENTS.create(source, itemStack);
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessageSingularOrPlural(
-                source,
-                Constants.MOD_ID + ".commands.disenchant.self",
-                removed.size(),
-                removedCountComponent(source, removed),
-                Components.item(itemStack)
-        ), true);
-
-        return removed.size();
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable Holder<Enchantment> enchantment,
             @NotNull Collection<? extends Entity> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, enchantment);
-        }
+        boolean selfOnly = targets.size() == 1 && targets.iterator().next() == source.getPlayer();
 
         CommandFeedback<AffectedEntry, AffectedEntry> feedback = new CommandFeedback<>(
                 source,
@@ -169,8 +125,13 @@ public final class DisenchantCommand extends BaseCommand {
         );
 
         for (Entity entity : targets) {
-            ItemStack itemStack = entity.getWeaponItem();
+            ItemStack itemStack = entity instanceof ServerPlayer player
+                    ? player.getMainHandItem()
+                    : entity.getWeaponItem();
             if (itemStack == null || itemStack.isEmpty()) {
+                if (selfOnly) {
+                    throw EMPTY_MAIN_HAND.create(source);
+                }
                 continue;
             }
 
@@ -187,9 +148,20 @@ public final class DisenchantCommand extends BaseCommand {
             return 0;
         }
 
-        source.sendSuccess(() -> feedback.countSuccessMessage(
-                feedback.countComponent((entry, _) -> hoverEntry(source, entry))
-        ), true);
+        AffectedEntry entry = feedback.getOnlyEntry();
+        if (entry != null && entry.target() == source.getPlayer()) {
+            source.sendSuccess(() -> CommandFeedback.successMessageSingularOrPlural(
+                    source,
+                    Constants.MOD_ID + ".commands.disenchant.self",
+                    feedback.getTotal(),
+                    removedCountComponent(source, entry.removed()),
+                    entry.item()
+            ), true);
+        } else {
+            source.sendSuccess(() -> feedback.countSuccessMessage(
+                    feedback.countComponent((affected, _) -> hoverEntry(source, affected))
+            ), true);
+        }
 
         return feedback.getTotal();
     }
@@ -237,12 +209,6 @@ public final class DisenchantCommand extends BaseCommand {
         itemStack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 
         return removed;
-    }
-
-    private static @NotNull Component enchantmentNameComponent(@NotNull Holder<Enchantment> enchantment) {
-        return Component
-                .literal(enchantment.value().description().getString())
-                .setStyle(Components.colorStyle(StyleColor.PRIMARY));
     }
 
     private static @NotNull Component removedCountComponent(

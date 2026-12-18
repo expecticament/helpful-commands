@@ -163,21 +163,21 @@
 
   "helpfulcommands.commands.speed.fly.self": "Set your flying speed to %1$sx",
   "helpfulcommands.commands.speed.fly.affected": "Your flying speed has been set to %1$sx",
-  "helpfulcommands.commands.speed.fly.other": "Set %2$s's flying speed to %1$sx",
-  "helpfulcommands.commands.speed.fly.others": "Set flying speed to %1$sx for %2$s players",
+  "helpfulcommands.commands.speed.fly.other": "Set %1$s's flying speed to %2$sx",
+  "helpfulcommands.commands.speed.fly.others": "Set flying speed to %2$sx for %1$s players",
   "helpfulcommands.commands.speed.walk.self": "Set your walking speed to %1$sx",
   "helpfulcommands.commands.speed.walk.affected": "Your walking speed has been set to %1$sx",
-  "helpfulcommands.commands.speed.walk.other": "Set %2$s's walking speed to %1$sx",
-  "helpfulcommands.commands.speed.walk.others": "Set walking speed to %1$sx for %2$s players",
+  "helpfulcommands.commands.speed.walk.other": "Set %1$s's walking speed to %2$sx",
+  "helpfulcommands.commands.speed.walk.others": "Set walking speed to %2$sx for %1$s players",
 
   "helpfulcommands.commands.reach.self": "Set your reach to %1$s",
   "helpfulcommands.commands.reach.affected": "Your reach has been set to %1$s",
-  "helpfulcommands.commands.reach.other": "Set reach to %1$s for %2$s",
-  "helpfulcommands.commands.reach.others": "Set reach to %1$s for %2$s players",
+  "helpfulcommands.commands.reach.other": "Set reach to %2$s for %1$s",
+  "helpfulcommands.commands.reach.others": "Set reach to %2$s for %1$s players",
   "helpfulcommands.commands.reach.reset.self": "Reset your reach",
   "helpfulcommands.commands.reach.reset.affected": "Your reach has been reset",
-  "helpfulcommands.commands.reach.reset.other": "Reset reach for %2$s",
-  "helpfulcommands.commands.reach.reset.others": "Reset reach for %2$s players",
+  "helpfulcommands.commands.reach.reset.other": "Reset reach for %1$s",
+  "helpfulcommands.commands.reach.reset.others": "Reset reach for %1$s players",
 
   "helpfulcommands.commands.coords.self": "Your coordinates: %1$s",
   "helpfulcommands.commands.coords.other": "%1$s's coordinates: %2$s",
@@ -185,9 +185,10 @@
   "helpfulcommands.commands.coords.share.others": "Shared your coordinates with %1$s players",
   "helpfulcommands.commands.coords.share.affected": "%1$s shared their coordinates with you: %2$s",
 
+  "helpfulcommands.commands.dmg.self": "Applied %1$s damage to yourself",
   "helpfulcommands.commands.dmg.affected": "%1$s damage was applied to you",
-  "helpfulcommands.commands.dmg.other": "Applied %1$s damage to %2$s",
-  "helpfulcommands.commands.dmg.others": "Applied %1$s damage to %2$s entities",
+  "helpfulcommands.commands.dmg.other": "Applied %2$s damage to %1$s",
+  "helpfulcommands.commands.dmg.others": "Applied %2$s damage to %1$s entities",
 
   "helpfulcommands.commands.extinguish.self": "Extinguished yourself",
   "helpfulcommands.commands.extinguish.affected": "You have been extinguished",
@@ -201,8 +202,8 @@
 
   "helpfulcommands.commands.gm.self": "Set own game mode to %1$s",
   "helpfulcommands.commands.gm.affected": "Your game mode has been updated to %1$s",
-  "helpfulcommands.commands.gm.other": "Updated game mode to %1$s for %2$s",
-  "helpfulcommands.commands.gm.others": "Updated game mode to %1$s for %2$s players",
+  "helpfulcommands.commands.gm.other": "Updated game mode to %2$s for %1$s",
+  "helpfulcommands.commands.gm.others": "Updated game mode to %2$s for %1$s players",
 
   "helpfulcommands.commands.heal.self": "Healed yourself",
   "helpfulcommands.commands.heal.affected": "You have been healed",
@@ -231,8 +232,6 @@
   "helpfulcommands.commands.disenchant.singular": "Removed %1$s enchantment",
   "helpfulcommands.commands.disenchant.plural": "Removed %1$s enchantments",
   "helpfulcommands.commands.disenchant.affected": "Enchantments removed from your %2$s: %1$s",
-  "helpfulcommands.commands.disenchant.error.no_enchantments": "Your %1$s doesn't have any enchantments",
-  "helpfulcommands.commands.disenchant.error.no_enchantment": "Your %1$s doesn't have the %2$s enchantment",
 
   "helpfulcommands.commands.echest.other": "Viewing %1$s's Ender Chest...",
   "helpfulcommands.commands.echest.self": "Viewing your Ender Chest...",
@@ -241,12 +240,12 @@
 
   "helpfulcommands.commands.hat.self": "Put %1$s on your head",
   "helpfulcommands.commands.hat.affected": "%1$s has been put on your head",
-  "helpfulcommands.commands.hat.other": "Put %1$s on %2$s's head",
-  "helpfulcommands.commands.hat.others": "Put %1$s on the heads of %2$s players",
+  "helpfulcommands.commands.hat.other": "Put %2$s on %1$s's head",
+  "helpfulcommands.commands.hat.others": "Put %2$s on the heads of %1$s players",
   "helpfulcommands.commands.hat.remove.self": "Removed all items from your head",
   "helpfulcommands.commands.hat.remove.affected": "All items have been removed from your head",
-  "helpfulcommands.commands.hat.remove.other": "Removed all items from %2$s's head",
-  "helpfulcommands.commands.hat.remove.others": "Removed all items from the heads of %2$s players",
+  "helpfulcommands.commands.hat.remove.other": "Removed all items from %1$s's head",
+  "helpfulcommands.commands.hat.remove.others": "Removed all items from the heads of %1$s players",
 
   "helpfulcommands.commands.invsee": "Viewing %1$s's inventory...",
   "helpfulcommands.commands.invsee.screen_title": "%1$s's Inventory",
@@ -257,9 +256,8 @@
 
   "helpfulcommands.commands.more.self": "Gave yourself %1$s %2$s",
   "helpfulcommands.commands.more.affected": "You received %1$s %2$s",
-  "helpfulcommands.commands.more.other": "Gave %1$s %2$s to %3$s",
-  "helpfulcommands.commands.more.others": "Gave %1$s items to %2$s players",
-  "helpfulcommands.commands.more.error.stack_full": "The item stack in your main hand is already full",
+  "helpfulcommands.commands.more.other": "Gave %2$s %3$s to %1$s",
+  "helpfulcommands.commands.more.others": "Gave %2$s items to %1$s players",
   "helpfulcommands.commands.more.error.amount_exceeded": "Amount must be at most %1$s",
 
   "helpfulcommands.commands.rename.self": "Renamed your %1$s to %2$s",
@@ -270,15 +268,12 @@
   "helpfulcommands.commands.rename.remove.affected": "The custom name has been removed from your %1$s",
   "helpfulcommands.commands.rename.remove.other": "Removed the custom name from %1$s's %2$s",
   "helpfulcommands.commands.rename.remove.others": "Removed custom names from %1$s items",
-  "helpfulcommands.commands.rename.error.same_name": "This item already has that name",
-  "helpfulcommands.commands.rename.error.no_custom_name": "The item in your main hand doesn't have a custom name",
 
   "helpfulcommands.commands.repair.self": "Repaired your %1$s",
   "helpfulcommands.commands.repair.affected": "Your %1$s has been repaired",
   "helpfulcommands.commands.repair.other": "Repaired %1$s's %2$s",
   "helpfulcommands.commands.repair.others": "Repaired %1$s items",
   "helpfulcommands.commands.repair.error.item_not_damageable": "The item in your main hand can't be damaged",
-  "helpfulcommands.commands.repair.error.item_not_damaged": "The item in your main hand isn't damaged",
 
   "helpfulcommands.commands.smelt.self": "Smelted your %1$s",
   "helpfulcommands.commands.smelt.affected": "Your %1$s has been smelted",
@@ -297,7 +292,6 @@
   "helpfulcommands.commands.dimension.affected": "You have been teleported to %1$s",
   "helpfulcommands.commands.dimension.other": "Teleported %1$s to %2$s",
   "helpfulcommands.commands.dimension.others": "Teleported %1$s entities to %2$s",
-  "helpfulcommands.commands.dimension.error.already_there": "You are already in %1$s",
 
   "helpfulcommands.commands.jump": "Teleported to %1$s",
 
@@ -331,7 +325,6 @@
   "helpfulcommands.commands.warps.error.not_initialized": "Warp data is not initialized",
   "helpfulcommands.commands.warps.error.invalid_argument": "Invalid argument for warp %1$s: %2$s",
   "helpfulcommands.commands.warps.error.already_exists": "A warp named %1$s already exists",
-  "helpfulcommands.commands.warps.error.same_name": "This warp is already named %1$s",
   "helpfulcommands.commands.warps.error.no_permission.info": "You don't have permission to view details of warp %1$s",
 
   "helpfulcommands.commands.explosion": "Created an explosion at %1$s",

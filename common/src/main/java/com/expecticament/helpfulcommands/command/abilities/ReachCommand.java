@@ -7,11 +7,9 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class ReachCommand extends BaseCommand {
     private static final PermissionCheck REACH = HcPermissions.require(
@@ -51,52 +50,28 @@ public final class ReachCommand extends BaseCommand {
     ) {
         argumentBuilder
                 .then(Commands.argument("range", FloatArgument.floatArg(0))
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                FloatArgument.getFloat(ctx, "range"))
-                        )
+                                FloatArgument.getFloat(ctx, "range"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(Commands.hasPermission(REACH_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         FloatArgument.getFloat(ctx, "range"),
-                                        EntityArgument.getPlayers(ctx, "targets"))
-                                )
+                                        EntityArgument.getPlayers(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            float reach
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        if (!setReach(player, reach)) {
-            return 0;
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.reach" + (reach <= 0 ? ".reset" : "") + ".self",
-                Component.literal(String.valueOf(reach)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             float reach,
             @NotNull Collection<ServerPlayer> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, reach);
-        }
 
         Component reachComponent = Component
                 .literal(String.valueOf(reach))
@@ -120,8 +95,8 @@ public final class ReachCommand extends BaseCommand {
 
         ServerPlayer target = feedback.getOnlyEntry();
         Component message = target != null
-                ? feedback.singleSuccessMessage(reachComponent, Components.player(source, target))
-                : feedback.multipleSuccessMessage(reachComponent, feedback.countComponent(CommandFeedback.ENTITIES));
+                ? feedback.singleSuccessMessage(Components.player(source, target), reachComponent)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), reachComponent);
 
         source.sendSuccess(() -> message, true);
 

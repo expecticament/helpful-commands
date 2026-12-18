@@ -159,22 +159,22 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                                 ctx,
                                 dispatcher,
                                 false,
-                                1)
-                        )
+                                1
+                        ))
                         .then(Commands.argument("show_all", BooleanArgument.bool())
                                 .executes(ctx -> commands(
                                         ctx,
                                         dispatcher,
                                         BooleanArgument.getBool(ctx, "show_all"),
-                                        1)
-                                )
+                                        1
+                                ))
                                 .then(Commands.argument("page", IntegerArgument.integer(1))
                                         .executes(ctx -> commands(
                                                 ctx,
                                                 dispatcher,
                                                 BooleanArgument.getBool(ctx, "show_all"),
-                                                IntegerArgument.getInteger(ctx, "page"))
-                                        )
+                                                IntegerArgument.getInteger(ctx, "page")
+                                        ))
                                 )
                         )
                 )
@@ -228,13 +228,11 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                                                 .suggests(
                                                         SuggestionProviders.serverOnly(new ModuleSuggestionProvider())
                                                 )
-                                                .executes(ctx ->
-                                                        setModuleEnabled(
-                                                                ctx,
-                                                                StringArgument.getString(ctx, "module"),
-                                                                null
-                                                        )
-                                                )
+                                                .executes(ctx -> setModuleEnabled(
+                                                        ctx,
+                                                        StringArgument.getString(ctx, "module"),
+                                                        null
+                                                ))
                                         )
                                 )
                         )
@@ -251,18 +249,17 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                                 .then(Commands.literal("set")
                                         .then(Commands.argument("style", IdentifierArgument.id())
                                                 .suggests(SuggestionProviders.serverOnly(new StyleSuggestionProvider()))
-                                                .executes(ctx ->
-                                                        setActiveStyle(
-                                                                ctx,
-                                                                IdentifierArgument.getId(ctx, "style")
-                                                        )
-                                                )
+                                                .executes(ctx -> setActiveStyle(
+                                                        ctx,
+                                                        IdentifierArgument.getId(ctx, "style")
+                                                ))
                                         )
                                 )
                                 .then(Commands.literal("reset")
-                                        .executes(ctx ->
-                                                setActiveStyle(ctx, HcStyle.DEFAULT.getId())
-                                        )
+                                        .executes(ctx -> setActiveStyle(
+                                                ctx,
+                                                HcStyle.DEFAULT.getId()
+                                        ))
                                 )
                         )
                 )

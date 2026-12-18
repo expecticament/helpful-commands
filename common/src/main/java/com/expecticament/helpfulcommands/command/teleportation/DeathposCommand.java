@@ -87,8 +87,8 @@ public final class DeathposCommand extends BaseCommand {
                                 .requires(Commands.hasPermission(DEATHPOS_TP_OTHER))
                                 .executes(ctx -> teleport(
                                         ctx,
-                                        EntityArgument.getPlayer(ctx, "target"))
-                                )
+                                        EntityArgument.getPlayer(ctx, "target")
+                                ))
                         )
                 )
                 .then(Commands.literal("query")
@@ -98,8 +98,8 @@ public final class DeathposCommand extends BaseCommand {
                                 .requires(Commands.hasPermission(DEATHPOS_QUERY_OTHER))
                                 .executes(ctx -> query(
                                         ctx,
-                                        EntityArgument.getPlayer(ctx, "target"))
-                                )
+                                        EntityArgument.getPlayer(ctx, "target")
+                                ))
                         )
                 );
     }

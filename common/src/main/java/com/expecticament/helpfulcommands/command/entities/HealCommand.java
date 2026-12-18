@@ -7,18 +7,15 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
@@ -26,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
 public final class HealCommand extends BaseCommand {
     private static final PermissionCheck HEAL = HcPermissions.require(
@@ -49,46 +47,34 @@ public final class HealCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(ctx -> executeSelf(ctx, 0))
+                .executes(ctx -> execute(
+                        ctx,
+                        0,
+                        List.of(requirePlayer(ctx.getSource()))
+                ))
                 .then(Commands.argument("hearts", FloatArgument.floatArg(0))
-                        .requires(Commands.hasPermission(HEAL_OTHERS))
-                        .executes(ctx -> executeSelf(ctx, FloatArgument.getFloat(ctx, "hearts")))
+                        .executes(ctx -> execute(
+                                ctx,
+                                FloatArgument.getFloat(ctx, "hearts"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .executes(ctx -> executeOthers(ctx, FloatArgument.getFloat(ctx, "hearts"), EntityArgument.getEntities(ctx, "targets")))
+                                .requires(Commands.hasPermission(HEAL_OTHERS))
+                                .executes(ctx -> execute(
+                                        ctx,
+                                        FloatArgument.getFloat(ctx, "hearts"),
+                                        EntityArgument.getEntities(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            float hearts
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        if (!heal(player, hearts)) {
-            return 0;
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.heal.self"
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             float hearts,
             @NotNull Collection<? extends Entity> targets
-    ) throws CommandSyntaxException {
+    ) {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, hearts);
-        }
 
         CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,

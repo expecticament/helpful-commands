@@ -12,7 +12,6 @@ import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.warp.WarpPermissions;
 import com.expecticament.helpfulcommands.util.LevelUtil;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -32,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 public final class WarpCommand extends BaseCommand {
@@ -66,64 +66,28 @@ public final class WarpCommand extends BaseCommand {
                         .suggests(
                                 SuggestionProviders.serverOnly(new WarpSuggestionProvider(WarpPermissions::canTeleport))
                         )
-                        .executes(ctx -> executeSelf(
+                        .executes(ctx -> execute(
                                 ctx,
-                                StringArgument.getString(ctx, "name"))
-                        )
+                                StringArgument.getString(ctx, "name"),
+                                List.of(requirePlayer(ctx.getSource()))
+                        ))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(WarpPermissions.WARP_OTHERS))
-                                .executes(ctx -> executeOthers(
+                                .executes(ctx -> execute(
                                         ctx,
                                         StringArgument.getString(ctx, "name"),
-                                        EntityArgument.getEntities(ctx, "targets"))
-                                )
+                                        EntityArgument.getEntities(ctx, "targets")
+                                ))
                         )
                 );
     }
 
-    private static int executeSelf(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull String name
-    ) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
-
-        HcWarp warp = HelpfulCommands.warpManager().getWarp(name);
-        if (warp == null) {
-            throw NOT_FOUND.create(source, name);
-        }
-
-        if (!WarpPermissions.canTeleport(source.permissions(), warp)) {
-            throw NO_PERMISSION.create(source, warp.getName());
-        }
-
-        HcLocation location = warp.getLocation();
-        ServerLevel level = LevelUtil.requireLevel(source, location);
-
-        if (!teleport(player, location, level)) {
-            throw FAILED_TO_TELEPORT.create(source);
-        }
-
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.warp.self",
-                Components.warp(source, warp)
-        ), true);
-
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeOthers(
+    private static int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name,
             @NotNull Collection<? extends Entity> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer sourcePlayer = source.getPlayer();
-
-        if (sourcePlayer != null && targets.size() == 1 && targets.contains(sourcePlayer)) {
-            return executeSelf(ctx, name);
-        }
 
         HcWarp warp = HelpfulCommands.warpManager().getWarp(name);
         if (warp == null) {

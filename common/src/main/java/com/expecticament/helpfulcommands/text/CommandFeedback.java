@@ -291,6 +291,19 @@ public final class CommandFeedback<T, K> {
 
     //region Success Message
     public @NotNull Component singleSuccessMessage(@NotNull Component... args) {
+        ServerPlayer player = source.getPlayer();
+        boolean self = player != null
+                && onlyEntry != null
+                && targetExtractor != null
+                && targetExtractor.apply(onlyEntry) == player;
+        if (self) {
+            return successMessage(
+                    source,
+                    baseTranslationKey + ".self",
+                    Arrays.copyOfRange(args, 1, args.length)
+            );
+        }
+
         return successMessage(source, baseTranslationKey + ".other", args);
     }
 

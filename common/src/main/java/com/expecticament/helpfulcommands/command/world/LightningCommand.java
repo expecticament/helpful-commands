@@ -54,15 +54,15 @@ public final class LightningCommand extends BaseCommand {
                         .requires(Commands.hasPermission(LIGHTNING_POSITION))
                         .executes(ctx -> execute(
                                 ctx,
-                                Vec3Argument.getVec3(ctx, "position"))
-                        )
+                                Vec3Argument.getVec3(ctx, "position")
+                        ))
                 )
                 .then(Commands.argument("target", EntityArgument.entity())
                         .requires(Commands.hasPermission(LIGHTNING_ENTITY))
                         .executes(ctx -> execute(
                                 ctx,
-                                EntityArgument.getEntity(ctx, "target").position())
-                        )
+                                EntityArgument.getEntity(ctx, "target").position()
+                        ))
                 );
     }
 
