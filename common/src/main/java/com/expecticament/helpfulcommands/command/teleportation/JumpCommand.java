@@ -4,8 +4,8 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -34,18 +34,35 @@ public final class JumpCommand extends BaseCommand {
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .executes(ctx -> execute(ctx, null, true))
                 .then(Commands.argument("distance", DoubleArgument.doubleArg(0.1))
-                        .executes(ctx -> execute(ctx, DoubleArgument.getDouble(ctx, "distance"), false))
+                        .executes(ctx -> execute(
+                                ctx,
+                                DoubleArgument.getDouble(ctx, "distance"),
+                                false)
+                        )
                         .then(Commands.argument("check_blocks", BooleanArgument.bool())
-                                .executes(ctx -> execute(ctx, DoubleArgument.getDouble(ctx, "distance"), BooleanArgument.getBool(ctx, "check_blocks")))
+                                .executes(ctx -> execute(
+                                        ctx,
+                                        DoubleArgument.getDouble(ctx, "distance"),
+                                        BooleanArgument.getBool(ctx, "check_blocks"))
+                                )
                         )
                 );
     }
 
-    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx, @Nullable Double distance, boolean checkBlocks) throws CommandSyntaxException {
+    private static int execute(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @Nullable Double distance,
+            boolean checkBlocks
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -61,7 +78,13 @@ public final class JumpCommand extends BaseCommand {
 
         Vec3 targetPos;
         if (checkBlocks) {
-            HitResult hit = player.level().clip(new ClipContext(eyePos, endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            HitResult hit = player.level().clip(new ClipContext(
+                    eyePos,
+                    endPos,
+                    ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE,
+                    player)
+            );
             targetPos = hit.getType() != HitResult.Type.MISS ? hit.getLocation() : endPos;
         } else {
             targetPos = endPos;
@@ -71,7 +94,11 @@ public final class JumpCommand extends BaseCommand {
         player.teleportTo(safePos.x, safePos.y, safePos.z);
 
         Component location = Components.location(source, safePos, player.level().dimension());
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.jump", location), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.jump",
+                location
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }

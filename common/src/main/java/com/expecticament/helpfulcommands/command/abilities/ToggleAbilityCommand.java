@@ -4,10 +4,8 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -25,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.List;
 
 public abstract class ToggleAbilityCommand extends BaseCommand {
     private final PermissionCheck othersPermission;
@@ -80,9 +77,8 @@ public abstract class ToggleAbilityCommand extends BaseCommand {
             return 0;
         }
 
-        enabled = isEnabled(player);
-        String key = getTranslationKey() + ".self." + enabled;
-        source.sendSuccess(() -> Feedback.successMessage(source, key), true);
+        String key = getTranslationKey() + "." + enabled + ".self";
+        source.sendSuccess(() -> CommandFeedback.successMessage(source, key), true);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -99,40 +95,30 @@ public abstract class ToggleAbilityCommand extends BaseCommand {
             return executeSelf(ctx, state);
         }
 
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<ServerPlayer> affected = targets.stream()
-                .filter(player -> apply(player, state))
-                .peek(player -> {
-                    if (commandFeedback && player != sourcePlayer) {
-                        player.sendSystemMessage(new ComponentBuilder(player)
-                                .appendTranslatable(
-                                        getTranslationKey() + ".affected." + state,
-                                        Components.colorStyle(StyleColor.AFFECTED_NEUTRAL)
-                                )
-                                .build());
-                    }
-                })
-                .toList();
+        CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                getTranslationKey() + "." + state,
+                StyleColor.AFFECTED_NEUTRAL
+        );
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_PLAYERS_FOUND.create();
+        for (ServerPlayer target : targets) {
+            if (apply(target, state)) {
+                feedback.track(target);
+            }
         }
 
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(
-                        source,
-                        getTranslationKey() + ".other." + state,
-                        Components.player(source, affected.getFirst())
-                )
-                : Feedback.successMessage(
-                        source,
-                        getTranslationKey() + ".others." + state,
-                        Components.affectedEntitiesNumber(affected)
-        );
+        if (feedback.isEmpty()) {
+            return 0;
+        }
+
+        ServerPlayer target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(Components.player(source, target))
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES));
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private @NotNull String getTranslationKey() {

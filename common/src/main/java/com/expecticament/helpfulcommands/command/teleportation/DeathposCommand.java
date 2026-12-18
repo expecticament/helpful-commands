@@ -4,8 +4,8 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.expecticament.helpfulcommands.util.LevelUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -33,17 +33,39 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class DeathposCommand extends BaseCommand {
-    private static final PermissionCheck DEATHPOS = HcPermissions.require("command.deathpos", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DEATHPOS_TP = HcPermissions.require("command.deathpos.tp", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DEATHPOS_TP_OTHER = HcPermissions.require("command.deathpos.tp.other", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DEATHPOS_QUERY = HcPermissions.require("command.deathpos.query", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DEATHPOS_QUERY_OTHER = HcPermissions.require("command.deathpos.query.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck DEATHPOS = HcPermissions.require(
+            "command.deathpos",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DEATHPOS_TP = HcPermissions.require(
+            "command.deathpos.tp",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DEATHPOS_TP_OTHER = HcPermissions.require(
+            "command.deathpos.tp.other",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DEATHPOS_QUERY = HcPermissions.require(
+            "command.deathpos.query",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DEATHPOS_QUERY_OTHER = HcPermissions.require(
+            "command.deathpos.query.other",
+            PermissionLevel.GAMEMASTERS
+    );
 
     private static final DynamicCommandExceptionType NO_DEATH_POS = new DynamicCommandExceptionType(source ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.self")
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.self"
+            )
     );
-    private static final Dynamic2CommandExceptionType NO_DEATH_POS_OTHER = new Dynamic2CommandExceptionType((source, otherPlayer) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.other", Components.player((CommandSourceStack) source, (ServerPlayer) otherPlayer))
+    private static final Dynamic2CommandExceptionType NO_DEATH_POS_OTHER = new Dynamic2CommandExceptionType(
+            (source, otherPlayer) -> CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.other",
+                    Components.player((CommandSourceStack) source, (ServerPlayer) otherPlayer)
+            )
     );
 
     public DeathposCommand(@NotNull HcCommand hcCommand) {
@@ -51,14 +73,22 @@ public final class DeathposCommand extends BaseCommand {
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .then(Commands.literal("tp")
                         .requires(Commands.hasPermission(DEATHPOS_TP))
                         .executes(ctx -> teleport(ctx, null))
                         .then(Commands.argument("target", EntityArgument.player())
                                 .requires(Commands.hasPermission(DEATHPOS_TP_OTHER))
-                                .executes(ctx -> teleport(ctx, EntityArgument.getPlayer(ctx, "target")))
+                                .executes(ctx -> teleport(
+                                        ctx,
+                                        EntityArgument.getPlayer(ctx, "target"))
+                                )
                         )
                 )
                 .then(Commands.literal("query")
@@ -66,12 +96,18 @@ public final class DeathposCommand extends BaseCommand {
                         .executes(ctx -> query(ctx, null))
                         .then(Commands.argument("target", EntityArgument.player())
                                 .requires(Commands.hasPermission(DEATHPOS_QUERY_OTHER))
-                                .executes(ctx -> query(ctx, EntityArgument.getPlayer(ctx, "target")))
+                                .executes(ctx -> query(
+                                        ctx,
+                                        EntityArgument.getPlayer(ctx, "target"))
+                                )
                         )
                 );
     }
 
-    private static int query(@NotNull CommandContext<CommandSourceStack> ctx, @Nullable ServerPlayer target) throws CommandSyntaxException {
+    private static int query(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @Nullable ServerPlayer target
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
         ServerPlayer player = target != null ? target : sourcePlayer;
@@ -84,15 +120,26 @@ public final class DeathposCommand extends BaseCommand {
         Component location = Components.location(source, Vec3.atBottomCenterOf(deathPos.pos()), deathPos.dimension());
 
         Component message = self
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.deathpos.query.self", location)
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.deathpos.query.other", Components.player(source, player), location);
+                ? CommandFeedback.successMessage(
+                        source,
+                        Constants.MOD_ID + ".commands.deathpos.query.self",
+                        location)
+                : CommandFeedback.successMessage(
+                        source,
+                        Constants.MOD_ID + ".commands.deathpos.query.other",
+                        Components.player(source, player),
+                        location
+                );
 
         source.sendSuccess(() -> message, true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int teleport(@NotNull CommandContext<CommandSourceStack> ctx, @Nullable ServerPlayer target) throws CommandSyntaxException {
+    private static int teleport(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @Nullable ServerPlayer target
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = requirePlayer(source);
         ServerPlayer player = target != null ? target : sourcePlayer;
@@ -102,20 +149,39 @@ public final class DeathposCommand extends BaseCommand {
         ServerLevel level = LevelUtil.requireLevel(source, deathPos.dimension());
 
         BlockPos blockPos = deathPos.pos();
-        if (!sourcePlayer.teleportTo(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, Set.of(), sourcePlayer.getYRot(), sourcePlayer.getXRot(), false)) {
+        if (!sourcePlayer.teleportTo(
+                level,
+                blockPos.getX() + 0.5,
+                blockPos.getY(),
+                blockPos.getZ() + 0.5,
+                Set.of(),
+                sourcePlayer.getYRot(),
+                sourcePlayer.getXRot(),
+                false)) {
             throw FAILED_TO_TELEPORT.create(source);
         }
 
         Component message = self
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.deathpos.teleport.self")
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.deathpos.teleport.other", Components.player(source, player));
+                ? CommandFeedback.successMessage(
+                        source,
+                        Constants.MOD_ID + ".commands.deathpos.teleport.self"
+                )
+                : CommandFeedback.successMessage(
+                        source,
+                        Constants.MOD_ID + ".commands.deathpos.teleport.other",
+                        Components.player(source, player)
+                );
 
         source.sendSuccess(() -> message, true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static @NotNull GlobalPos requireDeathPos(@NotNull CommandSourceStack source, @NotNull ServerPlayer player, boolean self) throws CommandSyntaxException {
+    private static @NotNull GlobalPos requireDeathPos(
+            @NotNull CommandSourceStack source,
+            @NotNull ServerPlayer player,
+            boolean self
+    ) throws CommandSyntaxException {
         Optional<GlobalPos> deathPos = player.getLastDeathLocation();
         if (deathPos.isEmpty()) {
             if (self) {

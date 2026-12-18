@@ -5,9 +5,9 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -68,7 +68,7 @@ public final class TimeCommand extends BaseCommand {
         server.forceGameTimeSynchronization();
 
         long ticks = clockManager.getInstance(clock).totalTicks();
-        Component hover = Feedback.singularOrPlural(
+        Component hover = CommandFeedback.singularOrPlural(
                 source,
                 Constants.MOD_ID + ".commands.time.tick",
                 ticks,
@@ -81,7 +81,7 @@ public final class TimeCommand extends BaseCommand {
                 )
                 .build();
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.time",
                 Component

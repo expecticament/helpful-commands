@@ -6,8 +6,8 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.inventory.EchestMenu;
 import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -70,7 +70,7 @@ public final class EchestCommand extends BaseCommand {
         ServerPlayer viewer = requirePlayer(source);
         openMenu(viewer, viewer, viewer.getEnderChestInventory(), Component.translatable("container.enderchest"));
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.echest.self"
         ), true);
@@ -113,7 +113,7 @@ public final class EchestCommand extends BaseCommand {
         }
 
         openMenu(viewer, target, inventory, title.build());
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.echest.other",
                 nameComponent

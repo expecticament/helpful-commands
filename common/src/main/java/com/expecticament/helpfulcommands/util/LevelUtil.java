@@ -2,8 +2,8 @@ package com.expecticament.helpfulcommands.util;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.location.HcLocation;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class LevelUtil {
     private static final Dynamic2CommandExceptionType UNKNOWN_DIMENSION = new Dynamic2CommandExceptionType(
-            (source, dimension) -> Feedback.errorMessage(
+            (source, dimension) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".error.unknown_dimension",
                     (Component) dimension

@@ -5,10 +5,9 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -27,29 +26,49 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class IgniteCommand extends BaseCommand {
-    private static final PermissionCheck IGNITE = HcPermissions.require("command.ignite", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck IGNITE_OTHERS = HcPermissions.require("command.ignite.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck IGNITE = HcPermissions.require(
+            "command.ignite",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck IGNITE_OTHERS = HcPermissions.require(
+            "command.ignite.others",
+            PermissionLevel.GAMEMASTERS
+    );
 
     public IgniteCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, IGNITE);
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .then(Commands.argument("duration_seconds", FloatArgument.floatArg(1f))
-                        .executes(ctx -> executeSelf(ctx, FloatArgument.getFloat(ctx, "duration_seconds")))
+                        .executes(ctx -> executeSelf(
+                                ctx,
+                                FloatArgument.getFloat(ctx, "duration_seconds"))
+                        )
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(IGNITE_OTHERS))
-                                .executes(ctx -> executeOthers(ctx, FloatArgument.getFloat(ctx, "duration_seconds"), EntityArgument.getEntities(ctx, "targets")))
+                                .executes(ctx -> executeOthers(
+                                        ctx,
+                                        FloatArgument.getFloat(ctx, "duration_seconds"),
+                                        EntityArgument.getEntities(ctx, "targets"))
+                                )
                         )
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx, float duration) throws CommandSyntaxException {
+    private static int executeSelf(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            float duration
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -57,16 +76,22 @@ public final class IgniteCommand extends BaseCommand {
             return 0;
         }
 
-        Component durationComponent = new ComponentBuilder(source)
-                .appendTranslatable(Constants.MOD_ID + ".commands.ignite.duration", Components.colorStyle(StyleColor.PRIMARY), Component.literal(String.valueOf(duration)))
-                .build();
+        Component durationComponent = durationComponent(source, duration);
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.ignite.self", durationComponent), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.ignite.self",
+                durationComponent
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeOthers(@NotNull CommandContext<CommandSourceStack> ctx, float duration, @NotNull Collection<? extends Entity> targets) throws CommandSyntaxException {
+    private static int executeOthers(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            float duration,
+            @NotNull Collection<? extends Entity> targets
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
 
@@ -74,32 +99,41 @@ public final class IgniteCommand extends BaseCommand {
             return executeSelf(ctx, duration);
         }
 
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<? extends Entity> affected = targets.stream()
-                .filter(entity -> ignite(entity, duration))
-                .peek(entity -> {
-                    if (commandFeedback && entity instanceof ServerPlayer target && target != sourcePlayer) {
-                        target.sendSystemMessage(new ComponentBuilder(target)
-                                .appendTranslatable(Constants.MOD_ID + ".commands.ignite.affected", Components.colorStyle(StyleColor.AFFECTED_NEGATIVE))
-                                .build());
-                    }
-                })
-                .toList();
+        CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.ignite",
+                StyleColor.AFFECTED_NEGATIVE
+        );
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_ENTITIES_FOUND.create();
+        for (Entity target : targets) {
+            if (ignite(target, duration)) {
+                feedback.track(target);
+            }
         }
 
-        Component durationComponent = new ComponentBuilder(source)
-                .appendTranslatable(Constants.MOD_ID + ".commands.ignite.duration", Components.colorStyle(StyleColor.PRIMARY), Component.literal(String.valueOf(duration)).setStyle(Components.colorStyle(StyleColor.PRIMARY)))
-                .build();
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.ignite.other", Components.entity(source, affected.getFirst()), durationComponent)
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.ignite.others", Components.affectedEntitiesNumber(affected), durationComponent);
+        if (feedback.isEmpty()) {
+            return 0;
+        }
+
+        Component durationComponent = durationComponent(source, duration);
+        Entity target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(Components.entity(source, target), durationComponent)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), durationComponent);
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
+    }
+
+    private static @NotNull Component durationComponent(@NotNull CommandSourceStack source, float duration) {
+        return new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.ignite.duration",
+                        Components.colorStyle(StyleColor.PRIMARY),
+                        Component.literal(String.valueOf(duration)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
+                )
+                .build();
     }
 
     private static boolean ignite(@NotNull Entity entity, float duration) {

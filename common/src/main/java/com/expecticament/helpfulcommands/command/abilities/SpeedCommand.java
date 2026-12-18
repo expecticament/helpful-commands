@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -29,7 +27,6 @@ import net.minecraft.world.entity.player.Abilities;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class SpeedCommand extends BaseCommand {
     private static final PermissionCheck SPEED = HcPermissions.require(
@@ -177,7 +174,7 @@ public final class SpeedCommand extends BaseCommand {
             return 0;
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 "%s.commands.speed.%s.self".formatted(Constants.MOD_ID, type.getKey()),
                 Component.literal(String.valueOf(multiplier)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
@@ -188,7 +185,8 @@ public final class SpeedCommand extends BaseCommand {
 
     private static int executeOthers(
             @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull SpeedType type, float multiplier,
+            @NotNull SpeedType type,
+            float multiplier,
             @NotNull Collection<ServerPlayer> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
@@ -201,43 +199,34 @@ public final class SpeedCommand extends BaseCommand {
         Component multiplierComponent = Component
                 .literal(String.valueOf(multiplier))
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<ServerPlayer> affected = targets.stream()
-                .filter(player -> setSpeed(player, type, multiplier))
-                .peek(player -> {
-                    if (commandFeedback && player != sourcePlayer) {
-                        player.sendSystemMessage(new ComponentBuilder(player)
-                                .appendTranslatable(
-                                        "%s.commands.speed.%s.affected".formatted(Constants.MOD_ID, type.getKey()),
-                                        Components.colorStyle(StyleColor.AFFECTED_NEUTRAL),
-                                        multiplierComponent
-                                )
-                                .build());
-                    }
-                })
-                .toList();
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_PLAYERS_FOUND.create();
+        CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.speed." + type.getKey(),
+                StyleColor.AFFECTED_NEUTRAL
+        );
+
+        for (ServerPlayer target : targets) {
+            if (setSpeed(target, type, multiplier)) {
+                feedback.track(target, multiplierComponent);
+            }
         }
 
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(
-                        source,
-                        "%s.commands.speed.%s.other".formatted(Constants.MOD_ID, type.getKey()),
+        if (feedback.isEmpty()) {
+            return 0;
+        }
+
+        ServerPlayer target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(multiplierComponent, Components.player(source, target))
+                : feedback.multipleSuccessMessage(
                         multiplierComponent,
-                        Components.player(source, affected.getFirst())
-                )
-                : Feedback.successMessage(
-                        source,
-                        "%s.commands.speed.%s.others".formatted(Constants.MOD_ID, type.getKey()),
-                        multiplierComponent,
-                        Components.affectedEntitiesNumber(affected)
-        );
+                        feedback.countComponent(CommandFeedback.ENTITIES)
+                );
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static boolean setSpeed(@NotNull ServerPlayer player, @NotNull SpeedType type, float multiplier) {

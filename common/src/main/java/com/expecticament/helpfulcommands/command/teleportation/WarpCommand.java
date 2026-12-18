@@ -8,10 +8,8 @@ import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.api.warp.HcWarp;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.suggestion.WarpSuggestionProvider;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.expecticament.helpfulcommands.warp.WarpPermissions;
 import com.expecticament.helpfulcommands.util.LevelUtil;
 import com.mojang.brigadier.Command;
@@ -34,15 +32,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 public final class WarpCommand extends BaseCommand {
-    private static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType((source, name) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warp.error.not_found", Components.warp(name.toString()))
+    private static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType(
+            (source, name) -> CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warp.error.not_found",
+                    Components.warp(name.toString())
+            )
     );
-    private static final Dynamic2CommandExceptionType NO_PERMISSION = new Dynamic2CommandExceptionType((source, name) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warp.error.no_permission", Components.warp(name.toString()))
+    private static final Dynamic2CommandExceptionType NO_PERMISSION = new Dynamic2CommandExceptionType(
+            (source, name) -> CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warp.error.no_permission",
+                    Components.warp(name.toString())
+            )
     );
 
     public WarpCommand(@NotNull HcCommand hcCommand) {
@@ -50,19 +55,36 @@ public final class WarpCommand extends BaseCommand {
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .then(Commands.argument("name", StringArgument.word())
-                        .suggests(SuggestionProviders.serverOnly(new WarpSuggestionProvider(WarpPermissions::canTeleport)))
-                        .executes(ctx -> executeSelf(ctx, StringArgument.getString(ctx, "name")))
+                        .suggests(
+                                SuggestionProviders.serverOnly(new WarpSuggestionProvider(WarpPermissions::canTeleport))
+                        )
+                        .executes(ctx -> executeSelf(
+                                ctx,
+                                StringArgument.getString(ctx, "name"))
+                        )
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(WarpPermissions.WARP_OTHERS))
-                                .executes(ctx -> executeOthers(ctx, StringArgument.getString(ctx, "name"), EntityArgument.getEntities(ctx, "targets")))
+                                .executes(ctx -> executeOthers(
+                                        ctx,
+                                        StringArgument.getString(ctx, "name"),
+                                        EntityArgument.getEntities(ctx, "targets"))
+                                )
                         )
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name) throws CommandSyntaxException {
+    private static int executeSelf(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull String name
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -82,12 +104,20 @@ public final class WarpCommand extends BaseCommand {
             throw FAILED_TO_TELEPORT.create(source);
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.warp.self", Components.warp(source, warp)), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.warp.self",
+                Components.warp(source, warp)
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeOthers(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @NotNull Collection<? extends Entity> targets) throws CommandSyntaxException {
+    private static int executeOthers(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull String name,
+            @NotNull Collection<? extends Entity> targets
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
 
@@ -107,34 +137,50 @@ public final class WarpCommand extends BaseCommand {
         HcLocation location = warp.getLocation();
         ServerLevel level = LevelUtil.requireLevel(source, location);
 
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<? extends Entity> affected = targets.stream()
-                .filter(entity -> teleport(entity, location, level))
-                .peek(entity -> {
-                    if (commandFeedback && entity instanceof ServerPlayer target && target != sourcePlayer) {
-                        target.sendSystemMessage(new ComponentBuilder(target)
-                                .appendTranslatable(Constants.MOD_ID + ".commands.warp.affected", Components.colorStyle(StyleColor.AFFECTED_NEUTRAL), Components.warp(target, warp))
-                                .build());
-                    }
-                })
-                .toList();
+        CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.warp",
+                StyleColor.AFFECTED_NEUTRAL
+        );
 
-        if (affected.isEmpty()) {
+        for (Entity target : targets) {
+            if (!teleport(target, location, level)) {
+                continue;
+            }
+
+            if (target instanceof ServerPlayer player) {
+                feedback.track(player, Components.warp(player, warp));
+            } else {
+                feedback.trackSilently(target);
+            }
+        }
+
+        if (feedback.isEmpty()) {
             throw FAILED_TO_TELEPORT.create(source);
         }
 
         Component warpName = Components.warp(source, warp);
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.warp.other", Components.entity(source, affected.getFirst()), warpName)
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.warp.others", Components.affectedEntitiesNumber(affected), warpName);
+        Entity target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(Components.entity(source, target), warpName)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), warpName);
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static boolean teleport(@NotNull Entity entity, @NotNull HcLocation location, @NotNull ServerLevel level) {
         Vec3 position = location.position();
-        return entity.teleportTo(level, position.x(), position.y(), position.z(), Set.of(), location.yaw(), location.pitch(), false);
+        return entity.teleportTo(
+                level,
+                position.x(),
+                position.y(),
+                position.z(),
+                Set.of(),
+                location.yaw(),
+                location.pitch(),
+                false
+        );
     }
 }

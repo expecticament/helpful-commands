@@ -19,10 +19,7 @@ import com.expecticament.helpfulcommands.command.CommandManagerImpl;
 import com.expecticament.helpfulcommands.command.suggestion.ModuleSuggestionProvider;
 import com.expecticament.helpfulcommands.command.suggestion.StyleSuggestionProvider;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
-import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.text.Pagination;
+import com.expecticament.helpfulcommands.text.*;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
 import com.expecticament.helpfulcommands.util.CommandDispatcherUtil;
 import com.mojang.brigadier.Command;
@@ -72,20 +69,20 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     );
 
     private static final DynamicCommandExceptionType CONFIG_NOT_INITIALIZED = new DynamicCommandExceptionType(
-            (source) -> Feedback.errorMessage(
+            (source) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".commands.helpfulcommands.config.error.not_initialized"
             )
     );
     private static final Dynamic2CommandExceptionType MODULE_NOT_FOUND = new Dynamic2CommandExceptionType(
-            (source, id) -> Feedback.errorMessage(
+            (source, id) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".commands.helpfulcommands.config.module.error.not_found",
                     Components.module((CommandSourceStack) source, id.toString())
             )
     );
     private static final Dynamic2CommandExceptionType STYLE_NOT_FOUND = new Dynamic2CommandExceptionType(
-            (source, id) -> Feedback.errorMessage(
+            (source, id) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".commands.helpfulcommands.config.style.error.not_found",
                     Components.style((CommandSourceStack) source, id.toString())
@@ -727,7 +724,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             throw CONFIG_NOT_INITIALIZED.create(source);
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.helpfulcommands.config.module.set." + newEnabled,
                 Components.module(source, module)
@@ -752,7 +749,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             case null -> {}
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.helpfulcommands.config.style.set",
                 Components.style(source, Objects.requireNonNull(result.getValue()))

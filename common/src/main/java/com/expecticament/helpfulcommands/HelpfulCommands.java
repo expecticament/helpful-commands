@@ -10,7 +10,7 @@ import com.expecticament.helpfulcommands.config.ConfigStore;
 import com.expecticament.helpfulcommands.module.ModuleManagerImpl;
 import com.expecticament.helpfulcommands.platform.PlatformImpl;
 import com.expecticament.helpfulcommands.style.StyleManagerImpl;
-import com.expecticament.helpfulcommands.text.Feedback;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
 import com.expecticament.helpfulcommands.player.PlayerDataStore;
 import com.expecticament.helpfulcommands.warp.WarpManagerImpl;
@@ -92,7 +92,7 @@ public final class HelpfulCommands {
 
     public static void onPlayerJoin(@NotNull ServerPlayer player) {
         if (!PlayerDataStore.load(player.getUUID())) {
-            player.sendSystemMessage(Feedback.errorMessage(
+            player.sendSystemMessage(CommandFeedback.errorMessage(
                     player.createCommandSourceStack(),
                     Constants.MOD_ID + ".error.corrupted_player_data"
             ));

@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -30,13 +28,16 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public final class RenameCommand extends BaseCommand {
-    private static final PermissionCheck RENAME = HcPermissions.require("command.rename", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck RENAME_OTHERS = HcPermissions.require("command.rename.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck RENAME = HcPermissions.require(
+            "command.rename",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck RENAME_OTHERS = HcPermissions.require(
+            "command.rename.others",
+            PermissionLevel.GAMEMASTERS
+    );
 
     private enum RenameResult {
         RENAMED,
@@ -46,10 +47,16 @@ public final class RenameCommand extends BaseCommand {
     }
 
     private static final DynamicCommandExceptionType SAME_NAME = new DynamicCommandExceptionType(source ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.rename.error.same_name")
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.rename.error.same_name"
+            )
     );
     private static final DynamicCommandExceptionType NO_CUSTOM_NAME = new DynamicCommandExceptionType(source ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.rename.error.no_custom_name")
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.rename.error.no_custom_name"
+            )
     );
 
     public RenameCommand(@NotNull HcCommand hcCommand) {
@@ -57,19 +64,34 @@ public final class RenameCommand extends BaseCommand {
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .then(Commands.argument("new_name", StringArgument.string())
                         .suggests(SuggestLiteralString.suggestLiteral("\"\""))
-                        .executes(ctx -> executeSelf(ctx, StringArgument.getString(ctx, "new_name")))
+                        .executes(ctx -> executeSelf(
+                                ctx,
+                                StringArgument.getString(ctx, "new_name"))
+                        )
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(Commands.hasPermission(RENAME_OTHERS))
-                                .executes(ctx -> executeOthers(ctx, StringArgument.getString(ctx, "new_name"), EntityArgument.getPlayers(ctx, "targets")))
+                                .executes(ctx -> executeOthers(
+                                        ctx,
+                                        StringArgument.getString(ctx, "new_name"),
+                                        EntityArgument.getPlayers(ctx, "targets"))
+                                )
                         )
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String newName) throws CommandSyntaxException {
+    private static int executeSelf(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull String newName
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
         ItemStack itemStack = player.getMainHandItem();
@@ -82,8 +104,17 @@ public final class RenameCommand extends BaseCommand {
         Component message = switch (result) {
             case SAME_NAME -> throw SAME_NAME.create(source);
             case NO_CUSTOM_NAME -> throw NO_CUSTOM_NAME.create(source);
-            case RENAMED -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.rename.self", oldName, nameComponent(newName));
-            case REMOVED -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.rename.remove.self", oldName);
+            case RENAMED -> CommandFeedback.successMessage(
+                    source,
+                    Constants.MOD_ID + ".commands.rename.self",
+                    oldName,
+                    nameComponent(newName)
+            );
+            case REMOVED -> CommandFeedback.successMessage(
+                    source,
+                    Constants.MOD_ID + ".commands.rename.remove.self",
+                    oldName
+            );
         };
 
         source.sendSuccess(() -> message, true);
@@ -91,7 +122,11 @@ public final class RenameCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeOthers(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String newName, @NotNull Collection<ServerPlayer> targets) throws CommandSyntaxException {
+    private static int executeOthers(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull String newName,
+            @NotNull Collection<ServerPlayer> targets
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
 
@@ -101,9 +136,12 @@ public final class RenameCommand extends BaseCommand {
 
         boolean remove = newName.isEmpty();
         Component newNameComponent = nameComponent(newName);
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
+        CommandFeedback<AffectedItem, Component> feedback = AffectedItem.feedback(
+                source,
+                Constants.MOD_ID + ".commands.rename" + (remove ? ".remove" : ""),
+                StyleColor.AFFECTED_NEUTRAL
+        );
 
-        Map<ServerPlayer, Component> affected = new LinkedHashMap<>();
         for (ServerPlayer target : targets) {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
@@ -116,42 +154,25 @@ public final class RenameCommand extends BaseCommand {
                 continue;
             }
 
-            if (commandFeedback && target != sourcePlayer) {
-                Component affectedMessage;
-                if (result == RenameResult.REMOVED) {
-                    affectedMessage = new ComponentBuilder(target)
-                            .appendTranslatable(Constants.MOD_ID + ".commands.rename.remove.affected", Components.colorStyle(StyleColor.AFFECTED_NEUTRAL), oldName)
-                            .build();
-                } else {
-                    affectedMessage = new ComponentBuilder(target)
-                            .appendTranslatable(Constants.MOD_ID + ".commands.rename.affected", Components.colorStyle(StyleColor.AFFECTED_NEUTRAL), oldName, newNameComponent)
-                            .build();
-                }
-
-                target.sendSystemMessage(affectedMessage);
-            }
-
-            affected.put(target, oldName);
+            feedback.track(new AffectedItem(target, oldName), oldName, newNameComponent);
         }
 
-        if (affected.isEmpty()) {
-            throw NO_ITEMS_FOUND.create(source);
+        if (feedback.isEmpty()) {
+            return 0;
         }
 
-        Component message;
-        if (affected.size() == 1) {
-            Map.Entry<ServerPlayer, Component> entry = affected.entrySet().iterator().next();
-            Component targetName = Components.player(source, entry.getKey());
-            Component oldName = entry.getValue();
-            message = Feedback.successMessage(source, "%s.commands.rename.%sother".formatted(Constants.MOD_ID, remove ? "remove." : ""), targetName, oldName, newNameComponent);
-        } else {
-            Component count = Components.affectedEntitiesNumber(List.copyOf(affected.keySet()));
-            message = Feedback.successMessage(source, "%s.commands.rename.%sothers".formatted(Constants.MOD_ID, remove ? "remove." : ""), count, newNameComponent);
-        }
+        AffectedItem entry = feedback.getOnlyEntry();
+        Component message = entry != null
+                ? feedback.singleSuccessMessage(
+                        Components.player(source, entry.player()),
+                        entry.originalItem(),
+                        newNameComponent
+                )
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.PLAIN), newNameComponent);
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static @NotNull RenameResult rename(@NotNull ItemStack itemStack, @NotNull String newName) {

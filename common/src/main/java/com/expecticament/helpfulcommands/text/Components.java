@@ -16,7 +16,6 @@ import net.minecraft.network.chat.contents.objects.PlayerSprite;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -28,9 +27,6 @@ import org.jetbrains.annotations.Nullable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public final class Components {
     private Components() {
@@ -243,59 +239,6 @@ public final class Components {
 
     public static @NotNull Component entity(@NotNull CommandSourceStack source, @NotNull Entity entity) {
         return entity.getDisplayName().copy();
-    }
-
-    public static Component affectedEntitiesNumber(List<? extends Entity> entities) {
-        Map<String, Integer> map = new HashMap<>();
-
-        int affectedCount = 0;
-        for (Entity entity : entities) {
-            String name = entity.getName().getString();
-            int count = 1;
-            if (entity instanceof ItemEntity) {
-                count = ((ItemEntity) entity).getItem().getCount();
-            }
-            map.put(name, entity.isAlwaysTicking() ? -1 : map.getOrDefault(name, 0) + count);
-            affectedCount += count;
-        }
-
-        MutableComponent hover = Component.empty();
-
-        boolean isFirst = true;
-        for (Map.Entry<String, Integer> entry : map.entrySet()) {
-            if (!isFirst) {
-                hover.append("\n");
-            }
-            isFirst = false;
-
-            boolean isPlayer = entry.getValue() == -1;
-            Style entryStyle = isPlayer ? colorStyle(StyleColor.SECONDARY) : Style.EMPTY;
-            if (!isPlayer) {
-                hover.append(entry.getValue() + "x ").setStyle(entryStyle);
-            }
-
-            hover.append(Component.literal(entry.getKey()).setStyle(entryStyle));
-        }
-
-        return Component.literal(String.valueOf(affectedCount)).setStyle(colorStyle(StyleColor.PRIMARY).withHoverEvent(new HoverEvent.ShowText(hover)));
-    }
-
-    public static Component affectedEntitiesNumber(Map<? extends Entity, String> affected) {
-        MutableComponent hoverText = Component.empty();
-
-        boolean isFirst = true;
-        for (Map.Entry<? extends Entity, String> entry : affected.entrySet()) {
-            if (!isFirst) {
-                hoverText.append("\n");
-            }
-            isFirst = false;
-
-            Style entryStyle = entry.getKey().isAlwaysTicking() ? colorStyle(StyleColor.SECONDARY) : Style.EMPTY;
-            hoverText.append(Component.literal(entry.getKey().getName().getString()).setStyle(entryStyle)).append(": ").append(entry.getValue());
-        }
-        HoverEvent hoverEvent = new HoverEvent.ShowText(hoverText);
-
-        return Component.literal(String.valueOf(affected.size())).setStyle(colorStyle(StyleColor.PRIMARY).withHoverEvent(hoverEvent));
     }
 
     public static @NotNull Component item(@NotNull ItemStack stack) {

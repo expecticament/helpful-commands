@@ -160,7 +160,7 @@ public final class MoreCommand extends BaseCommand {
         }
 
         if (feedback.isEmpty()) {
-            throw NO_ITEMS_FOUND.create(source);
+            return 0;
         }
 
         ServerPlayer target = feedback.getOnlyEntry();

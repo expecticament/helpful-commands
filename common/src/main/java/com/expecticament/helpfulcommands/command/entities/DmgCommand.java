@@ -5,9 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -29,17 +28,29 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 
 public final class DmgCommand extends BaseCommand {
-    private static final PermissionCheck DMG = HcPermissions.require("command.dmg", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DMG_AT = HcPermissions.require("command.dmg.at", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DMG_BY = HcPermissions.require("command.dmg.by", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DMG_BY_FROM = HcPermissions.require("command.dmg.by.from", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck DMG = HcPermissions.require(
+            "command.dmg",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DMG_AT = HcPermissions.require(
+            "command.dmg.at",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DMG_BY = HcPermissions.require(
+            "command.dmg.by",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DMG_BY_FROM = HcPermissions.require(
+            "command.dmg.by.from",
+            PermissionLevel.GAMEMASTERS
+    );
 
-    private static final SimpleCommandExceptionType ERROR_INVULNERABLE = new SimpleCommandExceptionType(Component.translatable("commands.damage.invulnerable"));
+    private static final SimpleCommandExceptionType ERROR_INVULNERABLE = new SimpleCommandExceptionType(
+            Component.translatable("commands.damage.invulnerable")
+    );
 
     public DmgCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, DMG);
@@ -75,36 +86,45 @@ public final class DmgCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull Collection<? extends Entity> targets, float amount, @NotNull DamageSource damageSource) throws CommandSyntaxException {
+    private static int execute(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull Collection<? extends Entity> targets,
+            float amount,
+            @NotNull DamageSource damageSource
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = source.getLevel();
 
-        Component amountText = Component.literal(String.valueOf(amount)).setStyle(Components.colorStyle(StyleColor.PRIMARY));
+        Component amountComponent = Component.literal(String.valueOf(amount))
+                .setStyle(Components.colorStyle(StyleColor.PRIMARY));
 
-        if (targets.size() == 1) {
-            Entity entity = targets.iterator().next();
-            if (!entity.hurtServer(level, damageSource, amount)) {
+        CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.dmg",
+                StyleColor.AFFECTED_NEGATIVE
+        );
+
+        for (Entity target : targets) {
+            if (target.hurtServer(level, damageSource, amount)) {
+                feedback.track(target, amountComponent);
+            }
+        }
+
+        if (feedback.isEmpty()) {
+            if (targets.size() == 1) {
                 throw ERROR_INVULNERABLE.create();
             }
 
-            source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.dmg.other", amountText, Components.entity(source, entity)), true);
-
-            return Command.SINGLE_SUCCESS;
+            return 0;
         }
 
-        List<Entity> affected = new ArrayList<>();
-        for (Entity entity : targets) {
-            if (entity.hurtServer(level, damageSource, amount)) {
-                affected.add(entity);
-            }
-        }
+        Entity target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(amountComponent, Components.entity(source, target))
+                : feedback.multipleSuccessMessage(amountComponent, feedback.countComponent(CommandFeedback.ENTITIES));
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_ENTITIES_FOUND.create();
-        }
+        source.sendSuccess(() -> message, true);
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.dmg.others", amountText, Components.affectedEntitiesNumber(affected)), true);
-
-        return affected.size();
+        return feedback.getTotal();
     }
 }

@@ -1,7 +1,7 @@
 package com.expecticament.helpfulcommands.inventory;
 
 import com.expecticament.helpfulcommands.Constants;
-import com.expecticament.helpfulcommands.text.Feedback;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -55,7 +55,7 @@ public final class EchestMenu extends AbstractContainerMenu {
 
         if (targetInventory instanceof OfflinePlayerInventory offline && !offline.saveChanges()) {
             ServerPlayer viewer = (ServerPlayer) player;
-            viewer.sendSystemMessage(Feedback.errorMessage(
+            viewer.sendSystemMessage(CommandFeedback.errorMessage(
                     viewer.createCommandSourceStack(),
                     Constants.MOD_ID + ".commands.echest.error.save_failed"
             ));

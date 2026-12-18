@@ -6,8 +6,8 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.inventory.InvseeMenu;
 import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -96,7 +96,7 @@ public final class InvseeCommand extends BaseCommand {
                 (id, viewerInventory, player) -> new InvseeMenu(id, viewerInventory, inventory),
                 title.build()
         ));
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.invsee",
                 nameComponent

@@ -5,9 +5,9 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -105,7 +105,7 @@ public final class NearCommand extends BaseCommand {
         Component rangeComponent = Component
                 .literal(String.valueOf(range))
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
-        Component title = Feedback.successMessageSingularOrPlural(
+        Component title = CommandFeedback.successMessageSingularOrPlural(
                 source,
                 Constants.MOD_ID + ".commands.near",
                 nearbyPlayers.size(),

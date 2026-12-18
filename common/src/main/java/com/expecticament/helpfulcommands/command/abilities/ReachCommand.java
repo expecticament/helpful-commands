@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -28,7 +26,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class ReachCommand extends BaseCommand {
     private static final PermissionCheck REACH = HcPermissions.require(
@@ -80,9 +77,9 @@ public final class ReachCommand extends BaseCommand {
             return 0;
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.reach." + (reach <= 0 ? "reset." : "") + "self",
+                Constants.MOD_ID + ".commands.reach" + (reach <= 0 ? ".reset" : "") + ".self",
                 Component.literal(String.valueOf(reach)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
         ), true);
 
@@ -104,44 +101,31 @@ public final class ReachCommand extends BaseCommand {
         Component reachComponent = Component
                 .literal(String.valueOf(reach))
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
-        String keyPrefix = Constants.MOD_ID + ".commands.reach." + (reach <= 0 ? "reset." : "");
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<ServerPlayer> affected = targets.stream()
-                .filter(player -> setReach(player, reach))
-                .peek(player -> {
-                    if (commandFeedback && player != sourcePlayer) {
-                        player.sendSystemMessage(new ComponentBuilder(player)
-                                .appendTranslatable(
-                                        keyPrefix + "affected",
-                                        Components.colorStyle(StyleColor.AFFECTED_NEUTRAL),
-                                        reachComponent
-                                )
-                                .build());
-                    }
-                })
-                .toList();
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_PLAYERS_FOUND.create();
+        CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.reach" + (reach <= 0 ? ".reset" : ""),
+                StyleColor.AFFECTED_NEUTRAL
+        );
+
+        for (ServerPlayer target : targets) {
+            if (setReach(target, reach)) {
+                feedback.track(target, reachComponent);
+            }
         }
 
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(
-                        source,
-                        keyPrefix + "other",
-                        reachComponent,
-                        Components.player(source, affected.getFirst())
-                )
-                : Feedback.successMessage(
-                        source,
-                        keyPrefix + "others",
-                        reachComponent,
-                        Components.affectedEntitiesNumber(affected)
-        );
+        if (feedback.isEmpty()) {
+            return 0;
+        }
+
+        ServerPlayer target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(reachComponent, Components.player(source, target))
+                : feedback.multipleSuccessMessage(reachComponent, feedback.countComponent(CommandFeedback.ENTITIES));
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static boolean setReach(@NotNull ServerPlayer player, float reach) {

@@ -12,9 +12,9 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.suggestion.WarpSuggestionProvider;
 import com.expecticament.helpfulcommands.integration.LuckPermsIntegration;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.expecticament.helpfulcommands.text.Pagination;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
 import com.expecticament.helpfulcommands.warp.WarpManagerImpl;
@@ -55,22 +55,46 @@ import java.util.Objects;
 
 public final class WarpsCommand extends BaseCommand {
     private static final DynamicCommandExceptionType NOT_INITIALIZED = new DynamicCommandExceptionType((source) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warps.error.not_initialized")
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warps.error.not_initialized"
+            )
     );
     private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = new Dynamic3CommandExceptionType((source, name, message) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warps.error.invalid_argument", Components.warp(name.toString()), Component.literal(message.toString()).setStyle(Components.colorStyle(StyleColor.ERROR)))
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warps.error.invalid_argument",
+                    Components.warp(name.toString()),
+                    Component.literal(message.toString()).setStyle(Components.colorStyle(StyleColor.ERROR))
+            )
     );
     private static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType((source, name) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warp.error.not_found", Components.warp(name.toString()))
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warp.error.not_found",
+                    Components.warp(name.toString())
+            )
     );
     private static final Dynamic2CommandExceptionType ALREADY_EXISTS = new Dynamic2CommandExceptionType((source, name) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warps.error.already_exists", Components.warp(name.toString()))
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warps.error.already_exists",
+                    Components.warp(name.toString())
+            )
     );
     private static final Dynamic2CommandExceptionType SAME_NAME = new Dynamic2CommandExceptionType((source, name) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warps.error.same_name", Components.warp(name.toString()))
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warps.error.same_name",
+                    Components.warp(name.toString())
+            )
     );
     private static final Dynamic2CommandExceptionType NO_PERMISSION_INFO = new Dynamic2CommandExceptionType((source, name) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.warps.error.no_permission.info", Components.warp(name.toString()))
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warps.error.no_permission.info",
+                    Components.warp(name.toString())
+            )
     );
 
     private static final int LIST_PAGE_SIZE = 16;
@@ -294,7 +318,11 @@ public final class WarpsCommand extends BaseCommand {
 
         HcWarp warp = requireSuccess(source, result, name);
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.warps.add", Components.warp(source, warp)), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.warps.add",
+                Components.warp(source, warp)
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -304,7 +332,11 @@ public final class WarpsCommand extends BaseCommand {
         Result<HcWarp, WarpError> result = HelpfulCommands.warpManager().removeWarp(name);
         HcWarp warp = requireSuccess(source, result, name);
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.warps.remove", Components.warp(warp.getName())), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.warps.remove",
+                Components.warp(warp.getName())
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -326,7 +358,7 @@ public final class WarpsCommand extends BaseCommand {
 
         HcWarp warp = requireSuccess(source, result, newName);
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.warps.edit.name",
                 Components.warp(oldName),
@@ -341,7 +373,7 @@ public final class WarpsCommand extends BaseCommand {
         Result<HcWarp, WarpError> result = HelpfulCommands.warpManager().setWarpDescription(name, description);
         HcWarp warp = requireSuccess(source, result, name);
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.warps.edit.description" + (warp.getDescription().isBlank() ? ".removed" : ""),
                 Components.warp(source, warp),
@@ -362,7 +394,7 @@ public final class WarpsCommand extends BaseCommand {
         Result<HcWarp, WarpError> result = HelpfulCommands.warpManager().setWarpLocation(name, location);
         HcWarp warp = requireSuccess(source, result, name);
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.warps.edit.location",
                 Components.warp(source, warp),
@@ -377,7 +409,7 @@ public final class WarpsCommand extends BaseCommand {
         Result<HcWarp, WarpError> result = HelpfulCommands.warpManager().setWarpRestricted(name, restricted);
         HcWarp warp = requireSuccess(source, result, name);
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.warps.edit.restricted",
                 Components.warp(source, warp),

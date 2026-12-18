@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -28,19 +26,28 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class HealCommand extends BaseCommand {
-    private static final PermissionCheck HEAL = HcPermissions.require("command.heal", PermissionLevel.GAMEMASTERS);
-
-    private static final PermissionCheck HEAL_OTHERS = HcPermissions.require("command.heal.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck HEAL = HcPermissions.require(
+            "command.heal",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck HEAL_OTHERS = HcPermissions.require(
+            "command.heal.others",
+            PermissionLevel.GAMEMASTERS
+    );
 
     public HealCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HEAL);
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .executes(ctx -> executeSelf(ctx, 0))
                 .then(Commands.argument("hearts", FloatArgument.floatArg(0))
@@ -52,7 +59,10 @@ public final class HealCommand extends BaseCommand {
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx, float hearts) throws CommandSyntaxException {
+    private static int executeSelf(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            float hearts
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -60,12 +70,19 @@ public final class HealCommand extends BaseCommand {
             return 0;
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.heal.self"), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.heal.self"
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeOthers(@NotNull CommandContext<CommandSourceStack> ctx, float hearts, @NotNull Collection<? extends Entity> targets) throws CommandSyntaxException {
+    private static int executeOthers(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            float hearts,
+            @NotNull Collection<? extends Entity> targets
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
 
@@ -73,33 +90,36 @@ public final class HealCommand extends BaseCommand {
             return executeSelf(ctx, hearts);
         }
 
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<? extends Entity> affected = targets.stream()
-                .filter(entity -> heal(entity, hearts))
-                .peek(entity -> {
-                    if (commandFeedback && entity instanceof ServerPlayer target && target != sourcePlayer) {
-                        target.sendSystemMessage(new ComponentBuilder(target)
-                                .appendTranslatable(Constants.MOD_ID + ".commands.heal.affected", Components.colorStyle(StyleColor.AFFECTED_POSITIVE))
-                                .build());
-                    }
-                })
-                .toList();
+        CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.heal",
+                StyleColor.AFFECTED_POSITIVE
+        );
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_ENTITIES_FOUND.create();
+        for (Entity target : targets) {
+            if (heal(target, hearts)) {
+                feedback.track(target);
+            }
         }
 
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.heal.other", Components.entity(source, affected.getFirst()))
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.heal.others", Components.affectedEntitiesNumber(affected));
+        if (feedback.isEmpty()) {
+            return 0;
+        }
+
+        Entity target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(Components.entity(source, target))
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES));
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static boolean heal(@NotNull Entity entity, float hearts) {
-        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.getHealth() >= living.getMaxHealth()) {
+        if (!(entity instanceof LivingEntity living)
+                || !living.isAlive()
+                || living.getHealth() >= living.getMaxHealth()) {
             return false;
         }
 

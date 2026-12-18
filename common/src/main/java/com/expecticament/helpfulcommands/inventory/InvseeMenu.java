@@ -1,8 +1,8 @@
 package com.expecticament.helpfulcommands.inventory;
 
 import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
-import com.expecticament.helpfulcommands.text.Feedback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Style;
@@ -99,7 +99,7 @@ public final class InvseeMenu extends AbstractContainerMenu {
 
         if (targetInventory instanceof OfflinePlayerInventory offline && !offline.saveChanges()) {
             ServerPlayer viewer = (ServerPlayer) player;
-            viewer.sendSystemMessage(Feedback.errorMessage(
+            viewer.sendSystemMessage(CommandFeedback.errorMessage(
                     viewer.createCommandSourceStack(),
                     Constants.MOD_ID + ".commands.invsee.error.save_failed"
             ));

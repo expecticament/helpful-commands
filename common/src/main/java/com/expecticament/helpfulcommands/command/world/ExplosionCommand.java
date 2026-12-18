@@ -4,8 +4,8 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -71,7 +71,7 @@ public final class ExplosionCommand extends BaseCommand {
 
         Component location = Components.location(source, position, level.dimension());
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.explosion", location), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(source, Constants.MOD_ID + ".commands.explosion", location), true);
 
         return Command.SINGLE_SUCCESS;
     }

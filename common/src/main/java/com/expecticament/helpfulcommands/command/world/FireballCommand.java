@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.Feedback;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -23,22 +23,36 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class FireballCommand extends BaseCommand {
-    private static final PermissionCheck FIREBALL = HcPermissions.require("command.fireball", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck FIREBALL = HcPermissions.require(
+            "command.fireball",
+            PermissionLevel.GAMEMASTERS
+    );
 
     public FireballCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, FIREBALL);
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .executes(ctx -> execute(ctx, 0))
                 .then(Commands.argument("power", IntegerArgument.integer(1))
-                        .executes(ctx -> execute(ctx, IntegerArgument.getInteger(ctx, "power")))
+                        .executes(ctx -> execute(
+                                ctx,
+                                IntegerArgument.getInteger(ctx, "power"))
+                        )
                 );
     }
 
-    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx, int power) throws CommandSyntaxException {
+    private static int execute(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            int power
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -56,7 +70,10 @@ public final class FireballCommand extends BaseCommand {
         fireball.snapTo(spawnPos.x, spawnPos.y + 1.5, spawnPos.z, player.getYRot(), player.getXRot());
         level.addFreshEntity(fireball);
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.fireball"), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.fireball"
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }

@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -30,12 +28,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 public final class DimensionCommand extends BaseCommand {
-    private static final PermissionCheck DIMENSION = HcPermissions.require("command.dimension", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck DIMENSION_OTHERS = HcPermissions.require("command.dimension.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck DIMENSION = HcPermissions.require(
+            "command.dimension",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck DIMENSION_OTHERS = HcPermissions.require(
+            "command.dimension.others",
+            PermissionLevel.GAMEMASTERS
+    );
 
     private enum Result {
         SUCCESS,
@@ -43,8 +46,12 @@ public final class DimensionCommand extends BaseCommand {
         FAILED
     }
 
-    private static final Dynamic2CommandExceptionType ALREADY_THERE = new Dynamic2CommandExceptionType((source, dimension) ->
-            Feedback.errorMessage((CommandSourceStack) source, Constants.MOD_ID + ".commands.dimension.error.already_there", (Component) dimension)
+    private static final Dynamic2CommandExceptionType ALREADY_THERE = new Dynamic2CommandExceptionType(
+            (source, dimension) -> CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.dimension.error.already_there",
+                    (Component) dimension
+            )
     );
 
     public DimensionCommand(@NotNull HcCommand hcCommand) {
@@ -52,18 +59,33 @@ public final class DimensionCommand extends BaseCommand {
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .then(Commands.argument("dimension", DimensionArgument.dimension())
-                        .executes(ctx -> executeSelf(ctx, DimensionArgument.getDimension(ctx, "dimension")))
+                        .executes(ctx -> executeSelf(
+                                ctx,
+                                DimensionArgument.getDimension(ctx, "dimension"))
+                        )
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .requires(Commands.hasPermission(DIMENSION_OTHERS))
-                                .executes(ctx -> executeOthers(ctx, DimensionArgument.getDimension(ctx, "dimension"), EntityArgument.getEntities(ctx, "targets")))
+                                .executes(ctx -> executeOthers(
+                                        ctx,
+                                        DimensionArgument.getDimension(ctx, "dimension"),
+                                        EntityArgument.getEntities(ctx, "targets"))
+                                )
                         )
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull ServerLevel level) throws CommandSyntaxException {
+    private static int executeSelf(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull ServerLevel level
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -76,12 +98,20 @@ public final class DimensionCommand extends BaseCommand {
             throw FAILED_TO_TELEPORT.create(source);
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.dimension.self", dimension), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.dimension.self",
+                dimension
+        ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeOthers(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull ServerLevel level, @NotNull Collection<? extends Entity> targets) throws CommandSyntaxException {
+    private static int executeOthers(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull ServerLevel level,
+            @NotNull Collection<? extends Entity> targets
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
 
@@ -90,38 +120,60 @@ public final class DimensionCommand extends BaseCommand {
         }
 
         Component dimension = Components.dimension(source, level.dimension());
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<? extends Entity> affected = targets.stream()
-                .filter(entity -> switchDimension(entity, level) == Result.SUCCESS)
-                .peek(entity -> {
-                    if (commandFeedback && entity instanceof ServerPlayer target && target != sourcePlayer) {
-                        target.sendSystemMessage(new ComponentBuilder(target)
-                                .appendTranslatable(Constants.MOD_ID + ".commands.dimension.affected", Components.colorStyle(StyleColor.AFFECTED_NEUTRAL), dimension)
-                                .build());
-                    }
-                })
-                .toList();
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_ENTITIES_FOUND.create();
+        CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.dimension",
+                StyleColor.AFFECTED_NEUTRAL
+        );
+
+        boolean failed = false;
+
+        for (Entity target : targets) {
+            switch (switchDimension(target, level)) {
+                case SUCCESS -> feedback.track(target, dimension);
+                case FAILED -> failed = true;
+                case ALREADY_THERE -> {}
+            }
         }
 
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.dimension.other", Components.entity(source, affected.getFirst()), dimension)
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.dimension.others", Components.affectedEntitiesNumber(affected), dimension);
+        if (feedback.isEmpty()) {
+            if (failed) {
+                throw FAILED_TO_TELEPORT.create(source);
+            }
+
+            return 0;
+        }
+
+        Entity target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(Components.entity(source, target), dimension)
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES), dimension);
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
-    private static @NotNull DimensionCommand.Result switchDimension(@NotNull Entity entity, @NotNull ServerLevel level) {
+    private static @NotNull DimensionCommand.Result switchDimension(
+            @NotNull Entity entity,
+            @NotNull ServerLevel level
+    ) {
         if (entity.level() == level) {
             return Result.ALREADY_THERE;
         }
 
         Vec3 pos = entity.position();
-        boolean teleported = entity.teleportTo(level, pos.x(), pos.y(), pos.z(), Set.of(), entity.getYRot(), entity.getXRot(), false);
+        boolean teleported = entity.teleportTo(
+                level,
+                pos.x(),
+                pos.y(),
+                pos.z(),
+                Set.of(),
+                entity.getYRot(),
+                entity.getXRot(),
+                false
+        );
 
         return teleported ? Result.SUCCESS : Result.FAILED;
     }

@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -26,23 +24,36 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
-import java.util.List;
 
 public final class ExtinguishCommand extends BaseCommand {
-    private static final PermissionCheck EXTINGUISH = HcPermissions.require("command.extinguish", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck EXTINGUISH_OTHERS = HcPermissions.require("command.extinguish.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionCheck EXTINGUISH = HcPermissions.require(
+            "command.extinguish",
+            PermissionLevel.GAMEMASTERS
+    );
+    private static final PermissionCheck EXTINGUISH_OTHERS = HcPermissions.require(
+            "command.extinguish.others",
+            PermissionLevel.GAMEMASTERS
+    );
 
     public ExtinguishCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, EXTINGUISH);
     }
 
     @Override
-    protected void buildTree(@NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, @NotNull CommandDispatcher<CommandSourceStack> dispatcher, @NotNull CommandBuildContext buildContext, @NotNull Commands.CommandSelection commandSelection) {
+    protected void buildTree(
+            @NotNull LiteralArgumentBuilder<CommandSourceStack> argumentBuilder,
+            @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
+            @NotNull CommandBuildContext buildContext,
+            @NotNull Commands.CommandSelection commandSelection
+    ) {
         argumentBuilder
                 .executes(ExtinguishCommand::executeSelf)
                 .then(Commands.argument("targets", EntityArgument.entities())
                         .requires(Commands.hasPermission(EXTINGUISH_OTHERS))
-                        .executes(ctx -> executeOthers(ctx, EntityArgument.getEntities(ctx, "targets")))
+                        .executes(ctx -> executeOthers(
+                                ctx,
+                                EntityArgument.getEntities(ctx, "targets"))
+                        )
                 );
     }
 
@@ -54,12 +65,19 @@ public final class ExtinguishCommand extends BaseCommand {
             return 0;
         }
 
-        source.sendSuccess(() -> Feedback.successMessage(source, Constants.MOD_ID + ".commands.extinguish.self"), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                Constants.MOD_ID + ".commands.extinguish.self"),
+                true
+        );
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeOthers(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull Collection<? extends Entity> targets) throws CommandSyntaxException {
+    private static int executeOthers(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull Collection<? extends Entity> targets
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = source.getPlayer();
 
@@ -67,29 +85,30 @@ public final class ExtinguishCommand extends BaseCommand {
             return executeSelf(ctx);
         }
 
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<? extends Entity> affected = targets.stream()
-                .filter(ExtinguishCommand::extinguish)
-                .peek(entity -> {
-                    if (commandFeedback && entity instanceof ServerPlayer player && player != sourcePlayer) {
-                        player.sendSystemMessage(new ComponentBuilder(player)
-                                .appendTranslatable(Constants.MOD_ID + ".commands.extinguish.affected", Components.colorStyle(StyleColor.AFFECTED_POSITIVE))
-                                .build());
-                    }
-                })
-                .toList();
+        CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.extinguish",
+                StyleColor.AFFECTED_POSITIVE
+        );
 
-        if (affected.isEmpty()) {
-            throw EntityArgument.NO_ENTITIES_FOUND.create();
+        for (Entity target : targets) {
+            if (extinguish(target)) {
+                feedback.track(target);
+            }
         }
 
-        Component message = affected.size() == 1
-                ? Feedback.successMessage(source, Constants.MOD_ID + ".commands.extinguish.other", Components.entity(source, affected.getFirst()))
-                : Feedback.successMessage(source, Constants.MOD_ID + ".commands.extinguish.others", Components.affectedEntitiesNumber(affected));
+        if (feedback.isEmpty()) {
+            return 0;
+        }
+
+        Entity target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(Components.entity(source, target))
+                : feedback.multipleSuccessMessage(feedback.countComponent(CommandFeedback.ENTITIES));
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static boolean extinguish(@NotNull Entity entity) {
