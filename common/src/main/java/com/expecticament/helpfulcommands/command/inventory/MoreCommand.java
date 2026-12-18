@@ -5,10 +5,8 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
-import com.expecticament.helpfulcommands.util.GameRulesUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -32,9 +30,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 
 public final class MoreCommand extends BaseCommand {
     private static final PermissionCheck MORE = HcPermissions.require(
@@ -47,13 +43,13 @@ public final class MoreCommand extends BaseCommand {
     );
 
     private static final DynamicCommandExceptionType STACK_FULL = new DynamicCommandExceptionType(source ->
-            Feedback.errorMessage(
+            CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".commands.more.error.stack_full"
             )
     );
     private static final Dynamic2CommandExceptionType AMOUNT_EXCEEDED = new Dynamic2CommandExceptionType(
-            (source, maxAmount) -> Feedback.errorMessage(
+            (source, maxAmount) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".commands.more.error.amount_exceeded",
                     Component.literal(maxAmount.toString()).setStyle(Components.colorStyle(StyleColor.PRIMARY))
@@ -116,7 +112,7 @@ public final class MoreCommand extends BaseCommand {
 
         giveItems(player, itemStack, count);
 
-        source.sendSuccess(() -> Feedback.successMessage(
+        source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.more.self",
                 Component.literal(Integer.toString(count)).setStyle(Components.colorStyle(StyleColor.PRIMARY)),
@@ -147,8 +143,12 @@ public final class MoreCommand extends BaseCommand {
                 .literal(Integer.toString(amount))
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
 
-        boolean commandFeedback = GameRulesUtil.isCommandFeedbackEnabled(source.getLevel());
-        List<ServerPlayer> affected = new ArrayList<>();
+        CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
+                source,
+                Constants.MOD_ID + ".commands.more",
+                StyleColor.AFFECTED_NEUTRAL
+        );
+
         for (ServerPlayer target : targets) {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
@@ -156,47 +156,25 @@ public final class MoreCommand extends BaseCommand {
             }
 
             giveItems(target, itemStack, amount);
-
-            if (commandFeedback && target != sourcePlayer) {
-                target.sendSystemMessage(new ComponentBuilder(target)
-                        .appendTranslatable(
-                                Constants.MOD_ID + ".commands.more.affected",
-                                Components.colorStyle(StyleColor.AFFECTED_NEUTRAL),
-                                amountComponent,
-                                Components.item(itemStack)
-                        )
-                        .build());
-            }
-
-            affected.add(target);
+            feedback.track(target, amountComponent, Components.item(itemStack));
         }
 
-        if (affected.isEmpty()) {
+        if (feedback.isEmpty()) {
             throw NO_ITEMS_FOUND.create(source);
         }
 
-        Component message;
-        if (affected.size() == 1) {
-            ServerPlayer target = affected.getFirst();
-            message = Feedback.successMessage(
-                    source,
-                    Constants.MOD_ID + ".commands.more.other",
-                    amountComponent,
-                    Components.item(target.getMainHandItem()),
-                    Components.player(source, target)
-            );
-        } else {
-            message = Feedback.successMessage(
-                    source,
-                    Constants.MOD_ID + ".commands.more.others",
-                    amountComponent,
-                    Components.affectedEntitiesNumber(affected)
-            );
-        }
+        ServerPlayer target = feedback.getOnlyEntry();
+        Component message = target != null
+                ? feedback.singleSuccessMessage(
+                        amountComponent,
+                        Components.item(target.getMainHandItem()),
+                        Components.player(source, target)
+                )
+                : feedback.multipleSuccessMessage(amountComponent, feedback.countComponent(CommandFeedback.ENTITIES));
 
         source.sendSuccess(() -> message, true);
 
-        return affected.size();
+        return feedback.getTotal();
     }
 
     private static void giveItems(@NotNull ServerPlayer player, @NotNull ItemStack itemStack, int amount) {

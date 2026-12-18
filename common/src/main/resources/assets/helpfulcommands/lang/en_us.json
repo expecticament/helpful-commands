@@ -52,7 +52,7 @@
   "helpfulcommands.commands.disenchant.description": "Removes enchantments from the item in the main hand.",
   "helpfulcommands.commands.echest.description": "Opens yours or another player's Ender Chest.",
   "helpfulcommands.commands.invsee.description": "Opens another player's inventory.",
-  "helpfulcommands.commands.more.description": "Gives a player more of the item in their main hand.",
+  "helpfulcommands.commands.more.description": "Gives more of the item in the main hand.",
   "helpfulcommands.commands.rename.description": "Sets or removes a custom name on the item in the main hand.",
   "helpfulcommands.commands.repair.description": "Repairs the item in the main hand.",
   "helpfulcommands.commands.smelt.description": "Smelts the item in the main hand.",

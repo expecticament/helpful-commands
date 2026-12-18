@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.NotNull;
 
+@Deprecated
 public final class Feedback {
     private Feedback() {
         throw new AssertionError("This class cannot be instantiated");

@@ -19,9 +19,9 @@ import java.util.Objects;
  * Handles reading and writing JSON files with an in-memory cache.
  *
  * <p>Data is loaded from disk on the first {@link #getData()} call and cached for subsequent access.
- * Changes are written to disk only when {@link #flush()} is called.</p>
+ * Changes are written to disk only when {@link #flush()} is called.
  *
- * <p>Use {@link #setData(Object)} to replace the cached data or {@link #markDirty()} after modifying it directly.</p>
+ * <p>Use {@link #setData(Object)} to replace the cached data or {@link #markDirty()} after modifying it directly.
  *
  * @param <T> the type of data stored in the JSON file
  */
@@ -65,7 +65,7 @@ public final class JsonIO<T> {
     /**
      * Returns the cached data, loading it from disk if necessary.
      *
-     * <p>Modifications to the returned object must be followed by a {@link #markDirty()} call.</p>
+     * <p>Modifications to the returned object must be followed by a {@link #markDirty()} call.
      *
      * @return the cached data, or {@code null} if the file does not exist and no data is cached
      * @throws JsonSyntaxException if the file is empty, contains {@code null}, or cannot be deserialized
@@ -116,7 +116,7 @@ public final class JsonIO<T> {
     /**
      * Writes the cached data to disk if it has been marked as dirty.
      *
-     * <p>Does nothing if no data is cached or there are no pending changes.</p>
+     * <p>Does nothing if no data is cached or there are no pending changes.
      *
      * @throws UncheckedIOException if the file cannot be written
      */
@@ -132,7 +132,7 @@ public final class JsonIO<T> {
     /**
      * Clears the in-memory cache and discards any unsaved changes.
      *
-     * <p>The next {@link #getData()} call reloads the data from disk.</p>
+     * <p>The next {@link #getData()} call reloads the data from disk.
      */
     public void clearCache() {
         data = null;

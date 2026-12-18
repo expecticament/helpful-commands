@@ -4,8 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
-import com.expecticament.helpfulcommands.text.Components;
-import com.expecticament.helpfulcommands.text.Feedback;
+import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -94,28 +93,29 @@ public final class KillitemsCommand extends BaseCommand {
                 aabb,
                 itemEntity -> itemPredicate == null || itemPredicate.test(itemEntity.getItem())
         );
-        boolean multiple = false;
+
+        CommandFeedback<ItemEntity, Component> feedback = CommandFeedback.items(
+                source,
+                Constants.MOD_ID + ".commands.killitems"
+        );
+
         for (ItemEntity itemEntity : itemEntities) {
-            if (!multiple && itemEntity.getItem().getCount() > 1) {
-                multiple = true;
+            if (itemEntity.getItem().isEmpty()) {
+                continue;
             }
 
+            feedback.trackSilently(itemEntity);
             itemEntity.discard();
         }
 
-        if (itemEntities.isEmpty()) {
+        if (feedback.isEmpty()) {
             throw NO_ITEMS_FOUND.create(source);
         }
 
-        Component message = Feedback.successMessageSingularOrPlural(
-                source,
-                Constants.MOD_ID + ".commands.killitems",
-                itemEntities.size() == 1 && !multiple,
-                Components.affectedEntitiesNumber(itemEntities)
-        );
+        source.sendSuccess(() -> feedback.countSuccessMessage(
+                feedback.countComponent(CommandFeedback.COUNTED)
+        ), true);
 
-        source.sendSuccess(() -> message, true);
-
-        return itemEntities.size();
+        return feedback.getTotal();
     }
 }

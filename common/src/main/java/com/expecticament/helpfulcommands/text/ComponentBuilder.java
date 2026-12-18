@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * Builds a {@link MutableComponent} with support for server-side translations.
  *
  * <p>The root component uses {@link StyleColor#BODY} by default.
- * Use {@link #setStyle(Style)} to override it.</p>
+ * Use {@link #setStyle(Style)} to override it.
  */
 public final class ComponentBuilder {
     private final String lang;
@@ -78,7 +78,7 @@ public final class ComponentBuilder {
      * Appends a translated message in the builder's language.
      *
      * <p>Supports sequential ({@code %s}) and indexed ({@code %1$s}, {@code %2$s}, etc.) placeholders.
-     * Extra arguments are ignored. Placeholders without corresponding arguments are removed.</p>
+     * Extra arguments are ignored. Placeholders without corresponding arguments are removed.
      *
      * @param key  the translation key
      * @param args the components used to replace placeholders
@@ -92,7 +92,7 @@ public final class ComponentBuilder {
      * Appends a translated message in the builder's language with the specified style.
      *
      * <p>Supports sequential ({@code %s}) and indexed ({@code %1$s}, {@code %2$s}, etc.) placeholders.
-     * Extra arguments are ignored. Placeholders without corresponding arguments are removed.</p>
+     * Extra arguments are ignored. Placeholders without corresponding arguments are removed.
      *
      * @param key   the translation key
      * @param style the style to apply to the translated text, excluding replacement components
