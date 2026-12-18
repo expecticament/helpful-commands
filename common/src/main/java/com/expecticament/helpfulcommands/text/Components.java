@@ -220,17 +220,13 @@ public final class Components {
     }
 
     public static @NotNull Component player(@NotNull CommandSourceStack source, @NotNull ServerPlayer player) {
-        MutableComponent displayName = player.getDisplayName().copy();
-        if (displayName.getStyle().getColor() == null) {
-            displayName.withColor(HelpfulCommands.styleManager().getColor(StyleColor.PRIMARY).getValue());
-        }
-
-        return Component.empty()
-                .append(Component.object(
-                        new PlayerSprite(ResolvableProfile.createResolved(player.getGameProfile()), true))
-                )
-                .append(" ")
-                .append(displayName);
+        return new ComponentBuilder(source)
+                .appendComponent(Component.object(
+                        new PlayerSprite(ResolvableProfile.createResolved(player.getGameProfile()), true)
+                ))
+                .appendWhitespace()
+                .appendComponent(player.getDisplayName())
+                .build();
     }
 
     public static @NotNull Component player(@NotNull CommandSourceStack source, @NotNull String playerName) {
@@ -238,15 +234,23 @@ public final class Components {
     }
 
     public static @NotNull Component entity(@NotNull CommandSourceStack source, @NotNull Entity entity) {
-        return entity.getDisplayName().copy();
+        if (entity instanceof ServerPlayer player) {
+            return player(source, player);
+        }
+
+        return entity.getDisplayName();
     }
 
     public static @NotNull Component item(@NotNull ItemStack stack) {
-        return Component.literal(stack.getHoverName().getString())
-                .setStyle(colorStyle(StyleColor.PRIMARY)
-                        .withHoverEvent(stack.isEmpty()
-                                ? null
-                                : new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack))));
+        MutableComponent displayName = stack.getStyledHoverName().copy();
+
+        if (!stack.isEmpty()) {
+            displayName.setStyle(displayName.getStyle().withHoverEvent(
+                    new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack))
+            ));
+        }
+
+        return displayName;
     }
 
     public static @NotNull Component dimension(@NotNull CommandSourceStack source, @NotNull ResourceKey<Level> levelResourceKey) {

@@ -24,7 +24,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -141,7 +140,7 @@ public final class DisenchantCommand extends BaseCommand {
                 source,
                 Constants.MOD_ID + ".commands.disenchant.self",
                 removed.size(),
-                removedCountComponent(removed),
+                removedCountComponent(source, removed),
                 Components.item(itemStack)
         ), true);
 
@@ -181,7 +180,7 @@ public final class DisenchantCommand extends BaseCommand {
             }
 
             AffectedEntry entry = new AffectedEntry(entity, Components.item(itemStack), removed);
-            feedback.track(entry, removedCountComponent(removed), entry.item());
+            feedback.track(entry, removedCountComponent(source, removed), entry.item());
         }
 
         if (feedback.isEmpty()) {
@@ -246,45 +245,46 @@ public final class DisenchantCommand extends BaseCommand {
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
     }
 
-    private static @NotNull Component removedCountComponent(@NotNull List<RemovedEnchantment> removed) {
-        MutableComponent hover = Component.empty();
+    private static @NotNull Component removedCountComponent(
+            @NotNull CommandSourceStack source,
+            @NotNull List<RemovedEnchantment> removed
+    ) {
+        ComponentBuilder hover = new ComponentBuilder(source);
         boolean first = true;
         for (RemovedEnchantment entry : removed) {
             if (!first) {
-                hover.append("\n");
+                hover.appendNewline();
             }
             first = false;
 
-            hover.append(entry.name());
+            hover.appendComponent(entry.name());
         }
 
         return Component
                 .literal(String.valueOf(removed.size()))
-                .setStyle(Components.colorStyle(StyleColor.PRIMARY).withHoverEvent(new HoverEvent.ShowText(hover)));
+                .setStyle(Components.colorStyle(StyleColor.PRIMARY).withHoverEvent(new HoverEvent.ShowText(hover.build())));
     }
 
     private static @NotNull Component hoverEntry(@NotNull CommandSourceStack source, @NotNull AffectedEntry entry) {
-        Component target = entry.target() instanceof ServerPlayer player
-                ? Components.player(source, player)
-                : Components.entity(source, entry.target());
+        Component target = Components.entity(source, entry.target());
 
-        MutableComponent enchantments = Component.empty();
+        ComponentBuilder enchantments = new ComponentBuilder(source);
         boolean first = true;
         for (RemovedEnchantment removed : entry.removed()) {
             if (!first) {
-                enchantments.append(", ");
+                enchantments.appendLiteral(", ");
             }
             first = false;
-            enchantments.append(removed.name());
+            enchantments.appendComponent(removed.name());
         }
 
         return new ComponentBuilder(source)
-                .appendTranslatable(
-                        Constants.MOD_ID + ".commands.disenchant.hover.entry",
-                        target,
-                        entry.item(),
-                        enchantments
-                )
+                .appendComponent(target)
+                .appendLiteral(": ")
+                .appendComponent(entry.item())
+                .appendLiteral(" (")
+                .appendComponent(enchantments.build())
+                .appendLiteral(")")
                 .build();
     }
 }

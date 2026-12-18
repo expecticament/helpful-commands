@@ -231,7 +231,6 @@
   "helpfulcommands.commands.disenchant.singular": "Removed %1$s enchantment",
   "helpfulcommands.commands.disenchant.plural": "Removed %1$s enchantments",
   "helpfulcommands.commands.disenchant.affected": "Enchantments removed from your %2$s: %1$s",
-  "helpfulcommands.commands.disenchant.hover.entry": "%1$s's %2$s: %3$s",
   "helpfulcommands.commands.disenchant.error.no_enchantments": "Your %1$s doesn't have any enchantments",
   "helpfulcommands.commands.disenchant.error.no_enchantment": "Your %1$s doesn't have the %2$s enchantment",
 

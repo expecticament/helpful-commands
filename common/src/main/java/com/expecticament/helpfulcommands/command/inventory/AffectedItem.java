@@ -2,6 +2,7 @@ package com.expecticament.helpfulcommands.command.inventory;
 
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
+import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,11 @@ record AffectedItem(@NotNull ServerPlayer player, @NotNull Component originalIte
                 affectedColor,
                 null,
                 AffectedItem::player,
-                entry -> Components.player(source, entry.player())
+                entry -> new ComponentBuilder(source)
+                        .appendComponent(Components.player(source, entry.player()))
+                        .appendLiteral(": ")
+                        .appendComponent(entry.originalItem())
+                        .build()
         );
     }
 }
