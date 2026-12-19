@@ -4,14 +4,13 @@ import com.expecticament.helpfulcommands.api.location.HcLocation;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.api.warp.error.WarpError;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public interface WarpManager {
-    @NotNull List<HcWarp> getWarps();
+    @NotNull Result<List<HcWarp>, WarpError> getWarps();
 
-    @Nullable HcWarp getWarp(@NotNull String name);
+    @NotNull Result<HcWarp, WarpError> getWarp(@NotNull String name);
 
     @NotNull Result<HcWarp, WarpError> addWarp(
             @NotNull String name,

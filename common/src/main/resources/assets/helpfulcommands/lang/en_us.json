@@ -307,6 +307,7 @@
   "helpfulcommands.commands.warp.affected": "You have been teleported to warp %1$s",
   "helpfulcommands.commands.warp.other": "Teleported %1$s to warp %2$s",
   "helpfulcommands.commands.warp.others": "Teleported %1$s entities to warp %2$s",
+  "helpfulcommands.commands.warp.error.not_initialized": "Warp data is not initialized",
   "helpfulcommands.commands.warp.error.not_found": "Warp not found: %1$s",
   "helpfulcommands.commands.warp.error.no_permission": "You don't have permission to teleport to warp %1$s",
 
@@ -322,7 +323,6 @@
   "helpfulcommands.commands.warps.edit.description.removed": "Removed the description of warp %1$s",
   "helpfulcommands.commands.warps.edit.location": "Set the location of warp %1$s to %2$s",
   "helpfulcommands.commands.warps.edit.restricted": "Set restricted for warp %1$s to %2$s",
-  "helpfulcommands.commands.warps.error.not_initialized": "Warp data is not initialized",
   "helpfulcommands.commands.warps.error.invalid_argument": "Invalid argument for warp %1$s: %2$s",
   "helpfulcommands.commands.warps.error.already_exists": "A warp named %1$s already exists",
   "helpfulcommands.commands.warps.error.no_permission.info": "You don't have permission to view details of warp %1$s",

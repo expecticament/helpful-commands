@@ -6,15 +6,14 @@ import com.expecticament.helpfulcommands.api.warp.HcWarp;
 import com.expecticament.helpfulcommands.api.warp.WarpManager;
 import com.expecticament.helpfulcommands.api.warp.error.WarpError;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
 public final class WarpManagerImpl implements WarpManager {
     @Override
-    public @NotNull List<HcWarp> getWarps() {
+    public @NotNull Result<List<HcWarp>, WarpError> getWarps() {
         if (!WarpsStore.isInitialized()) {
-            return List.of();
+            return Result.failure(WarpError.NOT_INITIALIZED, "Warp data is not initialized");
         }
 
         List<HcWarp> warps = new ArrayList<>();
@@ -23,21 +22,21 @@ public final class WarpManagerImpl implements WarpManager {
         }
         warps.sort(Comparator.comparing(HcWarp::getName, String.CASE_INSENSITIVE_ORDER));
 
-        return List.copyOf(warps);
+        return Result.success(List.copyOf(warps));
     }
 
     @Override
-    public @Nullable HcWarp getWarp(@NotNull String name) {
+    public @NotNull Result<HcWarp, WarpError> getWarp(@NotNull String name) {
         if (!WarpsStore.isInitialized()) {
-            return null;
+            return Result.failure(WarpError.NOT_INITIALIZED, "Warp data is not initialized");
         }
 
         WarpsStore.WarpEntry entry = WarpsStore.read().get(name);
         if (entry == null) {
-            return null;
+            return Result.failure(WarpError.NOT_FOUND, "Warp not found: " + name);
         }
 
-        return entry.toWarp();
+        return Result.success(entry.toWarp());
     }
 
     @Override

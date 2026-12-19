@@ -55,7 +55,7 @@ public final class WarpsCommand extends BaseCommand {
     private static final DynamicCommandExceptionType NOT_INITIALIZED = new DynamicCommandExceptionType((source) ->
             CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warps.error.not_initialized"
+                    Constants.MOD_ID + ".commands.warp.error.not_initialized"
             )
     );
     private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = new Dynamic3CommandExceptionType((source, name, message) ->
@@ -168,12 +168,17 @@ public final class WarpsCommand extends BaseCommand {
                 );
     }
 
-    private static int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) {
+    private static int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         boolean editPermission = WarpPermissions.WARPS_EDIT.check(source.permissions());
         boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source.permissions());
 
-        List<HcWarp> warps = new ArrayList<>(HelpfulCommands.api().getWarpManager().getWarps());
+        Result<List<HcWarp>, WarpError> warpsResult = HelpfulCommands.api().getWarpManager().getWarps();
+        if (warpsResult.hasError(WarpError.NOT_INITIALIZED)) {
+            throw NOT_INITIALIZED.create(source);
+        }
+
+        List<HcWarp> warps = new ArrayList<>(warpsResult.getValue());
         if (!editPermission) {
             warps.removeIf(warp -> !WarpPermissions.canViewInfo(source.permissions(), warp));
         }
@@ -208,10 +213,7 @@ public final class WarpsCommand extends BaseCommand {
 
     private static int info(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        HcWarp warp = HelpfulCommands.api().getWarpManager().getWarp(name);
-        if (warp == null) {
-            throw NOT_FOUND.create(source, name);
-        }
+        HcWarp warp = requireSuccess(source, HelpfulCommands.api().getWarpManager().getWarp(name), name);
 
         if (!WarpPermissions.canViewInfo(source.permissions(), warp)) {
             throw NO_PERMISSION_INFO.create(source, warp.getName());
@@ -303,8 +305,8 @@ public final class WarpsCommand extends BaseCommand {
 
         Result<HcWarp, WarpError> result = manager.addWarp(name, location);
         if (result.hasError(WarpError.ALREADY_EXISTS)) {
-            HcWarp existing = manager.getWarp(name);
-            throw ALREADY_EXISTS.create(source, existing != null ? existing.getName() : name);
+            HcWarp existing = requireSuccess(source, manager.getWarp(name), name);
+            throw ALREADY_EXISTS.create(source, existing.getName());
         }
 
         HcWarp warp = requireSuccess(source, result, name);
@@ -335,10 +337,7 @@ public final class WarpsCommand extends BaseCommand {
     private static int setName(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @NotNull String newName) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         WarpManagerImpl manager = HelpfulCommands.api().getWarpManager();
-        HcWarp current = manager.getWarp(name);
-        if (current == null) {
-            throw NOT_FOUND.create(source, name);
-        }
+        HcWarp current = requireSuccess(source, manager.getWarp(name), name);
 
         String oldName = current.getName();
         Result<HcWarp, WarpError> result = manager.setWarpName(oldName, newName);
@@ -346,8 +345,8 @@ public final class WarpsCommand extends BaseCommand {
             return 0;
         }
         if (result.hasError(WarpError.ALREADY_EXISTS)) {
-            HcWarp existing = manager.getWarp(newName);
-            throw ALREADY_EXISTS.create(source, existing != null ? existing.getName() : newName);
+            HcWarp existing = requireSuccess(source, manager.getWarp(newName), newName);
+            throw ALREADY_EXISTS.create(source, existing.getName());
         }
 
         HcWarp warp = requireSuccess(source, result, newName);
@@ -379,10 +378,6 @@ public final class WarpsCommand extends BaseCommand {
 
     private static int setLocation(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @Nullable Vec3 position, @Nullable Coordinates rotation, @Nullable ServerLevel dimension) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        HcWarp existing = HelpfulCommands.api().getWarpManager().getWarp(name);
-        if (existing == null) {
-            throw NOT_FOUND.create(source, name);
-        }
 
         HcLocation location = getLocation(source, position, rotation, dimension);
         Result<HcWarp, WarpError> result = HelpfulCommands.api().getWarpManager().setWarpLocation(name, location);
