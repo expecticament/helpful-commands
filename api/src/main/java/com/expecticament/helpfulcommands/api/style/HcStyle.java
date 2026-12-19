@@ -1,6 +1,7 @@
 package com.expecticament.helpfulcommands.api.style;
 
 import com.expecticament.helpfulcommands.api.style.builtin.DefaultStyle;
+import com.expecticament.helpfulcommands.api.style.builtin.MinimalStyle;
 import com.expecticament.helpfulcommands.api.util.ValidationRules;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -10,6 +11,7 @@ import java.util.Map;
 
 public final class HcStyle {
     public static final HcStyle DEFAULT = builtIn(DefaultStyle.ID, DefaultStyle.colors(), DefaultStyle.symbols());
+    public static final HcStyle MINIMAL = builtIn(MinimalStyle.ID, MinimalStyle.colors(), MinimalStyle.symbols());
 
     private final Identifier id;
     private final Map<StyleColor, TextColor> colors;

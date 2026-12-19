@@ -23,6 +23,7 @@ public final class StyleManagerImpl implements StyleManager {
 
     public StyleManagerImpl() {
         registerBuiltInStyle(HcStyle.DEFAULT);
+        registerBuiltInStyle(HcStyle.MINIMAL);
 
         this.active = HcStyle.DEFAULT;
     }

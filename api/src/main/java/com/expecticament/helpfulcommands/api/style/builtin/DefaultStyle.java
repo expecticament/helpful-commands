@@ -5,6 +5,7 @@ import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.api.style.StyleSymbol;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -16,7 +17,7 @@ public final class DefaultStyle {
         throw new AssertionError("This class cannot be instantiated");
     }
 
-    public static Map<StyleColor, TextColor> colors() {
+    public static @NotNull Map<StyleColor, TextColor> colors() {
         Map<StyleColor, TextColor> colors = new EnumMap<>(StyleColor.class);
 
         colors.put(StyleColor.PRIMARY, TextColor.GOLD);
@@ -75,7 +76,7 @@ public final class DefaultStyle {
         return Map.copyOf(colors);
     }
 
-    public static Map<StyleSymbol, String> symbols() {
+    public static @NotNull Map<StyleSymbol, String> symbols() {
         Map<StyleSymbol, String> symbols = new EnumMap<>(StyleSymbol.class);
 
         symbols.put(StyleSymbol.CROSS, "❌");

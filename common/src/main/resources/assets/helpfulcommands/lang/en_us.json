@@ -34,6 +34,9 @@
   "helpfulcommands.style.default": "Default",
   "helpfulcommands.style.default.description": "The default appearance of Helpful Commands.",
 
+  "helpfulcommands.style.minimal": "Minimal",
+  "helpfulcommands.style.minimal.description": "A style with fewer colors that closely matches the vanilla experience.",
+
 
   "helpfulcommands.commands.helpfulcommands.description": "",
 
