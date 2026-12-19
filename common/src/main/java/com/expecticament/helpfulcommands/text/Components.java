@@ -46,7 +46,7 @@ public final class Components {
         Style primaryStyle = colorStyle(StyleColor.TITLE_PRIMARY, true);
 
         MutableComponent component = Component.literal("\n")
-                .append(Component.literal(prefix).setStyle(primaryStyle))
+                .append(Component.literal(prefix + " ").setStyle(primaryStyle))
                 .append(Component.literal(primary).setStyle(primaryStyle));
 
         if (secondary != null && !secondary.isBlank()) {
@@ -54,12 +54,12 @@ public final class Components {
             Style secondaryStyle = colorStyle(StyleColor.TITLE_SECONDARY);
 
             component
-                    .append(Component.literal(separator).setStyle(secondaryStyle))
+                    .append(Component.literal(" " + separator + " ").setStyle(secondaryStyle))
                     .append(Component.literal(secondary).setStyle(secondaryStyle));
         }
 
         return component
-                .append(Component.literal(suffix).setStyle(primaryStyle))
+                .append(Component.literal(" " + suffix).setStyle(primaryStyle))
                 .append("\n");
     }
 
@@ -158,7 +158,10 @@ public final class Components {
     }
 
     public static @NotNull Component intoBulletedListEntry(@NotNull Component component) {
-        return Component.literal(HelpfulCommands.api().getStyleManager().getSymbol(StyleSymbol.BULLET_POINT)).setStyle(colorStyle(StyleColor.LIST_ENTRY)).append(component);
+        return Component.literal(HelpfulCommands.api().getStyleManager().getSymbol(StyleSymbol.BULLET_POINT))
+                .setStyle(colorStyle(StyleColor.LIST_ENTRY))
+                .append(" ")
+                .append(component);
     }
 
     public static @NotNull Component module(@NotNull CommandSourceStack source, @NotNull HcModule module) {
@@ -196,22 +199,52 @@ public final class Components {
     }
 
     public static @NotNull Component style(@NotNull CommandSourceStack source, @NotNull HcStyle hcStyle) {
-        Style style = colorStyle(StyleColor.PRIMARY);
+        StyleManager manager = HelpfulCommands.api().getStyleManager();
 
-        String descriptionTrKey = hcStyle.getDescriptionTranslationKey();
-        String description = TranslationManager.translate(source, descriptionTrKey);
-        if (!description.isBlank() && !description.equals(descriptionTrKey)) {
-            style = style.withHoverEvent(new HoverEvent.ShowText(new ComponentBuilder(source)
-                    .appendLiteral(description)
-                    .build())
-            );
+        Style primary = colorStyle(StyleColor.PRIMARY);
+        Style subtle = colorStyle(StyleColor.SUBTLE);
+        Style faded = colorStyle(StyleColor.FADED);
+
+        String id = hcStyle.getId().toString();
+
+        String nameTranslationKey = hcStyle.getNameTranslationKey();
+        String name = TranslationManager.translate(source, nameTranslationKey);
+        boolean hasName = !name.isBlank() && !name.equals(nameTranslationKey);
+        MutableComponent nameComponent = Component.literal(hasName ? name : id);
+
+        String descriptionTranslationKey = hcStyle.getDescriptionTranslationKey();
+        String description = TranslationManager.translate(source, descriptionTranslationKey);
+
+        Component infoSymbol = Component.literal(manager.getSymbol(StyleSymbol.INFO) + " ").setStyle(faded);
+        Component namespace = Component.literal(hcStyle.getId().getNamespace()).setStyle(faded);
+
+        ComponentBuilder hover = new ComponentBuilder(source).appendComponent(nameComponent.copy().setStyle(primary));
+        if (hasName) {
+            hover.appendLiteral(" (" + id + ")", subtle);
         }
+        hover.appendNewline();
+        if (!description.isBlank() && !description.equals(descriptionTranslationKey)) {
+            hover
+                    .appendLiteral(description)
+                    .appendNewline();
+        }
+        hover
+                .appendNewline()
+                .appendComponent(infoSymbol)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".commands.helpfulcommands.config.style."
+                                + (hcStyle.isBuiltIn() ? "builtin" : "from"),
+                        faded,
+                        namespace
+                )
+                .appendNewline()
+                .appendNewline()
+                .appendTranslatable(Constants.MOD_ID + ".hover.click_for_details", subtle);
 
-        // TODO: print which mod comes from
-
-        return new ComponentBuilder(source)
-                .appendTranslatable(hcStyle.getNameTranslationKey(), style)
-                .build();
+        return nameComponent.setStyle(primary
+                .withHoverEvent(new HoverEvent.ShowText(hover.build()))
+                .withClickEvent(new ClickEvent.RunCommand("/helpfulcommands config style info " + id))
+        );
     }
 
     public static @NotNull Component style(@NotNull CommandSourceStack source, @NotNull String styleId) {

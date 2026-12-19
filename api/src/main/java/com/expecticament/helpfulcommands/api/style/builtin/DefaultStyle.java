@@ -97,16 +97,16 @@ public final class DefaultStyle {
         symbols.put(StyleSymbol.PAGINATION_MARKER, "◆");
         symbols.put(StyleSymbol.PAGINATION_DECORATION, "▬▬▬▬▬▬");
 
-        symbols.put(StyleSymbol.TITLE_PREFIX, "« ");
-        symbols.put(StyleSymbol.TITLE_SEPARATOR, " || ");
-        symbols.put(StyleSymbol.TITLE_SUFFIX, " »");
+        symbols.put(StyleSymbol.TITLE_PREFIX, "«");
+        symbols.put(StyleSymbol.TITLE_SEPARATOR, "||");
+        symbols.put(StyleSymbol.TITLE_SUFFIX, "»");
 
         symbols.put(StyleSymbol.SECTION, "->");
         symbols.put(StyleSymbol.LIST_STARTING, "┏");
-        symbols.put(StyleSymbol.LIST_TRAILING, "┠› ");
-        symbols.put(StyleSymbol.LIST_ENDING, "┗› ");
-        symbols.put(StyleSymbol.BULLET_POINT, "• ");
-        symbols.put(StyleSymbol.SEPARATOR, " | ");
+        symbols.put(StyleSymbol.LIST_TRAILING, "┠›");
+        symbols.put(StyleSymbol.LIST_ENDING, "┗›");
+        symbols.put(StyleSymbol.BULLET_POINT, "•");
+        symbols.put(StyleSymbol.SEPARATOR, "|");
 
         symbols.put(StyleSymbol.BUTTON_PREFIX, "[");
         symbols.put(StyleSymbol.BUTTON_SUFFIX, "]");

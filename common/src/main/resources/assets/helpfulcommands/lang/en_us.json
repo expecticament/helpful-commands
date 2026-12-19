@@ -141,6 +141,8 @@
   "helpfulcommands.commands.helpfulcommands.config.module.set.false": "Disabled the %1$s module",
   "helpfulcommands.commands.helpfulcommands.config.module.error.not_found": "Module not found: %1$s",
   "helpfulcommands.commands.helpfulcommands.config.style.set": "Set the active style to %1$s",
+  "helpfulcommands.commands.helpfulcommands.config.style.builtin": "Built-in style",
+  "helpfulcommands.commands.helpfulcommands.config.style.from": "Style provided by %1$s",
   "helpfulcommands.commands.helpfulcommands.config.style.error.not_found": "Style not found: %1$s",
 
   "helpfulcommands.commands.fly.true.self": "Flying enabled",

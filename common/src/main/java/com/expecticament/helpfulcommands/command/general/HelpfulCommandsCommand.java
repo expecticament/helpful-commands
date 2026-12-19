@@ -242,6 +242,11 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
                                         )
                                 )
+                                .then(Commands.literal("info")
+                                        .then(Commands.argument("style", IdentifierArgument.id())
+                                                .suggests(SuggestionProviders.serverOnly(new StyleSuggestionProvider()))
+                                        )
+                                )
                                 .then(Commands.literal("get")
 
                                 )
@@ -352,7 +357,9 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 URI.create("https://www.curseforge.com/minecraft/mc-mods/helpful-commands")
         );
         Component bullet = new ComponentBuilder(source)
-                .appendLiteral(" " + styleManager.getSymbol(StyleSymbol.BULLET_POINT))
+                .appendWhitespace()
+                .appendLiteral(styleManager.getSymbol(StyleSymbol.BULLET_POINT))
+                .appendWhitespace()
                 .build();
 
         ComponentBuilder message = new ComponentBuilder(source)
@@ -692,6 +699,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
         return Component.literal(styleManager.getSymbol(symbol))
                 .setStyle(Components.colorStyle(StyleColor.TERTIARY))
+                .append(" ")
                 .append(commandNameComponent)
                 .append(commandAliasesComponent)
                 .append(moduleComponent);
