@@ -89,7 +89,7 @@ public final class WarpCommand extends BaseCommand {
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
 
-        HcWarp warp = HelpfulCommands.warpManager().getWarp(name);
+        HcWarp warp = HelpfulCommands.api().getWarpManager().getWarp(name);
         if (warp == null) {
             throw NOT_FOUND.create(source, name);
         }

@@ -38,7 +38,7 @@ public final class Components {
     }
 
     public static @NotNull Component title(@NotNull String primary, @Nullable String secondary) {
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
 
         String prefix = styleManager.getSymbol(StyleSymbol.TITLE_PREFIX);
         String suffix = styleManager.getSymbol(StyleSymbol.TITLE_SUFFIX);
@@ -64,7 +64,7 @@ public final class Components {
 
     public static @NotNull Component section(@NotNull String label) {
         Style primary = colorStyle(StyleColor.SECTION);
-        return Component.literal("\n%s %s\n".formatted(HelpfulCommands.styleManager().getSymbol(StyleSymbol.SECTION), label)).setStyle(primary);
+        return Component.literal("\n%s %s\n".formatted(HelpfulCommands.api().getStyleManager().getSymbol(StyleSymbol.SECTION), label)).setStyle(primary);
     }
 
     public static @NotNull Component link(@NotNull CommandSourceStack source, @NotNull String text, @NotNull URI uri) {
@@ -86,7 +86,7 @@ public final class Components {
     }
 
     public static @NotNull MutableComponent button(@NotNull String label, @NotNull StyleSymbol icon, @Nullable ClickEvent clickEvent, @Nullable HoverEvent hoverEvent, @Nullable StyleColor color) {
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
 
         String symbol = styleManager.getSymbol(icon);
         boolean appendSeparator = !symbol.isBlank() && !label.isBlank();
@@ -157,11 +157,11 @@ public final class Components {
     }
 
     public static @NotNull Component intoBulletedListEntry(@NotNull Component component) {
-        return Component.literal(HelpfulCommands.styleManager().getSymbol(StyleSymbol.BULLET_POINT)).setStyle(colorStyle(StyleColor.LIST_ENTRY)).append(component);
+        return Component.literal(HelpfulCommands.api().getStyleManager().getSymbol(StyleSymbol.BULLET_POINT)).setStyle(colorStyle(StyleColor.LIST_ENTRY)).append(component);
     }
 
     public static @NotNull Component module(@NotNull CommandSourceStack source, @NotNull HcModule module) {
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
 
         Style style = colorStyle(StyleColor.MODULE);
 
@@ -190,7 +190,7 @@ public final class Components {
     }
 
     public static @NotNull Component moduleIcon(@NotNull HcModule module, @Nullable HoverEvent hoverEvent) {
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
         return Component.literal(styleManager.getSymbol(StyleSymbol.MODULE_PREFIX) + module.getIcon() + styleManager.getSymbol(StyleSymbol.MODULE_SUFFIX)).setStyle(colorStyle(StyleColor.MODULE).withHoverEvent(hoverEvent));
     }
 
@@ -331,7 +331,7 @@ public final class Components {
 
     public static @NotNull Style colorStyle(@NotNull StyleColor color, boolean bold, boolean italic, boolean underlined) {
         return Style.EMPTY
-                .withColor(HelpfulCommands.styleManager().getColor(color))
+                .withColor(HelpfulCommands.api().getStyleManager().getColor(color))
                 .withBold(bold)
                 .withItalic(italic)
                 .withUnderlined(underlined);

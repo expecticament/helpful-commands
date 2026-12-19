@@ -28,7 +28,7 @@ public final class WarpSuggestionProvider implements ServerOnlyCustomSuggestion 
             @NotNull CommandContext<? extends SuggestionContext> context,
             @NotNull SuggestionsBuilder builder
     ) {
-        Stream<String> names = HelpfulCommands.warpManager().getWarps().stream()
+        Stream<String> names = HelpfulCommands.api().getWarpManager().getWarps().stream()
                 .filter(warp -> canSuggest.test(context.getSource().permissions(), warp))
                 .map(HcWarp::getName);
 

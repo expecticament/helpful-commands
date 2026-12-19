@@ -39,7 +39,7 @@ public final class ModulePermissionCheck implements PermissionCheck {
 
     @Override
     public boolean check(@NotNull PermissionSet permissions) {
-        return HelpfulCommands.moduleManager().isModuleEnabled(moduleId) && permissionCheck.check(permissions);
+        return HelpfulCommands.api().getModuleManager().isModuleEnabled(moduleId) && permissionCheck.check(permissions);
     }
 
     @Override

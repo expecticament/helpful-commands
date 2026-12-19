@@ -17,16 +17,16 @@ public final class WarpsStore {
         throw new AssertionError("This class cannot be instantiated");
     }
 
-    public static class Warps {
+    public static final class Warps {
         private long nextId = 1;
-        private Map<String, WarpEntry> warps = new LinkedHashMap<>();
+        private Map<String, WarpEntry> entries = new LinkedHashMap<>();
 
         public @Nullable WarpEntry get(long id) {
-            return warps.get(Long.toString(id));
+            return entries.get(Long.toString(id));
         }
 
         public @Nullable WarpEntry get(@NotNull String name) {
-            for (WarpEntry entry : warps.values()) {
+            for (WarpEntry entry : entries.values()) {
                 if (entry.getName().equalsIgnoreCase(name)) {
                     return entry;
                 }
@@ -38,7 +38,7 @@ public final class WarpsStore {
         public long add(@NotNull WarpEntry entry) {
             long id = nextId;
 
-            if (warps.putIfAbsent(Long.toString(id), entry) != null) {
+            if (entries.putIfAbsent(Long.toString(id), entry) != null) {
                 throw new IllegalStateException("Warp ID is already in use: " + id);
             }
 
@@ -48,7 +48,7 @@ public final class WarpsStore {
 
         public @Nullable WarpEntry remove(@NotNull String name) {
             String id = null;
-            for (Map.Entry<String, WarpEntry> entry : warps.entrySet()) {
+            for (Map.Entry<String, WarpEntry> entry : entries.entrySet()) {
                 if (entry.getValue().getName().equalsIgnoreCase(name)) {
                     id = entry.getKey();
                     break;
@@ -58,15 +58,15 @@ public final class WarpsStore {
                 return null;
             }
 
-            return warps.remove(id);
+            return entries.remove(id);
         }
 
         public @NotNull Collection<WarpEntry> getEntries() {
-            return Collections.unmodifiableCollection(warps.values());
+            return Collections.unmodifiableCollection(entries.values());
         }
     }
 
-    public static class WarpEntry {
+    public static final class WarpEntry {
         private String name = "";
         private String description = "";
         private HcLocation location;
@@ -82,7 +82,7 @@ public final class WarpsStore {
         }
 
         public @NotNull String getName() {
-            return name == null ? "" : name;
+            return name;
         }
 
         public void setName(@NotNull String name) {
@@ -136,19 +136,19 @@ public final class WarpsStore {
 
     private static void validate(@NotNull Warps data) {
         TreeSet<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        for (Map.Entry<String, WarpEntry> entry : data.warps.entrySet()) {
+        for (Map.Entry<String, WarpEntry> entry : data.entries.entrySet()) {
             String id = entry.getKey();
             WarpEntry warpEntry = entry.getValue();
 
             try {
                 if (warpEntry == null) {
-                    throw new IllegalArgumentException("Warp must not be null: " + id);
-                }
-                if (!names.add(warpEntry.getName())) {
-                    throw new IllegalArgumentException("Duplicate warp name: " + warpEntry.getName());
+                    throw new IllegalArgumentException("Warp must not be null");
                 }
 
-                warpEntry.toWarp();
+                HcWarp warp = warpEntry.toWarp();
+                if (!names.add(warp.getName())) {
+                    throw new IllegalArgumentException("Duplicate warp name: " + warp.getName());
+                }
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException("Invalid warp entry '" + id + "' in " + io.getPath(), e);
             }

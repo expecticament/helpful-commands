@@ -2,7 +2,6 @@ package com.expecticament.helpfulcommands.command.general;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
-import com.expecticament.helpfulcommands.api.HelpfulCommandsAPIProvider;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.command.HcCommandCategory;
 import com.expecticament.helpfulcommands.api.module.HcModule;
@@ -271,7 +270,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     //region About
     private static int about(@NotNull CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
 
         Component versionEntry = new ComponentBuilder(source)
                 .appendTranslatable(
@@ -280,7 +279,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                         getModVersionComponent(source)
                 )
                 .build();
-        String apiVersion = HelpfulCommandsAPIProvider.get().getApiVersion();
+        String apiVersion = HelpfulCommands.api().getApiVersion();
         Component apiVersionEntry = new ComponentBuilder(source)
                 .appendTranslatable(
                         Constants.MOD_ID + ".commands.helpfulcommands.about.details.api_version",
@@ -309,7 +308,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                         Constants.MOD_ID + ".commands.helpfulcommands.about.environment.mod_loader",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         Component
-                                .literal(HelpfulCommands.platform().getType().getDisplayName())
+                                .literal(HelpfulCommands.api().getPlatform().getType().getDisplayName())
                                 .setStyle(Components.colorStyle(StyleColor.SECONDARY))
                 )
                 .build();
@@ -322,8 +321,8 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                                         source,
                                         Constants.MOD_ID
                                                 + ".commands.helpfulcommands.about.environment.server_type."
-                                                + HelpfulCommands
-                                                        .platform()
+                                                + HelpfulCommands.api()
+                                                        .getPlatform()
                                                         .getEnvironmentType()
                                                         .name()
                                                         .toLowerCase(Locale.ROOT))
@@ -412,7 +411,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     }
 
     private static @NotNull Component getModVersionComponent(@NotNull CommandSourceStack source) {
-        String version = HelpfulCommandsAPIProvider.get().getModVersion();
+        String version = HelpfulCommands.api().getModVersion();
         MutableComponent component = Component.literal(version);
 
         if (version.contains("alpha")) {
@@ -458,7 +457,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             int page
     ) {
         CommandSourceStack source = ctx.getSource();
-        CommandManagerImpl commandManager = HelpfulCommands.commandManager();
+        CommandManagerImpl commandManager = HelpfulCommands.api().getCommandManager();
         Map<HcCommandCategory, List<HcCommand>> byCategory = commandManager.getCommandsByCategory();
         Map<String, Set<String>> aliasesByCommand = CommandDispatcherUtil.getAliasesByCommand(dispatcher);
 
@@ -561,7 +560,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             @NotNull HcCommandCategory category
     ) {
         String id = category.getId();
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
         Style categoryNameStyle = Components.colorStyle(StyleColor.TERTIARY);
 
         String categoryNameTrKey = category.getNameTranslationKey();
@@ -599,7 +598,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             @NotNull StyleSymbol symbol
     ) {
         String commandName = command.getName();
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
         CommandNode<CommandSourceStack> node = dispatcher.getRoot().getChild(commandName);
 
         Style commandNameStyle = Components.colorStyle(canUse ? StyleColor.AVAILABLE : StyleColor.UNAVAILABLE);
@@ -631,7 +630,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         }
 
         HcModule module = command.getModule();
-        if (module != null && !HelpfulCommands.moduleManager().isModuleEnabled(module.getId())) {
+        if (module != null && !HelpfulCommands.api().getModuleManager().isModuleEnabled(module.getId())) {
             hover
                     .appendNewline()
                     .appendNewline()
@@ -706,7 +705,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             @Nullable Boolean enabled
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ModuleManager manager = HelpfulCommands.moduleManager();
+        ModuleManager manager = HelpfulCommands.api().getModuleManager();
 
         HcModule module = manager.getModule(moduleId);
         if (module == null) {
@@ -715,9 +714,9 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
         boolean newEnabled = enabled != null
                 ? enabled
-                : module.isEnabledByDefault(HelpfulCommands.platform().getEnvironmentType());
+                : module.isEnabledByDefault(HelpfulCommands.api().getPlatform().getEnvironmentType());
         Result<HcModule, ModuleError> result = manager.setModuleEnabled(moduleId, newEnabled);
-        if (result.getError() == ModuleError.NOT_INITIALIZED) {
+        if (result.hasError(ModuleError.NOT_INITIALIZED)) {
             throw CONFIG_NOT_INITIALIZED.create(source);
         }
 
@@ -737,19 +736,20 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             @NotNull Identifier id
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        StyleManager manager = HelpfulCommands.styleManager();
+        StyleManager manager = HelpfulCommands.api().getStyleManager();
 
         Result<HcStyle, StyleSetError> result = manager.setActiveStyle(id);
-        switch (result.getError()) {
-            case NOT_INITIALIZED -> throw CONFIG_NOT_INITIALIZED.create(source);
-            case NOT_FOUND -> throw STYLE_NOT_FOUND.create(source, id);
-            case null -> {}
+        if (result.hasError(StyleSetError.NOT_INITIALIZED)) {
+            throw CONFIG_NOT_INITIALIZED.create(source);
+        }
+        if (result.hasError(StyleSetError.NOT_FOUND)) {
+            throw STYLE_NOT_FOUND.create(source, id);
         }
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.helpfulcommands.config.style.set",
-                Components.style(source, Objects.requireNonNull(result.getValue()))
+                Components.style(source, result.getValue())
         ), true);
 
         return Command.SINGLE_SUCCESS;

@@ -20,7 +20,7 @@ public final class ModuleSuggestionProvider implements ServerOnlyCustomSuggestio
             @NotNull CommandContext<? extends SuggestionContext> context,
             @NotNull SuggestionsBuilder builder
     ) {
-        Stream<String> ids = HelpfulCommands.moduleManager().getModules().stream().map(HcModule::getId);
+        Stream<String> ids = HelpfulCommands.api().getModuleManager().getModules().stream().map(HcModule::getId);
         return SuggestionContext.suggest(ids, builder);
     }
 }

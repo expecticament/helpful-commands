@@ -21,7 +21,7 @@ public final class StyleSuggestionProvider implements ServerOnlyCustomSuggestion
             @NotNull CommandContext<? extends SuggestionContext> context,
             @NotNull SuggestionsBuilder builder
     ) {
-        Stream<Identifier> ids = HelpfulCommands.styleManager().getStyles().stream().map(HcStyle::getId);
+        Stream<Identifier> ids = HelpfulCommands.api().getStyleManager().getStyles().stream().map(HcStyle::getId);
         return SuggestionContext.suggestResource(ids, builder);
     }
 }

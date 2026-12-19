@@ -5,15 +5,10 @@ import com.expecticament.helpfulcommands.api.internal.HelpfulCommandsAPIImpl;
 import com.expecticament.helpfulcommands.api.style.HcStyle;
 import com.expecticament.helpfulcommands.api.style.error.StyleSetError;
 import com.expecticament.helpfulcommands.api.util.Result;
-import com.expecticament.helpfulcommands.command.CommandManagerImpl;
 import com.expecticament.helpfulcommands.config.ConfigStore;
-import com.expecticament.helpfulcommands.module.ModuleManagerImpl;
-import com.expecticament.helpfulcommands.platform.PlatformImpl;
-import com.expecticament.helpfulcommands.style.StyleManagerImpl;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
 import com.expecticament.helpfulcommands.player.PlayerDataStore;
-import com.expecticament.helpfulcommands.warp.WarpManagerImpl;
 import com.expecticament.helpfulcommands.warp.WarpsStore;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandBuildContext;
@@ -28,11 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import java.nio.file.Path;
 
 public final class HelpfulCommands {
-    private static PlatformImpl platform;
-    private static ModuleManagerImpl moduleManager;
-    private static CommandManagerImpl commandManager;
-    private static StyleManagerImpl styleManager;
-    private static WarpManagerImpl warpManager;
+    private static HelpfulCommandsAPIImpl api;
 
     private static MinecraftServer server;
     private static Path serverWorldPath;
@@ -42,15 +33,16 @@ public final class HelpfulCommands {
     }
 
     public static void init() {
-        HelpfulCommandsAPIImpl apiImpl = new HelpfulCommandsAPIImpl();
+        api = new HelpfulCommandsAPIImpl();
+        ApiRegistrationUtil.registerProvider(api);
+    }
 
-        platform = (PlatformImpl) apiImpl.getPlatform();
-        moduleManager = (ModuleManagerImpl) apiImpl.getModuleManager();
-        commandManager = (CommandManagerImpl) apiImpl.getCommandManager();
-        styleManager = (StyleManagerImpl) apiImpl.getStyleManager();
-        warpManager = (WarpManagerImpl) apiImpl.getWarpManager();
+    public static @NotNull HelpfulCommandsAPIImpl api() {
+        if (api == null) {
+            throw new IllegalStateException("API is not initialized");
+        }
 
-        ApiRegistrationUtil.registerProvider(apiImpl);
+        return api;
     }
 
     public static void onServerStarting(MinecraftServer server) {
@@ -59,14 +51,15 @@ public final class HelpfulCommands {
 
         ConfigStore.initialize();
         WarpsStore.initialize();
+        PlayerDataStore.initialize();
         TranslationManager.initialize();
 
         Identifier configStyleId = ConfigStore.read().getStyle().getActive();
-        Result<HcStyle, StyleSetError> result = styleManager.setActiveStyle(configStyleId);
+        Result<HcStyle, StyleSetError> result = api().getStyleManager().setActiveStyle(configStyleId);
         if (!result.isSuccess()) {
             if (result.getError() == StyleSetError.NOT_FOUND) {
                 Constants.LOGGER.warn("Style '{}' was not found. Falling back to the default style.", configStyleId);
-                styleManager.setActiveStyle(HcStyle.DEFAULT.getId());
+                api().getStyleManager().setActiveStyle(HcStyle.DEFAULT.getId());
             } else {
                 throw new IllegalStateException(result.getMessage());
             }
@@ -112,27 +105,7 @@ public final class HelpfulCommands {
             @NotNull CommandBuildContext buildContext,
             @NotNull Commands.CommandSelection selection
     ) {
-        commandManager.registerCommands(dispatcher, buildContext, selection);
-    }
-
-    public static @NotNull PlatformImpl platform() {
-        return platform;
-    }
-
-    public static @NotNull ModuleManagerImpl moduleManager() {
-        return moduleManager;
-    }
-
-    public static @NotNull CommandManagerImpl commandManager() {
-        return commandManager;
-    }
-
-    public static @NotNull StyleManagerImpl styleManager() {
-        return styleManager;
-    }
-
-    public static @NotNull WarpManagerImpl warpManager() {
-        return warpManager;
+        api().getCommandManager().registerCommands(dispatcher, buildContext, selection);
     }
 
     public static @NotNull MinecraftServer getServer() {

@@ -116,7 +116,7 @@ public final class Pagination {
             int pageCount,
             @NotNull String pageCommandFormat
     ) {
-        StyleManager styleManager = HelpfulCommands.styleManager();
+        StyleManager styleManager = HelpfulCommands.api().getStyleManager();
         String decoration = styleManager.getSymbol(StyleSymbol.PAGINATION_DECORATION);
         Style decorationStyle = Components.colorStyle(StyleColor.PAGINATION_DECORATION);
 
@@ -187,7 +187,7 @@ public final class Pagination {
                     .setStyle(Components.colorStyle(StyleColor.PAGINATION_MARKER_ACTIVE, true));
         }
 
-        String marker = HelpfulCommands.styleManager().getSymbol(StyleSymbol.PAGINATION_MARKER);
+        String marker = HelpfulCommands.api().getStyleManager().getSymbol(StyleSymbol.PAGINATION_MARKER);
         HoverEvent hover = new HoverEvent.ShowText(new ComponentBuilder(source)
                 .appendTranslatable(
                         Constants.MOD_ID + ".pagination.goto",

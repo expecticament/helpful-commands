@@ -3,11 +3,13 @@ package com.expecticament.helpfulcommands.api.internal;
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.HelpfulCommandsAPI;
 import com.expecticament.helpfulcommands.api.command.CommandManager;
+import com.expecticament.helpfulcommands.api.home.HomeManager;
 import com.expecticament.helpfulcommands.api.module.ModuleManager;
 import com.expecticament.helpfulcommands.api.platform.Platform;
 import com.expecticament.helpfulcommands.api.style.StyleManager;
 import com.expecticament.helpfulcommands.api.warp.WarpManager;
 import com.expecticament.helpfulcommands.command.CommandManagerImpl;
+import com.expecticament.helpfulcommands.home.HomeManagerImpl;
 import com.expecticament.helpfulcommands.module.ModuleManagerImpl;
 import com.expecticament.helpfulcommands.platform.PlatformImpl;
 import com.expecticament.helpfulcommands.platform.Services;
@@ -22,11 +24,12 @@ import java.util.Properties;
 public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
     private static final String API_VERSION = readApiVersion();
 
-    private final Platform platform = new PlatformImpl();
-    private final ModuleManager moduleManager = new ModuleManagerImpl();
-    private final CommandManager commandManager = new CommandManagerImpl(moduleManager);
-    private final StyleManager styleManager = new StyleManagerImpl();
-    private final WarpManager warpManager = new WarpManagerImpl();
+    private final PlatformImpl platform = new PlatformImpl();
+    private final ModuleManagerImpl moduleManager = new ModuleManagerImpl();
+    private final CommandManagerImpl commandManager = new CommandManagerImpl(moduleManager);
+    private final StyleManagerImpl styleManager = new StyleManagerImpl();
+    private final WarpManagerImpl warpManager = new WarpManagerImpl();
+    private final HomeManagerImpl homeManager = new HomeManagerImpl();
 
     @Override
     public @NotNull String getModVersion() {
@@ -39,28 +42,33 @@ public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
     }
 
     @Override
-    public @NotNull Platform getPlatform() {
+    public @NotNull PlatformImpl getPlatform() {
         return platform;
     }
 
     @Override
-    public @NotNull CommandManager getCommandManager() {
+    public @NotNull CommandManagerImpl getCommandManager() {
         return commandManager;
     }
 
     @Override
-    public @NotNull ModuleManager getModuleManager() {
+    public @NotNull ModuleManagerImpl getModuleManager() {
         return moduleManager;
     }
 
     @Override
-    public @NotNull StyleManager getStyleManager() {
+    public @NotNull StyleManagerImpl getStyleManager() {
         return styleManager;
     }
 
     @Override
-    public @NotNull WarpManager getWarpManager() {
+    public @NotNull WarpManagerImpl getWarpManager() {
         return warpManager;
+    }
+
+    @Override
+    public @NotNull HomeManagerImpl getHomeManager() {
+        return homeManager;
     }
 
     private static @NotNull String readApiVersion() {

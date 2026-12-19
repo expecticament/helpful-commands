@@ -1,6 +1,7 @@
 package com.expecticament.helpfulcommands.api;
 
 import com.expecticament.helpfulcommands.api.command.CommandManager;
+import com.expecticament.helpfulcommands.api.home.HomeManager;
 import com.expecticament.helpfulcommands.api.module.ModuleManager;
 import com.expecticament.helpfulcommands.api.platform.Platform;
 import com.expecticament.helpfulcommands.api.style.StyleManager;
@@ -23,4 +24,6 @@ public interface HelpfulCommandsAPI {
     @NotNull StyleManager getStyleManager();
 
     @NotNull WarpManager getWarpManager();
+
+    @NotNull HomeManager getHomeManager();
 }

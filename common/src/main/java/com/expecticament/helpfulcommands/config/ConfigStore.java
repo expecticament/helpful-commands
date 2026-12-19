@@ -48,9 +48,9 @@ public final class ConfigStore {
             validate(data);
         }
 
-        EnvironmentType environmentType = HelpfulCommands.platform().getEnvironmentType();
+        EnvironmentType environmentType = HelpfulCommands.api().getPlatform().getEnvironmentType();
 
-        for (HcModule module : HelpfulCommands.moduleManager().getModules()) {
+        for (HcModule module : HelpfulCommands.api().getModuleManager().getModules()) {
             if (data.modules.putIfAbsent(module.getId(), module.isEnabledByDefault(environmentType)) == null) {
                 io.markDirty();
             }
