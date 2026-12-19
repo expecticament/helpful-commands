@@ -53,19 +53,12 @@ public abstract class BaseCommand {
                     Constants.MOD_ID + ".error.empty_main_hand"
             )
     );
-    protected static final DynamicCommandExceptionType CORRUPTED_PLAYER_DATA = new DynamicCommandExceptionType(
-            source -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".error.corrupted_player_data"
-            )
-    );
     protected static final DynamicCommandExceptionType FAILED_TO_TELEPORT = new DynamicCommandExceptionType(
             source -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".error.failed_to_teleport"
             )
     );
-
     protected static final Dynamic2CommandExceptionType RANGE_EXCEEDED = new Dynamic2CommandExceptionType(
             (source, maxRange) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
@@ -73,18 +66,25 @@ public abstract class BaseCommand {
                     Component.literal(String.valueOf(maxRange)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
             )
     );
-    protected static final Dynamic2CommandExceptionType PLAYER_DATA_LOAD_FAILED = new Dynamic2CommandExceptionType(
-            (source, playerName) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".error.player_data_load_failed",
-                    Components.player((CommandSourceStack) source, playerName.toString())
-            )
-    );
     protected static final Dynamic2CommandExceptionType POWER_EXCEEDED = new Dynamic2CommandExceptionType(
             (source, maxPower) -> CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".error.power_exceeded",
                     Component.literal(String.valueOf(maxPower)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            )
+    );
+    protected static final Dynamic2CommandExceptionType PLAYER_DATA_UNAVAILABLE = new Dynamic2CommandExceptionType(
+            (source, player) -> CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".error.player_data_unavailable",
+                    (Component) player
+            )
+    );
+    protected static final Dynamic2CommandExceptionType PLAYER_DATA_SAVE_FAILED = new Dynamic2CommandExceptionType(
+            (source, player) -> CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".error.player_data_save_failed",
+                    (Component) player
             )
     );
 

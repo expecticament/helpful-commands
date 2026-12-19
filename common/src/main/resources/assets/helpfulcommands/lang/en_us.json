@@ -293,6 +293,20 @@
   "helpfulcommands.commands.dimension.other": "Teleported %1$s to %2$s",
   "helpfulcommands.commands.dimension.others": "Teleported %1$s entities to %2$s",
 
+  "helpfulcommands.commands.home": "Teleported to home %1$s",
+  "helpfulcommands.commands.home.error.not_initialized": "Home data is not initialized",
+  "helpfulcommands.commands.home.error.not_found": "Home not found: %1$s",
+
+  "helpfulcommands.commands.homes.list": "Homes",
+  "helpfulcommands.commands.homes.info": "Home",
+  "helpfulcommands.commands.homes.add": "Added home %1$s",
+  "helpfulcommands.commands.homes.remove": "Removed home %1$s",
+  "helpfulcommands.commands.homes.edit.name": "Renamed home %1$s to %2$s",
+  "helpfulcommands.commands.homes.edit.location": "Set the location of home %1$s to %2$s",
+  "helpfulcommands.commands.homes.error.invalid_argument": "Invalid argument for home %1$s: %2$s",
+  "helpfulcommands.commands.homes.error.already_exists": "A home named %1$s already exists",
+  "helpfulcommands.commands.homes.error.limit_reached": "You've reached your home limit",
+
   "helpfulcommands.commands.jump": "Teleported to %1$s",
 
   "helpfulcommands.commands.spawn.player.tp.self": "Teleported to your spawn point",
@@ -373,10 +387,10 @@
   "helpfulcommands.error.no_items_found": "No items were found",
   "helpfulcommands.error.empty_main_hand": "Your main hand is empty",
   "helpfulcommands.error.target_must_be_other_player": "You can't target yourself",
-  "helpfulcommands.error.player_data_load_failed": "Couldn't load player data for %1$s",
-  "helpfulcommands.error.corrupted_player_data": "Your player data is corrupted. Please contact an administrator",
   "helpfulcommands.error.failed_to_teleport": "Failed to teleport",
   "helpfulcommands.error.unknown_dimension": "Unknown dimension: %1$s",
   "helpfulcommands.error.power_exceeded": "Power must be at most %1$s",
-  "helpfulcommands.error.range_exceeded": "Range must be at most %1$s"
+  "helpfulcommands.error.range_exceeded": "Range must be at most %1$s",
+  "helpfulcommands.error.player_data_unavailable": "Could not load player data for %1$s",
+  "helpfulcommands.error.player_data_save_failed": "Could not save player data for %1$s"
 }

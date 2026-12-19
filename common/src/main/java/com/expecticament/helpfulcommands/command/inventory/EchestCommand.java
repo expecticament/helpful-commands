@@ -8,6 +8,7 @@ import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
+import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -94,10 +95,9 @@ public final class EchestCommand extends BaseCommand {
             return executeSelf(ctx);
         }
 
-        Component nameComponent = Component.literal(name);
         ComponentBuilder title = new ComponentBuilder(viewer)
                 .setStyle(Style.EMPTY)
-                .appendTranslatable(Constants.MOD_ID + ".commands.echest.screen_title", nameComponent);
+                .appendTranslatable(Constants.MOD_ID + ".commands.echest.screen_title", Component.literal(name));
 
         SimpleContainer inventory;
         if (target != null) {
@@ -105,7 +105,7 @@ public final class EchestCommand extends BaseCommand {
         } else {
             inventory = OfflinePlayerInventory
                     .open(server, uuid, OfflinePlayerInventory.Type.ENDER_CHEST)
-                    .orElseThrow(() -> PLAYER_DATA_LOAD_FAILED.create(source, name));
+                    .orElseThrow(() -> PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, name)));
             title
                     .appendLiteral(" (")
                     .appendTranslatable(Constants.MOD_ID + ".common.offline")
@@ -116,7 +116,9 @@ public final class EchestCommand extends BaseCommand {
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.echest.other",
-                nameComponent
+                target != null
+                        ? Components.player(source, target)
+                        : Components.player(source, name)
         ), true);
 
         return Command.SINGLE_SUCCESS;

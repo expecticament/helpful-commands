@@ -7,6 +7,7 @@ import com.expecticament.helpfulcommands.api.style.error.StyleSetError;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.config.ConfigStore;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
+import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
 import com.expecticament.helpfulcommands.player.PlayerDataStore;
 import com.expecticament.helpfulcommands.warp.WarpsStore;
@@ -85,9 +86,12 @@ public final class HelpfulCommands {
 
     public static void onPlayerJoin(@NotNull ServerPlayer player) {
         if (!PlayerDataStore.load(player.getUUID())) {
+            CommandSourceStack source = player.createCommandSourceStack();
+
             player.sendSystemMessage(CommandFeedback.errorMessage(
-                    player.createCommandSourceStack(),
-                    Constants.MOD_ID + ".error.corrupted_player_data"
+                    source,
+                    Constants.MOD_ID + ".error.player_data_unavailable",
+                    Components.player(source, player)
             ));
         }
     }

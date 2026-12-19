@@ -59,6 +59,8 @@ public final class CommandManagerImpl implements CommandManager {
 
         registerCommand(HcCommand.DEATHPOS, DeathposCommand::new);
         registerCommand(HcCommand.DIMENSION, DimensionCommand::new);
+        registerCommand(HcCommand.HOME, HomeCommand::new);
+        registerCommand(HcCommand.HOMES, HomesCommand::new);
         registerCommand(HcCommand.JUMP, JumpCommand::new);
         registerCommand(HcCommand.SPAWN, SpawnCommand::new);
         registerCommand(HcCommand.WARP, WarpCommand::new);

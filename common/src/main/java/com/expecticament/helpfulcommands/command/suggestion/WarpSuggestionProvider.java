@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 public final class WarpSuggestionProvider implements ServerOnlyCustomSuggestion {
     private final BiPredicate<PermissionSet, HcWarp> canSuggest;
 
-    public WarpSuggestionProvider(BiPredicate<PermissionSet, HcWarp> canSuggest) {
+    public WarpSuggestionProvider(@NotNull BiPredicate<PermissionSet, HcWarp> canSuggest) {
         this.canSuggest = canSuggest;
     }
 

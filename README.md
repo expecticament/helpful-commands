@@ -22,7 +22,8 @@
 - **Interactive feedback:** hover over highlighted text for additional information or click to perform actions.
 - **Flexible permissions:** control access to individual commands and arguments.
 - **Entity selectors:** target individual players or other entities.
-- **Warps:** create, manage and restrict access to teleportation points.
+- **Warps:** create, manage and restrict access to global teleportation points.
+- **Homes:** set, manage and teleport to personal locations.
 - **Inventory management:** view and edit inventories and Ender Chests, even when players are offline.
 - **Modules:** enable or disable groups of features.
 - **In-game configuration:** customize settings and adjust limits directly in-game.
@@ -37,7 +38,7 @@ Use `/hc commands` to browse available commands in-game, view descriptions and a
 | General | `/helpfulcommands` (`/hc`) |
 | Abilities | `/fly`, `/god`, `/speed`, `/reach` |
 | Inventory | `/disenchant`, `/echest`, `/hat`, `/invsee`, `/more`, `/rename`, `/repair`, `/smelt` |
-| Teleportation | `/deathpos`, `/dimension`, `/jump`, `/spawn`, `/warp`, `/warps` |
+| Teleportation | `/deathpos`, `/dimension`, `/home`, `/homes`, `/jump`, `/spawn`, `/warp`, `/warps` |
 | Entities | `/coords`, `/dmg`, `/extinguish`, `/feed`, `/gm`, `/heal`, `/ignite`, `/near` |
 | World | `/killitems`, `/day`, `/night`, `/explosion`, `/fireball`, `/lightning` |
 | Fun | `/coinflip` |

@@ -2,6 +2,7 @@ package com.expecticament.helpfulcommands.text;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
+import com.expecticament.helpfulcommands.api.home.HcHome;
 import com.expecticament.helpfulcommands.api.module.HcModule;
 import com.expecticament.helpfulcommands.api.style.HcStyle;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
@@ -278,6 +279,24 @@ public final class Components {
                 .toPlainString();
 
         return Component.literal(formatted).setStyle(colorStyle(color));
+    }
+
+    public static @NotNull Component home(@NotNull String name) {
+        return Component.literal(name).setStyle(colorStyle(StyleColor.PRIMARY));
+    }
+
+    public static @NotNull Component home(@NotNull CommandSourceStack source, @NotNull HcHome home) {
+        String homeName = home.getName();
+
+        ClickEvent clickEvent = new ClickEvent.RunCommand("/homes info " + homeName);
+        HoverEvent hoverEvent = new HoverEvent.ShowText(new ComponentBuilder(source)
+                .appendTranslatable(Constants.MOD_ID + ".hover.click_for_details")
+                .build()
+        );
+
+        return Component
+                .literal(homeName)
+                .setStyle(colorStyle(StyleColor.PRIMARY).withClickEvent(clickEvent).withHoverEvent(hoverEvent));
     }
 
     public static @NotNull Component warp(@NotNull String name) {

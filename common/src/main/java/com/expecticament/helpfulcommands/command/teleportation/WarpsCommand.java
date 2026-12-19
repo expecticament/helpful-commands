@@ -58,14 +58,6 @@ public final class WarpsCommand extends BaseCommand {
                     Constants.MOD_ID + ".commands.warp.error.not_initialized"
             )
     );
-    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = new Dynamic3CommandExceptionType((source, name, message) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warps.error.invalid_argument",
-                    Components.warp(name.toString()),
-                    Component.literal(message.toString()).setStyle(Components.colorStyle(StyleColor.ERROR))
-            )
-    );
     private static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType((source, name) ->
             CommandFeedback.errorMessage(
                     (CommandSourceStack) source,
@@ -85,6 +77,14 @@ public final class WarpsCommand extends BaseCommand {
                     (CommandSourceStack) source,
                     Constants.MOD_ID + ".commands.warps.error.no_permission.info",
                     Components.warp(name.toString())
+            )
+    );
+    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = new Dynamic3CommandExceptionType((source, name, message) ->
+            CommandFeedback.errorMessage(
+                    (CommandSourceStack) source,
+                    Constants.MOD_ID + ".commands.warps.error.invalid_argument",
+                    Components.warp(name.toString()),
+                    Component.literal(message.toString()).setStyle(Components.colorStyle(StyleColor.ERROR))
             )
     );
 
@@ -235,7 +235,9 @@ public final class WarpsCommand extends BaseCommand {
                 .appendComponent(Components.dimension(source, location.dimension()))
                 .build();
 
-        ComponentBuilder builder = new ComponentBuilder(source).appendComponent(Components.title(TranslationManager.translate(source, Constants.MOD_ID + ".commands.warps.info"), name));
+        ComponentBuilder builder = new ComponentBuilder(source).appendComponent(Components.title(
+                TranslationManager.translate(source, Constants.MOD_ID + ".commands.warps.info"), warpName)
+        );
         String description = warp.getDescription();
         if (!description.isBlank()) {
             Component descriptionComponent = new ComponentBuilder(source)
