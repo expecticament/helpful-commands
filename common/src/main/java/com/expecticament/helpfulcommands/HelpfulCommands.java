@@ -22,6 +22,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
+import java.util.UUID;
 
 public final class HelpfulCommands {
     private static HelpfulCommandsAPIImpl api;
@@ -46,7 +47,7 @@ public final class HelpfulCommands {
         return api;
     }
 
-    public static void onServerStarting(MinecraftServer server) {
+    public static void onServerStarting(@NotNull MinecraftServer server) {
         HelpfulCommands.server = server;
         serverWorldPath = server.getWorldPath(LevelResource.ROOT).resolve(Constants.FOLDER_NAME).normalize();
 
@@ -67,21 +68,28 @@ public final class HelpfulCommands {
         }
     }
 
-    public static void onServerStopped(MinecraftServer server) {
+    public static void onServerStopped(@NotNull MinecraftServer server) {
         save(server);
 
         ConfigStore.shutdown();
         WarpsStore.shutdown();
+        api().getTeleportRequestManager().shutdown();
         PlayerDataStore.shutdown();
 
         HelpfulCommands.server = null;
         serverWorldPath = null;
     }
 
-    public static void save(MinecraftServer server) {
+    public static void save(@NotNull MinecraftServer server) {
         trySave("config", ConfigStore::flush);
         trySave("warps", WarpsStore::flush);
         PlayerDataStore.flush();
+    }
+
+    public static void onServerTick(@NotNull MinecraftServer server) {
+        if (server.getTickCount() % 20 == 0) {
+            api().getTeleportRequestManager().removeExpiredRequests();
+        }
     }
 
     public static void onPlayerJoin(@NotNull ServerPlayer player) {
@@ -97,7 +105,9 @@ public final class HelpfulCommands {
     }
 
     public static void onPlayerLeave(@NotNull ServerPlayer player) {
-        PlayerDataStore.unload(player.getUUID());
+        UUID uuid = player.getUUID();
+        api().getTeleportRequestManager().onPlayerLeave(uuid);
+        PlayerDataStore.unload(uuid);
     }
 
     public static void onPlayerDeath(@NotNull ServerPlayer player) {

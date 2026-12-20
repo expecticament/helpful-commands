@@ -5,6 +5,7 @@ import com.expecticament.helpfulcommands.api.home.HomeManager;
 import com.expecticament.helpfulcommands.api.module.ModuleManager;
 import com.expecticament.helpfulcommands.api.platform.Platform;
 import com.expecticament.helpfulcommands.api.style.StyleManager;
+import com.expecticament.helpfulcommands.api.teleport.TeleportRequestManager;
 import com.expecticament.helpfulcommands.api.warp.WarpManager;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,4 +27,6 @@ public interface HelpfulCommandsAPI {
     @NotNull WarpManager getWarpManager();
 
     @NotNull HomeManager getHomeManager();
+
+    @NotNull TeleportRequestManager getTeleportRequestManager();
 }

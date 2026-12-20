@@ -33,6 +33,9 @@ public final class HcCommand {
     public static final HcCommand SPAWN = new HcCommand("spawn", HcCommandCategory.TELEPORTATION);
     public static final HcCommand TPA = new HcCommand("tpa", HcCommandCategory.TELEPORTATION);
     public static final HcCommand TPAHERE = new HcCommand("tpahere", HcCommandCategory.TELEPORTATION);
+    public static final HcCommand TPACCEPT = new HcCommand("tpaccept", HcCommandCategory.TELEPORTATION);
+    public static final HcCommand TPDENY = new HcCommand("tpdeny", HcCommandCategory.TELEPORTATION);
+    public static final HcCommand TPCANCEL = new HcCommand("tpcancel", HcCommandCategory.TELEPORTATION);
     public static final HcCommand WARP = new HcCommand("warp", HcCommandCategory.TELEPORTATION);
     public static final HcCommand WARPS = new HcCommand("warps", HcCommandCategory.TELEPORTATION);
 

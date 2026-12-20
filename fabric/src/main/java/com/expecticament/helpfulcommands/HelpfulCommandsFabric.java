@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,7 @@ public class HelpfulCommandsFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(HelpfulCommands::onServerStarting);
         ServerLifecycleEvents.SERVER_STOPPED.register(HelpfulCommands::onServerStopped);
         ServerLifecycleEvents.BEFORE_SAVE.register((server, b, b1) -> HelpfulCommands.save(server));
+        ServerTickEvents.END_SERVER_TICK.register(HelpfulCommands::onServerTick);
 
         CommandRegistrationCallback.EVENT.register(HelpfulCommands::registerCommands);
 

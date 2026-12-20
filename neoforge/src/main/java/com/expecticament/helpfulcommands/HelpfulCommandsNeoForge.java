@@ -15,11 +15,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.jetbrains.annotations.NotNull;
 
 @Mod(Constants.MOD_ID)
 public class HelpfulCommandsNeoForge {
-    public HelpfulCommandsNeoForge(IEventBus modEventBus) {
+    public HelpfulCommandsNeoForge(@NotNull IEventBus modEventBus) {
         HelpfulCommands.init();
 
         modEventBus.addListener(this::onRegister);
@@ -28,13 +30,14 @@ public class HelpfulCommandsNeoForge {
         eventBus.addListener(this::onServerStarting);
         eventBus.addListener(this::onServerStopped);
         eventBus.addListener(this::onLevelSave);
+        eventBus.addListener(this::onServerTick);
         eventBus.addListener(this::onRegisterCommands);
         eventBus.addListener(this::onPlayerLoggedIn);
         eventBus.addListener(this::onPlayerLoggedOut);
         eventBus.addListener(EventPriority.LOWEST, this::onLivingDeath);
     }
 
-    private void onRegister(RegisterEvent event) {
+    private void onRegister(@NotNull RegisterEvent event) {
         event.register(
                 Registries.PERMISSION_CHECK_TYPE,
                 ModulePermissionCheck.ID,
@@ -42,41 +45,45 @@ public class HelpfulCommandsNeoForge {
         );
     }
 
-    private void onServerStarting(ServerStartingEvent event) {
+    private void onServerStarting(@NotNull ServerStartingEvent event) {
         HelpfulCommands.onServerStarting(event.getServer());
     }
 
-    private void onServerStopped(ServerStoppedEvent event) {
+    private void onServerStopped(@NotNull ServerStoppedEvent event) {
         HelpfulCommands.onServerStopped(event.getServer());
     }
 
-    private void onRegisterCommands(RegisterCommandsEvent event) {
+    private void onLevelSave(@NotNull LevelEvent.Save event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            HelpfulCommands.save(level.getServer());
+        }
+    }
+
+    private void onServerTick(@NotNull ServerTickEvent.Post event) {
+        HelpfulCommands.onServerTick(event.getServer());
+    }
+
+    private void onRegisterCommands(@NotNull RegisterCommandsEvent event) {
         HelpfulCommands.registerCommands(event.getDispatcher(), event.getBuildContext(), event.getCommandSelection());
     }
 
-    private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+    private void onPlayerLoggedIn(@NotNull PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             HelpfulCommands.onPlayerJoin(player);
         }
     }
 
-    private void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+    private void onPlayerLoggedOut(@NotNull PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             HelpfulCommands.onPlayerLeave(player);
         }
     }
 
-    private void onLivingDeath(LivingDeathEvent event) {
+    private void onLivingDeath(@NotNull LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
 
         HelpfulCommands.onPlayerDeath(player);
-    }
-
-    private void onLevelSave(LevelEvent.Save event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
-            HelpfulCommands.save(level.getServer());
-        }
     }
 }
