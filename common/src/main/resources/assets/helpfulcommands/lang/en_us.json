@@ -9,17 +9,11 @@
   "helpfulcommands.module.fun": "Fun",
 
 
-  "helpfulcommands.command_category.abilities": "Abilities",
-  "helpfulcommands.command_category.abilities.description": "",
-
-  "helpfulcommands.command_category.entities": "Entities",
-  "helpfulcommands.command_category.entities.description": "",
-
-  "helpfulcommands.command_category.fun": "Fun",
-  "helpfulcommands.command_category.fun.description": "",
-
   "helpfulcommands.command_category.general": "General",
   "helpfulcommands.command_category.general.description": "",
+
+  "helpfulcommands.command_category.abilities": "Abilities",
+  "helpfulcommands.command_category.abilities.description": "",
 
   "helpfulcommands.command_category.inventory": "Inventory",
   "helpfulcommands.command_category.inventory.description": "",
@@ -27,8 +21,14 @@
   "helpfulcommands.command_category.teleportation": "Teleportation",
   "helpfulcommands.command_category.teleportation.description": "",
 
+  "helpfulcommands.command_category.entities": "Entities",
+  "helpfulcommands.command_category.entities.description": "",
+
   "helpfulcommands.command_category.world": "World",
   "helpfulcommands.command_category.world.description": "",
+
+  "helpfulcommands.command_category.fun": "Fun",
+  "helpfulcommands.command_category.fun.description": "",
 
 
   "helpfulcommands.style.default": "Default",
@@ -52,22 +52,26 @@
 
   "helpfulcommands.commands.reach.description": "Sets block and entity interaction range.",
 
-  "helpfulcommands.commands.disenchant.description": "Removes enchantments from the item in the main hand.",
+  "helpfulcommands.commands.hat.description": "Puts an item on a player's head.",
   "helpfulcommands.commands.echest.description": "Opens yours or another player's Ender Chest.",
   "helpfulcommands.commands.invsee.description": "Opens another player's inventory.",
   "helpfulcommands.commands.more.description": "Gives more of the item in the main hand.",
   "helpfulcommands.commands.rename.description": "Sets or removes a custom name on the item in the main hand.",
   "helpfulcommands.commands.repair.description": "Repairs the item in the main hand.",
   "helpfulcommands.commands.smelt.description": "Smelts the item in the main hand.",
+  "helpfulcommands.commands.disenchant.description": "Removes enchantments from the item in the main hand.",
 
-  "helpfulcommands.commands.deathpos.description": "Shows or teleports you to a player's last death position.",
-  "helpfulcommands.commands.deathpos.query.description": "Shows a player's last death position.",
-  "helpfulcommands.commands.deathpos.tp.description": "Teleports you to a player's last death position.",
-
-  "helpfulcommands.commands.dimension.description": "Teleports to another dimension.",
   "helpfulcommands.commands.home.description": "Teleports to one of your homes.",
   "helpfulcommands.commands.homes.description": "Lists and manages your homes.",
+  "helpfulcommands.commands.warp.description": "Teleports to a warp.",
+  "helpfulcommands.commands.warps.description": "Lists and manages warps.",
+  "helpfulcommands.commands.tpa.description": "Requests to teleport to another player.",
+  "helpfulcommands.commands.tpahere.description": "Asks another player to teleport to you.",
+  "helpfulcommands.commands.tpaccept.description": "Accepts an incoming teleport request.",
+  "helpfulcommands.commands.tpdeny.description": "Denies an incoming teleport request.",
+  "helpfulcommands.commands.tpcancel.description": "Cancels your outgoing teleport request.",
   "helpfulcommands.commands.jump.description": "Teleports forward in the direction you are looking.",
+  "helpfulcommands.commands.dimension.description": "Teleports to another dimension.",
 
   "helpfulcommands.commands.spawn.description": "Shows or teleports you to the world spawn or a player's spawn point.",
   "helpfulcommands.commands.spawn.player.description": "Shows or teleports you to a player's spawn point.",
@@ -77,21 +81,14 @@
   "helpfulcommands.commands.spawn.world.query.description": "Shows the world spawn.",
   "helpfulcommands.commands.spawn.world.tp.description": "Teleports to the world spawn.",
 
-  "helpfulcommands.commands.tpa.description": "Requests to teleport to another player.",
-  "helpfulcommands.commands.tpahere.description": "Asks another player to teleport to you.",
-  "helpfulcommands.commands.warp.description": "Teleports to a warp.",
-  "helpfulcommands.commands.warps.description": "Lists and manages warps.",
+  "helpfulcommands.commands.deathpos.description": "Shows or teleports you to a player's last death position.",
+  "helpfulcommands.commands.deathpos.query.description": "Shows a player's last death position.",
+  "helpfulcommands.commands.deathpos.tp.description": "Teleports you to a player's last death position.",
 
   "helpfulcommands.commands.coords.description": "Shows or shares coordinates.",
   "helpfulcommands.commands.coords.query.description": "Shows your coordinates.",
   "helpfulcommands.commands.coords.query.target.description": "Shows a player's coordinates.",
   "helpfulcommands.commands.coords.share.description": "Shares your coordinates with other players.",
-
-  "helpfulcommands.commands.dmg.description": "Damages the target entities.",
-  "helpfulcommands.commands.extinguish.description": "Extinguishes burning entities.",
-
-  "helpfulcommands.commands.feed.description": "Restores hunger and saturation.",
-  "helpfulcommands.commands.feed.targets.description": "Restores hunger for the target players.",
 
   "helpfulcommands.commands.gm.description": "Sets the game mode.",
   "helpfulcommands.commands.gm.a.description": "Sets own game mode to Adventure Mode.",
@@ -103,18 +100,23 @@
   "helpfulcommands.commands.gm.s.targets.description": "Sets the game mode to Survival Mode for the target players.",
   "helpfulcommands.commands.gm.sp.targets.description": "Sets the game mode to Spectator Mode for the target players.",
 
-  "helpfulcommands.commands.hat.description": "Puts an item on a player's head.",
   "helpfulcommands.commands.heal.description": "Restores health.",
   "helpfulcommands.commands.heal.targets.description": "Restores health for the target entities.",
+
+  "helpfulcommands.commands.feed.description": "Restores hunger and saturation.",
+  "helpfulcommands.commands.feed.targets.description": "Restores hunger for the target players.",
+
+  "helpfulcommands.commands.dmg.description": "Damages the target entities.",
   "helpfulcommands.commands.ignite.description": "Sets entities on fire for a specified duration.",
+  "helpfulcommands.commands.extinguish.description": "Extinguishes burning entities.",
   "helpfulcommands.commands.near.description": "Lists nearby players within a cubic area.",
 
   "helpfulcommands.commands.day.description": "Sets the time to day.",
   "helpfulcommands.commands.night.description": "Sets the time to night.",
-  "helpfulcommands.commands.explosion.description": "Creates an explosion.",
-  "helpfulcommands.commands.fireball.description": "Launches a fireball.",
   "helpfulcommands.commands.killitems.description": "Removes dropped items within a cubic area.",
   "helpfulcommands.commands.lightning.description": "Summons lightning.",
+  "helpfulcommands.commands.explosion.description": "Creates an explosion.",
+  "helpfulcommands.commands.fireball.description": "Launches a fireball.",
 
   "helpfulcommands.commands.coinflip.description": "Flips a coin.",
 
@@ -184,65 +186,6 @@
   "helpfulcommands.commands.reach.reset.other": "Reset reach for %1$s",
   "helpfulcommands.commands.reach.reset.others": "Reset reach for %1$s players",
 
-  "helpfulcommands.commands.coords.self": "Your coordinates: %1$s",
-  "helpfulcommands.commands.coords.other": "%1$s's coordinates: %2$s",
-  "helpfulcommands.commands.coords.share.other": "Shared your coordinates with %1$s",
-  "helpfulcommands.commands.coords.share.others": "Shared your coordinates with %1$s players",
-  "helpfulcommands.commands.coords.share.affected": "%1$s shared their coordinates with you: %2$s",
-
-  "helpfulcommands.commands.dmg.self": "Applied %1$s damage to yourself",
-  "helpfulcommands.commands.dmg.affected": "%1$s damage was applied to you",
-  "helpfulcommands.commands.dmg.other": "Applied %2$s damage to %1$s",
-  "helpfulcommands.commands.dmg.others": "Applied %2$s damage to %1$s entities",
-
-  "helpfulcommands.commands.extinguish.self": "Extinguished yourself",
-  "helpfulcommands.commands.extinguish.affected": "You have been extinguished",
-  "helpfulcommands.commands.extinguish.other": "Extinguished %1$s",
-  "helpfulcommands.commands.extinguish.others": "Extinguished %1$s entities",
-
-  "helpfulcommands.commands.feed.self": "Fed yourself",
-  "helpfulcommands.commands.feed.affected": "You have been fed",
-  "helpfulcommands.commands.feed.other": "Fed %1$s",
-  "helpfulcommands.commands.feed.others": "Fed %1$s players",
-
-  "helpfulcommands.commands.gm.self": "Set own game mode to %1$s",
-  "helpfulcommands.commands.gm.affected": "Your game mode has been updated to %1$s",
-  "helpfulcommands.commands.gm.other": "Updated game mode to %2$s for %1$s",
-  "helpfulcommands.commands.gm.others": "Updated game mode to %2$s for %1$s players",
-
-  "helpfulcommands.commands.heal.self": "Healed yourself",
-  "helpfulcommands.commands.heal.affected": "You have been healed",
-  "helpfulcommands.commands.heal.other": "Healed %1$s",
-  "helpfulcommands.commands.heal.others": "Healed %1$s entities",
-
-  "helpfulcommands.commands.ignite.self": "Set yourself on fire for %1$s",
-  "helpfulcommands.commands.ignite.affected": "You have been set on fire",
-  "helpfulcommands.commands.ignite.other": "Set %1$s on fire for %2$s",
-  "helpfulcommands.commands.ignite.others": "Set %1$s entities on fire for %2$s",
-  "helpfulcommands.commands.ignite.duration": "%1$ss",
-
-  "helpfulcommands.commands.near.singular": "Found %1$s player within %2$s blocks:",
-  "helpfulcommands.commands.near.plural": "Found %1$s players within %2$s blocks:",
-  "helpfulcommands.commands.near.entry": "%1$s (%2$s blocks)",
-  "helpfulcommands.commands.near.more": "+%1$s more...",
-
-  "helpfulcommands.commands.coinflip": "The coin flips... %1$s! %2$s picked %3$s and %4$s",
-  "helpfulcommands.commands.coinflip.heads": "Heads",
-  "helpfulcommands.commands.coinflip.tails": "Tails",
-  "helpfulcommands.commands.coinflip.won": "won",
-  "helpfulcommands.commands.coinflip.lost": "lost",
-
-  "helpfulcommands.commands.disenchant.self.singular": "Removed %1$s enchantment from your %2$s",
-  "helpfulcommands.commands.disenchant.self.plural": "Removed %1$s enchantments from your %2$s",
-  "helpfulcommands.commands.disenchant.singular": "Removed %1$s enchantment",
-  "helpfulcommands.commands.disenchant.plural": "Removed %1$s enchantments",
-  "helpfulcommands.commands.disenchant.affected": "Enchantments removed from your %2$s: %1$s",
-
-  "helpfulcommands.commands.echest.other": "Viewing %1$s's Ender Chest...",
-  "helpfulcommands.commands.echest.self": "Viewing your Ender Chest...",
-  "helpfulcommands.commands.echest.screen_title": "%1$s's Ender Chest",
-  "helpfulcommands.commands.echest.error.save_failed": "Couldn't save the offline player's Ender Chest. Check the server log",
-
   "helpfulcommands.commands.hat.self": "Put %1$s on your head",
   "helpfulcommands.commands.hat.affected": "%1$s has been put on your head",
   "helpfulcommands.commands.hat.other": "Put %2$s on %1$s's head",
@@ -251,6 +194,11 @@
   "helpfulcommands.commands.hat.remove.affected": "All items have been removed from your head",
   "helpfulcommands.commands.hat.remove.other": "Removed all items from %1$s's head",
   "helpfulcommands.commands.hat.remove.others": "Removed all items from the heads of %1$s players",
+
+  "helpfulcommands.commands.echest.self": "Viewing your Ender Chest...",
+  "helpfulcommands.commands.echest.other": "Viewing %1$s's Ender Chest...",
+  "helpfulcommands.commands.echest.screen_title": "%1$s's Ender Chest",
+  "helpfulcommands.commands.echest.error.save_failed": "Couldn't save the offline player's Ender Chest. Check the server log",
 
   "helpfulcommands.commands.invsee": "Viewing %1$s's inventory...",
   "helpfulcommands.commands.invsee.screen_title": "%1$s's Inventory",
@@ -286,17 +234,11 @@
   "helpfulcommands.commands.smelt.others": "Smelted %1$s items",
   "helpfulcommands.commands.smelt.error.item_not_smeltable": "The item in your main hand can't be smelted",
 
-  "helpfulcommands.commands.deathpos.query.self": "Your last death position: %1$s",
-  "helpfulcommands.commands.deathpos.query.other": "%1$s's last death position: %2$s",
-  "helpfulcommands.commands.deathpos.teleport.self": "Teleported to your last death position",
-  "helpfulcommands.commands.deathpos.teleport.other": "Teleported to %1$s's last death position",
-  "helpfulcommands.commands.deathpos.error.no_death_pos.self": "You don't have a recorded death position",
-  "helpfulcommands.commands.deathpos.error.no_death_pos.other": "%1$s doesn't have a recorded death position",
-
-  "helpfulcommands.commands.dimension.self": "Teleported to %1$s",
-  "helpfulcommands.commands.dimension.affected": "You have been teleported to %1$s",
-  "helpfulcommands.commands.dimension.other": "Teleported %1$s to %2$s",
-  "helpfulcommands.commands.dimension.others": "Teleported %1$s entities to %2$s",
+  "helpfulcommands.commands.disenchant.self.singular": "Removed %1$s enchantment from your %2$s",
+  "helpfulcommands.commands.disenchant.self.plural": "Removed %1$s enchantments from your %2$s",
+  "helpfulcommands.commands.disenchant.affected": "Enchantments removed from your %2$s: %1$s",
+  "helpfulcommands.commands.disenchant.singular": "Removed %1$s enchantment",
+  "helpfulcommands.commands.disenchant.plural": "Removed %1$s enchantments",
 
   "helpfulcommands.commands.home": "Teleported to home %1$s",
   "helpfulcommands.commands.home.error.not_initialized": "Home data is not initialized",
@@ -305,22 +247,12 @@
   "helpfulcommands.commands.homes.list": "Homes",
   "helpfulcommands.commands.homes.info": "Home",
   "helpfulcommands.commands.homes.add": "Added home %1$s",
-  "helpfulcommands.commands.homes.remove": "Removed home %1$s",
   "helpfulcommands.commands.homes.edit.name": "Renamed home %1$s to %2$s",
   "helpfulcommands.commands.homes.edit.location": "Set the location of home %1$s to %2$s",
+  "helpfulcommands.commands.homes.remove": "Removed home %1$s",
   "helpfulcommands.commands.homes.error.invalid_argument": "Invalid argument for home %1$s: %2$s",
   "helpfulcommands.commands.homes.error.already_exists": "A home named %1$s already exists",
   "helpfulcommands.commands.homes.error.limit_reached": "You've reached your home limit",
-
-  "helpfulcommands.commands.jump": "Teleported to %1$s",
-
-  "helpfulcommands.commands.spawn.player.tp.self": "Teleported to your spawn point",
-  "helpfulcommands.commands.spawn.player.tp.other": "Teleported to %1$s's spawn point",
-  "helpfulcommands.commands.spawn.world.tp": "Teleported to the world spawn",
-  "helpfulcommands.commands.spawn.info.title": "Spawn",
-  "helpfulcommands.commands.spawn.info.title.world": "World",
-  "helpfulcommands.commands.spawn.error.self_not_set": "Your spawn point hasn't been set yet",
-  "helpfulcommands.commands.spawn.error.target_not_set": "%1$s's spawn point hasn't been set yet",
 
   "helpfulcommands.commands.warp.self": "Teleported to warp %1$s",
   "helpfulcommands.commands.warp.affected": "You have been teleported to warp %1$s",
@@ -336,30 +268,100 @@
   "helpfulcommands.commands.warps.info.restricted.permission.hover": "When %1$s, players can teleport to this warp with '/warp' or view details with '/warps info' if they have permissions to use those commands.\n\nWhen %2$s, each action also requires '%3$s' permission. Players who can edit warps can still view details without this permission.\n\nClick to copy the permission id",
   "helpfulcommands.commands.warps.info.restricted.op_level.hover": "When %1$s, players can teleport to this warp with '/warp' or view details with '/warps info' if they have permissions to use those commands.\n\nWhen %2$s, each action also requires OP level 2 or higher.",
   "helpfulcommands.commands.warps.add": "Added warp %1$s",
-  "helpfulcommands.commands.warps.remove": "Removed warp %1$s",
   "helpfulcommands.commands.warps.edit.name": "Renamed warp %1$s to %2$s",
   "helpfulcommands.commands.warps.edit.description": "Updated the description of warp %1$s",
   "helpfulcommands.commands.warps.edit.description.removed": "Removed the description of warp %1$s",
   "helpfulcommands.commands.warps.edit.location": "Set the location of warp %1$s to %2$s",
   "helpfulcommands.commands.warps.edit.restricted": "Set restricted for warp %1$s to %2$s",
+  "helpfulcommands.commands.warps.remove": "Removed warp %1$s",
   "helpfulcommands.commands.warps.error.invalid_argument": "Invalid argument for warp %1$s: %2$s",
   "helpfulcommands.commands.warps.error.already_exists": "A warp named %1$s already exists",
   "helpfulcommands.commands.warps.error.no_permission.info": "You don't have permission to view details of warp %1$s",
 
-  "helpfulcommands.commands.explosion": "Created an explosion at %1$s",
+  "helpfulcommands.commands.jump": "Teleported to %1$s",
 
-  "helpfulcommands.commands.fireball": "Launched a fireball",
+  "helpfulcommands.commands.dimension.self": "Teleported to %1$s",
+  "helpfulcommands.commands.dimension.affected": "You have been teleported to %1$s",
+  "helpfulcommands.commands.dimension.other": "Teleported %1$s to %2$s",
+  "helpfulcommands.commands.dimension.others": "Teleported %1$s entities to %2$s",
+
+  "helpfulcommands.commands.spawn.player.tp.self": "Teleported to your spawn point",
+  "helpfulcommands.commands.spawn.player.tp.other": "Teleported to %1$s's spawn point",
+  "helpfulcommands.commands.spawn.world.tp": "Teleported to the world spawn",
+  "helpfulcommands.commands.spawn.info.title": "Spawn",
+  "helpfulcommands.commands.spawn.info.title.world": "World",
+  "helpfulcommands.commands.spawn.error.self_not_set": "Your spawn point hasn't been set yet",
+  "helpfulcommands.commands.spawn.error.target_not_set": "%1$s's spawn point hasn't been set yet",
+
+  "helpfulcommands.commands.deathpos.query.self": "Your last death position: %1$s",
+  "helpfulcommands.commands.deathpos.query.other": "%1$s's last death position: %2$s",
+  "helpfulcommands.commands.deathpos.teleport.self": "Teleported to your last death position",
+  "helpfulcommands.commands.deathpos.teleport.other": "Teleported to %1$s's last death position",
+  "helpfulcommands.commands.deathpos.error.no_death_pos.self": "You don't have a recorded death position",
+  "helpfulcommands.commands.deathpos.error.no_death_pos.other": "%1$s doesn't have a recorded death position",
+
+  "helpfulcommands.commands.coords.self": "Your coordinates: %1$s",
+  "helpfulcommands.commands.coords.other": "%1$s's coordinates: %2$s",
+  "helpfulcommands.commands.coords.share.affected": "%1$s shared their coordinates with you: %2$s",
+  "helpfulcommands.commands.coords.share.other": "Shared your coordinates with %1$s",
+  "helpfulcommands.commands.coords.share.others": "Shared your coordinates with %1$s players",
+
+  "helpfulcommands.commands.gm.self": "Set own game mode to %1$s",
+  "helpfulcommands.commands.gm.affected": "Your game mode has been updated to %1$s",
+  "helpfulcommands.commands.gm.other": "Updated game mode to %2$s for %1$s",
+  "helpfulcommands.commands.gm.others": "Updated game mode to %2$s for %1$s players",
+
+  "helpfulcommands.commands.heal.self": "Healed yourself",
+  "helpfulcommands.commands.heal.affected": "You have been healed",
+  "helpfulcommands.commands.heal.other": "Healed %1$s",
+  "helpfulcommands.commands.heal.others": "Healed %1$s entities",
+
+  "helpfulcommands.commands.feed.self": "Fed yourself",
+  "helpfulcommands.commands.feed.affected": "You have been fed",
+  "helpfulcommands.commands.feed.other": "Fed %1$s",
+  "helpfulcommands.commands.feed.others": "Fed %1$s players",
+
+  "helpfulcommands.commands.dmg.self": "Applied %1$s damage to yourself",
+  "helpfulcommands.commands.dmg.affected": "%1$s damage was applied to you",
+  "helpfulcommands.commands.dmg.other": "Applied %2$s damage to %1$s",
+  "helpfulcommands.commands.dmg.others": "Applied %2$s damage to %1$s entities",
+
+  "helpfulcommands.commands.ignite.self": "Set yourself on fire for %1$s",
+  "helpfulcommands.commands.ignite.affected": "You have been set on fire",
+  "helpfulcommands.commands.ignite.other": "Set %1$s on fire for %2$s",
+  "helpfulcommands.commands.ignite.others": "Set %1$s entities on fire for %2$s",
+  "helpfulcommands.commands.ignite.duration": "%1$ss",
+
+  "helpfulcommands.commands.extinguish.self": "Extinguished yourself",
+  "helpfulcommands.commands.extinguish.affected": "You have been extinguished",
+  "helpfulcommands.commands.extinguish.other": "Extinguished %1$s",
+  "helpfulcommands.commands.extinguish.others": "Extinguished %1$s entities",
+
+  "helpfulcommands.commands.near.singular": "Found %1$s player within %2$s blocks:",
+  "helpfulcommands.commands.near.plural": "Found %1$s players within %2$s blocks:",
+  "helpfulcommands.commands.near.entry": "%1$s (%2$s blocks)",
+  "helpfulcommands.commands.near.more": "+%1$s more...",
+
+  "helpfulcommands.commands.time": "Set the time in %1$s to %2$s",
+  "helpfulcommands.commands.time.1000": "Day",
+  "helpfulcommands.commands.time.13000": "Night",
+  "helpfulcommands.commands.time.tick.singular": "%1$s tick",
+  "helpfulcommands.commands.time.tick.plural": "%1$s ticks",
 
   "helpfulcommands.commands.killitems.singular": "Removed %1$s item from the ground",
   "helpfulcommands.commands.killitems.plural": "Removed %1$s items from the ground",
 
   "helpfulcommands.commands.lightning": "Summoned lightning at %1$s",
 
-  "helpfulcommands.commands.time.1000": "Day",
-  "helpfulcommands.commands.time.13000": "Night",
-  "helpfulcommands.commands.time.tick.singular": "%1$s tick",
-  "helpfulcommands.commands.time.tick.plural": "%1$s ticks",
-  "helpfulcommands.commands.time": "Set the time in %1$s to %2$s",
+  "helpfulcommands.commands.explosion": "Created an explosion at %1$s",
+
+  "helpfulcommands.commands.fireball": "Launched a fireball",
+
+  "helpfulcommands.commands.coinflip": "The coin flips... %1$s! %2$s picked %3$s and %4$s",
+  "helpfulcommands.commands.coinflip.heads": "Heads",
+  "helpfulcommands.commands.coinflip.tails": "Tails",
+  "helpfulcommands.commands.coinflip.won": "won",
+  "helpfulcommands.commands.coinflip.lost": "lost",
 
 
   "helpfulcommands.pagination.previous": "Previous page",

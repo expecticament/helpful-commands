@@ -48,39 +48,39 @@ public final class CommandManagerImpl implements CommandManager {
         registerCommand(HcCommand.SPEED, SpeedCommand::new);
         registerCommand(HcCommand.REACH, ReachCommand::new);
 
-        registerCommand(HcCommand.DISENCHANT, DisenchantCommand::new);
-        registerCommand(HcCommand.ECHEST, EchestCommand::new);
         registerCommand(HcCommand.HAT, HatCommand::new);
+        registerCommand(HcCommand.ECHEST, EchestCommand::new);
         registerCommand(HcCommand.INVSEE, InvseeCommand::new);
         registerCommand(HcCommand.MORE, MoreCommand::new);
         registerCommand(HcCommand.RENAME, RenameCommand::new);
         registerCommand(HcCommand.REPAIR, RepairCommand::new);
         registerCommand(HcCommand.SMELT, SmeltCommand::new);
+        registerCommand(HcCommand.DISENCHANT, DisenchantCommand::new);
 
-        registerCommand(HcCommand.DEATHPOS, DeathposCommand::new);
-        registerCommand(HcCommand.DIMENSION, DimensionCommand::new);
         registerCommand(HcCommand.HOME, HomeCommand::new);
         registerCommand(HcCommand.HOMES, HomesCommand::new);
-        registerCommand(HcCommand.JUMP, JumpCommand::new);
-        registerCommand(HcCommand.SPAWN, SpawnCommand::new);
         registerCommand(HcCommand.WARP, WarpCommand::new);
         registerCommand(HcCommand.WARPS, WarpsCommand::new);
+        registerCommand(HcCommand.JUMP, JumpCommand::new);
+        registerCommand(HcCommand.DIMENSION, DimensionCommand::new);
+        registerCommand(HcCommand.SPAWN, SpawnCommand::new);
+        registerCommand(HcCommand.DEATHPOS, DeathposCommand::new);
 
         registerCommand(HcCommand.COORDS, CoordsCommand::new);
-        registerCommand(HcCommand.DMG, DmgCommand::new);
-        registerCommand(HcCommand.EXTINGUISH, ExtinguishCommand::new);
-        registerCommand(HcCommand.FEED, FeedCommand::new);
         registerCommand(HcCommand.GM, GmCommand::new);
         registerCommand(HcCommand.HEAL, HealCommand::new);
+        registerCommand(HcCommand.FEED, FeedCommand::new);
+        registerCommand(HcCommand.DMG, DmgCommand::new);
         registerCommand(HcCommand.IGNITE, IgniteCommand::new);
+        registerCommand(HcCommand.EXTINGUISH, ExtinguishCommand::new);
         registerCommand(HcCommand.NEAR, NearCommand::new);
 
-        registerCommand(HcCommand.KILLITEMS, KillitemsCommand::new);
         registerCommand(HcCommand.DAY, command -> new TimeCommand(command, 1000));
         registerCommand(HcCommand.NIGHT, command -> new TimeCommand(command, 13000));
+        registerCommand(HcCommand.KILLITEMS, KillitemsCommand::new);
+        registerCommand(HcCommand.LIGHTNING, LightningCommand::new);
         registerCommand(HcCommand.EXPLOSION, ExplosionCommand::new);
         registerCommand(HcCommand.FIREBALL, FireballCommand::new);
-        registerCommand(HcCommand.LIGHTNING, LightningCommand::new);
 
         registerCommand(HcCommand.COINFLIP, CoinflipCommand::new);
     }
