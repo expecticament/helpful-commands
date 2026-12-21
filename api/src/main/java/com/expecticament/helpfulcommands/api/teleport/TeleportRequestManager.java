@@ -2,6 +2,7 @@ package com.expecticament.helpfulcommands.api.teleport;
 
 import com.expecticament.helpfulcommands.api.teleport.error.TeleportRequestError;
 import com.expecticament.helpfulcommands.api.util.Result;
+import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,15 +17,15 @@ public interface TeleportRequestManager {
     @NotNull List<HcTeleportRequest> getIncomingRequests(@NotNull UUID recipient);
 
     @NotNull Result<HcTeleportRequest, TeleportRequestError> sendRequest(
-            @NotNull UUID sender,
-            @NotNull UUID recipient,
+            @NotNull ServerPlayer sender,
+            @NotNull ServerPlayer recipient,
             @NotNull TeleportRequestType type,
             @Nullable String comment
     );
 
     default @NotNull Result<HcTeleportRequest, TeleportRequestError> sendRequest(
-            @NotNull UUID sender,
-            @NotNull UUID recipient,
+            @NotNull ServerPlayer sender,
+            @NotNull ServerPlayer recipient,
             @NotNull TeleportRequestType type
     ) {
         return sendRequest(sender, recipient, type, "");

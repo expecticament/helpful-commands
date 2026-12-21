@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.api.internal;
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.HelpfulCommandsAPI;
 import com.expecticament.helpfulcommands.command.CommandManagerImpl;
+import com.expecticament.helpfulcommands.event.EventBusImpl;
 import com.expecticament.helpfulcommands.home.HomeManagerImpl;
 import com.expecticament.helpfulcommands.module.ModuleManagerImpl;
 import com.expecticament.helpfulcommands.platform.PlatformImpl;
@@ -18,6 +19,8 @@ import java.util.Properties;
 
 public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
     private static final String API_VERSION = readApiVersion();
+
+    private final EventBusImpl eventBus = new EventBusImpl();
 
     private final PlatformImpl platform = new PlatformImpl();
     private final ModuleManagerImpl moduleManager = new ModuleManagerImpl();
@@ -35,6 +38,11 @@ public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
     @Override
     public @NotNull String getApiVersion() {
         return API_VERSION;
+    }
+
+    @Override
+    public @NotNull EventBusImpl getEventBus() {
+        return eventBus;
     }
 
     @Override

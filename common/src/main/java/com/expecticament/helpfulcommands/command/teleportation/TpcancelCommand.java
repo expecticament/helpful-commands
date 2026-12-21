@@ -52,22 +52,13 @@ public final class TpcancelCommand extends BaseCommand {
         }
 
         HcTeleportRequest request = result.getValue();
-
         ServerPlayer recipient = source.getServer().getPlayerList().getPlayer(request.getRecipient());
-        if (recipient != null) {
-            recipient.sendSystemMessage(new ComponentBuilder(recipient)
-                    .appendTranslatable(
-                            Constants.MOD_ID + ".commands.tpcancel.affected",
-                            Components.colorStyle(StyleColor.AFFECTED_NEUTRAL),
-                            Components.player(recipient.createCommandSourceStack(), sender)
-                    )
-                    .build());
-        }
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.tpcancel.self"
-        ), true);
+                Constants.MOD_ID + ".commands.tpcancel",
+                Components.player(source, recipient, request.getRecipientName())
+        ), false);
 
         return Command.SINGLE_SUCCESS;
     }

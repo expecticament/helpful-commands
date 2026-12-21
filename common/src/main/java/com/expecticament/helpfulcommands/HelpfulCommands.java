@@ -1,11 +1,17 @@
 package com.expecticament.helpfulcommands;
 
+import com.expecticament.helpfulcommands.api.event.EventBus;
+import com.expecticament.helpfulcommands.api.event.teleport.TeleportRequestAcceptedEvent;
+import com.expecticament.helpfulcommands.api.event.teleport.TeleportRequestCanceledEvent;
+import com.expecticament.helpfulcommands.api.event.teleport.TeleportRequestDeniedEvent;
+import com.expecticament.helpfulcommands.api.event.teleport.TeleportRequestSentEvent;
 import com.expecticament.helpfulcommands.api.internal.ApiRegistrationUtil;
 import com.expecticament.helpfulcommands.api.internal.HelpfulCommandsAPIImpl;
 import com.expecticament.helpfulcommands.api.style.HcStyle;
 import com.expecticament.helpfulcommands.api.style.error.StyleSetError;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.config.ConfigStore;
+import com.expecticament.helpfulcommands.teleport.TeleportRequestListener;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
@@ -36,6 +42,13 @@ public final class HelpfulCommands {
 
     public static void init() {
         api = new HelpfulCommandsAPIImpl();
+
+        EventBus eventBus = api.getEventBus();
+        eventBus.subscribe(TeleportRequestSentEvent.class, TeleportRequestListener::onSent);
+        eventBus.subscribe(TeleportRequestAcceptedEvent.class, TeleportRequestListener::onAccepted);
+        eventBus.subscribe(TeleportRequestDeniedEvent.class, TeleportRequestListener::onDenied);
+        eventBus.subscribe(TeleportRequestCanceledEvent.class, TeleportRequestListener::onCanceled);
+
         ApiRegistrationUtil.registerProvider(api);
     }
 

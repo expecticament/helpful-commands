@@ -1,6 +1,7 @@
 package com.expecticament.helpfulcommands.teleport;
 
 import com.expecticament.helpfulcommands.HelpfulCommands;
+import com.expecticament.helpfulcommands.api.event.teleport.*;
 import com.expecticament.helpfulcommands.api.teleport.HcTeleportRequest;
 import com.expecticament.helpfulcommands.api.teleport.TeleportRequestManager;
 import com.expecticament.helpfulcommands.api.teleport.TeleportRequestType;
@@ -42,8 +43,8 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
 
     @Override
     public @NotNull Result<HcTeleportRequest, TeleportRequestError> sendRequest(
-            @NotNull UUID sender,
-            @NotNull UUID recipient,
+            @NotNull ServerPlayer sender,
+            @NotNull ServerPlayer recipient,
             @NotNull TeleportRequestType type,
             @Nullable String comment
     ) {
@@ -64,43 +65,55 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             return Result.failure(TeleportRequestError.INVALID_ARGUMENT, e.getMessage());
         }
 
-        if (getOutgoingRequest(sender) != null) {
+        HcTeleportRequest existing = requests.get(sender.getUUID());
+        if (existing != null && existing.isExpired()) {
+            cancel(existing, TeleportRequestCancellationReason.EXPIRED);
+            existing = requests.get(sender.getUUID());
+        }
+
+        if (existing != null) {
             return Result.failure(
                     TeleportRequestError.SENDER_HAS_PENDING_REQUEST,
-                    "Sender already has a pending teleport request: " + sender
+                    "Sender already has a pending teleport request: " + sender.getUUID()
             );
         }
 
         MinecraftServer server = HelpfulCommands.getServer();
-        ServerPlayer senderPlayer = server.getPlayerList().getPlayer(sender);
-        if (senderPlayer == null) {
-            return Result.failure(TeleportRequestError.SENDER_OFFLINE, "Sender is offline: " + sender);
+
+        if (server.getPlayerList().getPlayer(sender.getUUID()) != sender) {
+            return Result.failure(
+                    TeleportRequestError.SENDER_OFFLINE, "Sender is offline: " + sender.getUUID()
+            );
         }
-        if (!TeleportPermissions.canSend(senderPlayer.permissions(), type)) {
+
+        if (!TeleportPermissions.canSend(sender.permissions(), type)) {
             return Result.failure(
                     TeleportRequestError.SENDER_CANNOT_SEND,
                     "Sender does not have permission to send teleport requests of type '"
-                            + type + "': " + sender
+                            + type + "': " + sender.getUUID()
             );
         }
 
         // TODO: Check sender cooldown
 
-        ServerPlayer recipientPlayer = server.getPlayerList().getPlayer(recipient);
-        if (recipientPlayer == null) {
-            return Result.failure(TeleportRequestError.RECIPIENT_OFFLINE, "Recipient is offline: " + recipient);
+        if (server.getPlayerList().getPlayer(recipient.getUUID()) != recipient) {
+            return Result.failure(
+                    TeleportRequestError.RECIPIENT_OFFLINE, "Recipient is offline: " + recipient.getUUID()
+            );
         }
 
-        if (!TeleportPermissions.canRespond(recipientPlayer.permissions())) {
+        if (!TeleportPermissions.canRespond(recipient.permissions())) {
             return Result.failure(
                     TeleportRequestError.RECIPIENT_CANNOT_RESPOND,
-                    "Recipient does not have permission to respond to teleport requests: " + recipient
+                    "Recipient does not have permission to respond to teleport requests: " + recipient.getUUID()
             );
         }
 
         // TODO: Check recipient preferences
 
-        requests.put(sender, request);
+        requests.put(sender.getUUID(), request);
+
+        HelpfulCommands.api().getEventBus().fire(new TeleportRequestSentEvent(request));
 
         return Result.success(request);
     }
@@ -122,13 +135,13 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
         MinecraftServer server = HelpfulCommands.getServer();
         ServerPlayer senderPlayer = server.getPlayerList().getPlayer(sender);
         if (senderPlayer == null) {
-            requests.remove(sender);
+            cancel(request, TeleportRequestCancellationReason.SENDER_OFFLINE);
             return Result.failure(TeleportRequestError.SENDER_OFFLINE, "Sender is offline: " + sender);
         }
 
         ServerPlayer recipientPlayer = server.getPlayerList().getPlayer(recipient);
         if (recipientPlayer == null) {
-            requests.remove(sender);
+            cancel(request, TeleportRequestCancellationReason.RECIPIENT_OFFLINE);
             return Result.failure(TeleportRequestError.RECIPIENT_OFFLINE, "Recipient is offline: " + recipient);
         }
 
@@ -150,6 +163,8 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
 
         requests.remove(sender, request);
 
+        HelpfulCommands.api().getEventBus().fire(new TeleportRequestAcceptedEvent(request));
+
         return Result.success(request);
     }
 
@@ -170,7 +185,7 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
         MinecraftServer server = HelpfulCommands.getServer();
         ServerPlayer recipientPlayer = server.getPlayerList().getPlayer(recipient);
         if (recipientPlayer == null) {
-            requests.remove(sender);
+            cancel(request, TeleportRequestCancellationReason.RECIPIENT_OFFLINE);
             return Result.failure(TeleportRequestError.RECIPIENT_OFFLINE, "Recipient is offline: " + recipient);
         }
 
@@ -183,31 +198,56 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
 
         requests.remove(sender);
 
+        HelpfulCommands.api().getEventBus().fire(new TeleportRequestDeniedEvent(request));
+
         return Result.success(request);
     }
 
     @Override
     public @NotNull Result<HcTeleportRequest, TeleportRequestError> cancelRequest(@NotNull UUID sender) {
         if (!ConfigStore.isInitialized()) {
-            return Result.failure(TeleportRequestError.NOT_INITIALIZED, "Configuration is not initialized");
+            return Result.failure(
+                    TeleportRequestError.NOT_INITIALIZED,
+                    "Configuration is not initialized"
+            );
         }
 
-        HcTeleportRequest request = requests.remove(sender);
-        if (request == null || request.isExpired()) {
+        HcTeleportRequest request = getOutgoingRequest(sender);
+        if (request == null) {
             return Result.failure(TeleportRequestError.NOT_FOUND, "Teleport request not found");
         }
+
+        cancel(request, TeleportRequestCancellationReason.CANCELED);
 
         return Result.success(request);
     }
 
     public void removeExpiredRequests() {
-        requests.values().removeIf(HcTeleportRequest::isExpired);
+        List<HcTeleportRequest> expired = requests.values().stream()
+                .filter(HcTeleportRequest::isExpired)
+                .toList();
+
+        for (HcTeleportRequest request : expired) {
+            cancel(request, TeleportRequestCancellationReason.EXPIRED);
+        }
     }
 
     public void onPlayerLeave(@NotNull UUID uuid) {
-        requests.values().removeIf(request ->
-                request.getSender().equals(uuid) || request.getRecipient().equals(uuid)
-        );
+        List<HcTeleportRequest> affected = requests.values().stream()
+                .filter(request ->
+                        request.getSender().equals(uuid) || request.getRecipient().equals(uuid)
+                )
+                .toList();
+
+        for (HcTeleportRequest request : affected) {
+            if (request.isExpired()) {
+                cancel(request, TeleportRequestCancellationReason.EXPIRED);
+            } else if (request.getSender().equals(uuid)) {
+                cancel(request, TeleportRequestCancellationReason.SENDER_OFFLINE);
+            } else {
+                cancel(request, TeleportRequestCancellationReason.RECIPIENT_OFFLINE);
+            }
+        }
     }
 
     public void shutdown() {
@@ -225,5 +265,11 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
                 player.getXRot(),
                 false
         );
+    }
+
+    private void cancel(@NotNull HcTeleportRequest request, @NotNull TeleportRequestCancellationReason reason) {
+        if (requests.remove(request.getSender(), request)) {
+            HelpfulCommands.api().getEventBus().fire(new TeleportRequestCanceledEvent(request, reason));
+        }
     }
 }

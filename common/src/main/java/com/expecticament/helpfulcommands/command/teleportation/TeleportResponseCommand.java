@@ -3,13 +3,11 @@ package com.expecticament.helpfulcommands.command.teleportation;
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
-import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.api.teleport.HcTeleportRequest;
 import com.expecticament.helpfulcommands.api.teleport.TeleportRequestManager;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.teleport.TeleportPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -67,19 +65,11 @@ public final class TeleportResponseCommand extends BaseCommand {
                 0
         );
 
-        String key = Constants.MOD_ID + ".commands." + getHcCommand().getName();
-        sender.sendSystemMessage(new ComponentBuilder(sender)
-                .appendTranslatable(
-                        key + ".affected",
-                        Components.colorStyle(accept ? StyleColor.AFFECTED_POSITIVE : StyleColor.AFFECTED_NEGATIVE),
-                        Components.player(sender.createCommandSourceStack(), recipient)
-                )
-                .build());
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                key + ".self",
+                Constants.MOD_ID + ".commands." + getHcCommand().getName(),
                 Components.player(source, sender)
-        ), true);
+        ), false);
 
         return Command.SINGLE_SUCCESS;
     }

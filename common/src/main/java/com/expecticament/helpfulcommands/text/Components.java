@@ -253,6 +253,16 @@ public final class Components {
                 .build();
     }
 
+    public static @NotNull Component player(
+            @NotNull CommandSourceStack source,
+            @Nullable ServerPlayer player,
+            @NotNull String fallbackName
+    ) {
+        return player != null
+                ? player(source, player)
+                : player(source, fallbackName);
+    }
+
     public static @NotNull Component player(@NotNull CommandSourceStack source, @NotNull ServerPlayer player) {
         return new ComponentBuilder(source)
                 .appendComponent(Component.object(

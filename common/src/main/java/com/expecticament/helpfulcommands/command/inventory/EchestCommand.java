@@ -116,9 +116,7 @@ public final class EchestCommand extends BaseCommand {
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.echest.other",
-                target != null
-                        ? Components.player(source, target)
-                        : Components.player(source, name)
+                Components.player(source, target, name)
         ), true);
 
         return Command.SINGLE_SUCCESS;

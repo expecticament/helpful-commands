@@ -278,22 +278,16 @@
   "helpfulcommands.commands.warps.error.already_exists": "A warp named %1$s already exists",
   "helpfulcommands.commands.warps.error.no_permission.info": "You don't have permission to view details of warp %1$s",
 
-  "helpfulcommands.commands.tpa.self": "Sent %1$s a request to teleport to them",
+  "helpfulcommands.commands.tpa": "Sent %1$s a request to teleport to them",
 
-  "helpfulcommands.commands.tpahere.self": "Sent %1$s a request to teleport to you",
+  "helpfulcommands.commands.tpahere": "Sent %1$s a request to teleport to you",
 
-  "helpfulcommands.commands.tpaccept.self": "Accepted %1$s's teleport request",
-  "helpfulcommands.commands.tpaccept.affected": "%1$s accepted your teleport request",
+  "helpfulcommands.commands.tpaccept": "Accepted %1$s's teleport request",
 
-  "helpfulcommands.commands.tpdeny.self": "Denied %1$s's teleport request",
-  "helpfulcommands.commands.tpdeny.affected": "%1$s denied your teleport request",
+  "helpfulcommands.commands.tpdeny": "Denied %1$s's teleport request",
 
-  "helpfulcommands.commands.tpcancel.self": "Canceled your outgoing teleport request",
-  "helpfulcommands.commands.tpcancel.affected": "%1$s canceled their teleport request",
+  "helpfulcommands.commands.tpcancel": "Canceled your outgoing teleport request to %1$s",
 
-  "helpfulcommands.commands.teleport_request.title": "Teleport request",
-  "helpfulcommands.commands.teleport_request.comment": "Comment: %1$s",
-  "helpfulcommands.commands.teleport_request.expires": "You have %1$s to respond",
   "helpfulcommands.commands.teleport_request.error.not_initialized": "Teleport requests are not initialized",
   "helpfulcommands.commands.teleport_request.error.not_found": "Teleport request not found",
   "helpfulcommands.commands.teleport_request.error.offline": "The other player is offline",
@@ -388,6 +382,17 @@
   "helpfulcommands.commands.coinflip.tails": "Tails",
   "helpfulcommands.commands.coinflip.won": "won",
   "helpfulcommands.commands.coinflip.lost": "lost",
+
+
+  "helpfulcommands.teleport_request.title": "Teleport request",
+  "helpfulcommands.teleport_request.comment": "Comment: %1$s",
+  "helpfulcommands.teleport_request.expires": "You have %1$s to respond",
+  "helpfulcommands.teleport_request.accepted": "Your teleport request to %1$s has been accepted",
+  "helpfulcommands.teleport_request.denied": "Your teleport request to %1$s has been denied",
+  "helpfulcommands.teleport_request.canceled.sender": "Your teleport request to %1$s has been canceled",
+  "helpfulcommands.teleport_request.canceled.recipient": "The teleport request from %1$s has been canceled",
+  "helpfulcommands.teleport_request.expired.sender": "Your teleport request to %1$s has expired",
+  "helpfulcommands.teleport_request.expired.recipient": "The teleport request from %1$s has expired",
 
 
   "helpfulcommands.pagination.previous": "Previous page",

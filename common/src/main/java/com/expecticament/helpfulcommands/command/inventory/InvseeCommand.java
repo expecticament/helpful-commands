@@ -99,9 +99,7 @@ public final class InvseeCommand extends BaseCommand {
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.invsee",
-                target != null
-                        ? Components.player(source, target)
-                        : Components.player(source, name)
+                Components.player(source, target, name)
         ), true);
 
         return Command.SINGLE_SUCCESS;

@@ -21,13 +21,12 @@
 - **Lots of new commands:** everything from social and fun commands to powerful management tools.
 - **Interactive feedback:** hover over highlighted text for additional information or click to perform actions.
 - **Flexible permissions:** control access to individual commands and arguments.
-- **Entity selectors:** target individual players or other entities.
 - **Warps:** create, manage and restrict access to global teleportation points.
 - **Homes:** set, manage and teleport to personal locations.
+- **Teleport requests:** send requests in either direction with optional comments.
 - **Inventory management:** view and edit inventories and Ender Chests, even when players are offline.
 - **Modules:** enable or disable groups of features.
 - **In-game configuration:** customize settings and adjust limits directly in-game.
-- **Server-side:** players can join your server without installing the mod.
 
 ## ⌨️ Commands
 
