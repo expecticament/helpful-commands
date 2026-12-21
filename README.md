@@ -37,10 +37,10 @@ Use `/hc commands` to browse available commands in-game, view descriptions and a
 |---|---|
 | General | `/helpfulcommands` (`/hc`) |
 | Abilities | `/fly`, `/god`, `/speed`, `/reach` |
-| Inventory | `/disenchant`, `/echest`, `/hat`, `/invsee`, `/more`, `/rename`, `/repair`, `/smelt` |
-| Teleportation | `/deathpos`, `/dimension`, `/home`, `/homes`, `/jump`, `/spawn`, `/warp`, `/warps` |
-| Entities | `/coords`, `/dmg`, `/extinguish`, `/feed`, `/gm`, `/heal`, `/ignite`, `/near` |
-| World | `/killitems`, `/day`, `/night`, `/explosion`, `/fireball`, `/lightning` |
+| Inventory | `/hat`, `/echest`, `/invsee`, `/more`, `/rename`, `/repair`, `/smelt`, `/disenchant` |
+| Teleportation | `/home`, `/homes`, `/warp`, `/warps`, `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpcancel`, `/jump`, `/dimension`, `/spawn`, `/deathpos` |
+| Entities | `/coords`, `/gm`, `/heal`, `/feed`, `/dmg`, `/ignite`, `/extinguish`, `/near` |
+| World | `/day`, `/night`, `/killitems`, `/lightning`, `/explosion`, `/fireball` |
 | Fun | `/coinflip` |
 
 > Some commands belong to modules that are disabled by default.

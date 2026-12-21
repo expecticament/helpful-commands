@@ -278,6 +278,32 @@
   "helpfulcommands.commands.warps.error.already_exists": "A warp named %1$s already exists",
   "helpfulcommands.commands.warps.error.no_permission.info": "You don't have permission to view details of warp %1$s",
 
+  "helpfulcommands.commands.tpa.self": "Sent %1$s a request to teleport to them",
+
+  "helpfulcommands.commands.tpahere.self": "Sent %1$s a request to teleport to you",
+
+  "helpfulcommands.commands.tpaccept.self": "Accepted %1$s's teleport request",
+  "helpfulcommands.commands.tpaccept.affected": "%1$s accepted your teleport request",
+
+  "helpfulcommands.commands.tpdeny.self": "Denied %1$s's teleport request",
+  "helpfulcommands.commands.tpdeny.affected": "%1$s denied your teleport request",
+
+  "helpfulcommands.commands.tpcancel.self": "Canceled your outgoing teleport request",
+  "helpfulcommands.commands.tpcancel.affected": "%1$s canceled their teleport request",
+
+  "helpfulcommands.commands.teleport_request.title": "Teleport request",
+  "helpfulcommands.commands.teleport_request.comment": "Comment: %1$s",
+  "helpfulcommands.commands.teleport_request.expires": "You have %1$s to respond",
+  "helpfulcommands.commands.teleport_request.error.not_initialized": "Teleport requests are not initialized",
+  "helpfulcommands.commands.teleport_request.error.not_found": "Teleport request not found",
+  "helpfulcommands.commands.teleport_request.error.offline": "The other player is offline",
+  "helpfulcommands.commands.teleport_request.error.sender_has_pending_request": "You already have an outgoing teleport request",
+  "helpfulcommands.commands.teleport_request.error.sender_cannot_send": "You don't have permission to send this type of teleport request",
+  "helpfulcommands.commands.teleport_request.error.recipient_requests_restricted": "%1$s isn't accepting teleport requests from you",
+  "helpfulcommands.commands.teleport_request.error.recipient_cannot_respond": "%1$s doesn't have permission to respond to teleport requests",
+  "helpfulcommands.commands.teleport_request.error.cooldown": "You must wait %1$s before sending another teleport request",
+  "helpfulcommands.commands.teleport_request.error.multiple": "You have multiple incoming teleport requests. Specify a player",
+
   "helpfulcommands.commands.jump": "Teleported to %1$s",
 
   "helpfulcommands.commands.dimension.self": "Teleported to %1$s",
@@ -387,7 +413,10 @@
   "helpfulcommands.common.edit": "Edit",
   "helpfulcommands.common.remove": "Remove",
   "helpfulcommands.common.claim": "Claim",
+  "helpfulcommands.common.accept": "Accept",
+  "helpfulcommands.common.deny": "Deny",
   "helpfulcommands.common.dimension": "Dimension",
+  "helpfulcommands.common.you": "You",
 
 
   "helpfulcommands.error.no_permission": "You don't have permission to perform this action",

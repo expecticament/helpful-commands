@@ -85,6 +85,8 @@ public final class DefaultStyle {
         symbols.put(StyleSymbol.INFO, "ℹ");
         symbols.put(StyleSymbol.EXCLAMATION, "❗");
 
+        symbols.put(StyleSymbol.ARROW_RIGHT, "➡");
+
         symbols.put(StyleSymbol.TELEPORT, "\uD83C\uDF00");
         symbols.put(StyleSymbol.CLAIM, "\uD83D\uDCE5");
         symbols.put(StyleSymbol.EDIT, "\uD83D\uDD8D");

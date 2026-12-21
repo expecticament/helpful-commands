@@ -125,13 +125,6 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             requests.remove(sender);
             return Result.failure(TeleportRequestError.SENDER_OFFLINE, "Sender is offline: " + sender);
         }
-        if (!TeleportPermissions.canSend(senderPlayer.permissions(), request.getType())) {
-            return Result.failure(
-                    TeleportRequestError.SENDER_CANNOT_SEND,
-                    "Sender does not have permission to send teleport requests of type '"
-                            + request.getType() + "': " + sender
-            );
-        }
 
         ServerPlayer recipientPlayer = server.getPlayerList().getPlayer(recipient);
         if (recipientPlayer == null) {

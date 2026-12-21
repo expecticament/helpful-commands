@@ -7,6 +7,8 @@ public enum StyleSymbol {
     INFO,
     EXCLAMATION,
 
+    ARROW_RIGHT,
+
     TELEPORT,
     CLAIM,
     EDIT,
