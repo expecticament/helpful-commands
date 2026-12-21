@@ -121,13 +121,14 @@ public final class CoordsCommand extends BaseCommand {
                 StyleColor.BODY
         );
 
-        Component location = Components.location(source, sourcePlayer.position(), sourcePlayer.level().dimension());
-        Component sourceName = Components.player(source, sourcePlayer);
-
         for (ServerPlayer recipient : targets) {
             if (recipient == sourcePlayer) {
                 continue;
             }
+
+            CommandSourceStack recipientSource = recipient.createCommandSourceStack();
+            Component location = Components.location(recipientSource, sourcePlayer.position(), sourcePlayer.level().dimension());
+            Component sourceName = Components.player(recipientSource, sourcePlayer);
 
             recipient.sendSystemMessage(new ComponentBuilder(recipient)
                     .appendTranslatable(Constants.MOD_ID + ".commands.coords.share.affected", sourceName, location)

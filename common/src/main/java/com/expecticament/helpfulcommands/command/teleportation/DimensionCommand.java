@@ -18,6 +18,7 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
@@ -80,8 +81,6 @@ public final class DimensionCommand extends BaseCommand {
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
 
-        Component dimension = Components.dimension(source, level.dimension());
-
         CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
                 Constants.MOD_ID + ".commands.dimension",
@@ -92,7 +91,16 @@ public final class DimensionCommand extends BaseCommand {
 
         for (Entity target : targets) {
             switch (switchDimension(target, level)) {
-                case SUCCESS -> feedback.track(target, dimension);
+                case SUCCESS -> {
+                    if (target instanceof ServerPlayer player) {
+                        feedback.track(
+                                target,
+                                Components.dimension(player.createCommandSourceStack(), level.dimension())
+                        );
+                    } else {
+                        feedback.trackSilently(target);
+                    }
+                }
                 case FAILED -> failed = true;
                 case ALREADY_THERE -> {}
             }
@@ -106,6 +114,7 @@ public final class DimensionCommand extends BaseCommand {
             return 0;
         }
 
+        Component dimension = Components.dimension(source, level.dimension());
         Entity target = feedback.getOnlyEntry();
         Component message = target != null
                 ? feedback.singleSuccessMessage(Components.entity(source, target), dimension)

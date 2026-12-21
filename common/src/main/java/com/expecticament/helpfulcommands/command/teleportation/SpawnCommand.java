@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -264,13 +265,15 @@ public final class SpawnCommand extends BaseCommand {
         String secondaryTitle = playerSpawn
                 ? playerName
                 : TranslationManager.translate(source, Constants.MOD_ID + ".commands.spawn.info.title.world");
-        PermissionCheck permission = playerSpawn
-                ? (ownSpawn ? SPAWN_PLAYER_TP : SPAWN_PLAYER_TP_OTHER)
-                : SPAWN_WORLD_TP;
+
+        PermissionSet permissions = source.permissions();
+        boolean canTeleport = playerSpawn
+                ? SPAWN_PLAYER_TP.check(permissions) && (ownSpawn || SPAWN_PLAYER_TP_OTHER.check(permissions))
+                : SPAWN_WORLD_TP.check(permissions);
         String command = playerSpawn ? "/spawn player tp" + (ownSpawn ? "" : " " + playerName) : "/spawn world tp";
         Component teleportButton = Components.teleportButton(
                 source,
-                permission.check(source.permissions()),
+                canTeleport,
                 false,
                 command
         );

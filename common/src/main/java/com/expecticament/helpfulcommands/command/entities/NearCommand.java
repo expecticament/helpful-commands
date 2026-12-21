@@ -145,7 +145,7 @@ public final class NearCommand extends BaseCommand {
             count++;
         }
 
-        if (count >= max) {
+        if (nearbyPlayers.size() > MAX_ENTRIES) {
             Style style = Components
                     .colorStyle(StyleColor.SECONDARY)
                     .withUnderlined(true)

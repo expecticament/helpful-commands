@@ -75,10 +75,8 @@ public final class CoinflipCommand extends BaseCommand {
 
         List<ServerPlayer> playerList = new ArrayList<>(source.getServer().getPlayerList().getPlayers());
 
-        Component sourcePlayerComponent = Components.player(source, sourcePlayer);
-
         for (ServerPlayer player : playerList) {
-            Component guessedSideComponent = new ComponentBuilder(source)
+            Component guessedSideComponent = new ComponentBuilder(player)
                     .appendTranslatable(
                             Constants.MOD_ID
                                     + ".commands.coinflip."
@@ -86,7 +84,7 @@ public final class CoinflipCommand extends BaseCommand {
                             Components.colorStyle(StyleColor.PRIMARY)
                     )
                     .build();
-            Component landedSideComponent = new ComponentBuilder(source)
+            Component landedSideComponent = new ComponentBuilder(player)
                     .appendTranslatable(
                             Constants.MOD_ID
                                     + ".commands.coinflip."
@@ -94,7 +92,7 @@ public final class CoinflipCommand extends BaseCommand {
                             Components.colorStyle(StyleColor.PRIMARY)
                     )
                     .build();
-            Component resultComponent = new ComponentBuilder(source)
+            Component resultComponent = new ComponentBuilder(player)
                     .appendTranslatable(
                             Constants.MOD_ID + ".commands.coinflip." + (won ? "won" : "lost"),
                             Components.colorStyle(won ? StyleColor.AFFECTED_POSITIVE : StyleColor.AFFECTED_NEGATIVE)
@@ -105,7 +103,7 @@ public final class CoinflipCommand extends BaseCommand {
                     .appendTranslatable(
                             Constants.MOD_ID + ".commands.coinflip",
                             landedSideComponent,
-                            sourcePlayerComponent,
+                            Components.player(player.createCommandSourceStack(), sourcePlayer),
                             guessedSideComponent,
                             resultComponent
                     );

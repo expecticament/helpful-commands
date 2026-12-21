@@ -141,7 +141,16 @@ public final class DisenchantCommand extends BaseCommand {
             }
 
             AffectedEntry entry = new AffectedEntry(entity, Components.item(itemStack), removed);
-            feedback.track(entry, removedCountComponent(source, removed), entry.item());
+
+            if (entity instanceof ServerPlayer player) {
+                feedback.track(
+                        entry,
+                        removedCountComponent(player.createCommandSourceStack(), removed),
+                        entry.item()
+                );
+            } else {
+                feedback.trackSilently(entry);
+            }
         }
 
         if (feedback.isEmpty()) {
