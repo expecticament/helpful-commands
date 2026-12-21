@@ -134,4 +134,8 @@ public abstract class BaseCommand {
     public @NotNull PermissionCheck getRootPermissionCheck() {
         return rootPermissionCheck;
     }
+
+    protected @NotNull String getBaseTranslationKey() {
+        return Constants.MOD_ID + ".commands." + hcCommand.getName();
+    }
 }

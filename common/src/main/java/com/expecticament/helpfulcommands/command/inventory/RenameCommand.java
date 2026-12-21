@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.inventory;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -68,7 +67,7 @@ public final class RenameCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String newName,
             @NotNull Collection<ServerPlayer> targets
@@ -80,7 +79,7 @@ public final class RenameCommand extends BaseCommand {
         Component newNameComponent = nameComponent(newName);
         CommandFeedback<AffectedItem, Component> feedback = AffectedItem.feedback(
                 source,
-                Constants.MOD_ID + ".commands.rename" + (remove ? ".remove" : ""),
+                getBaseTranslationKey() + (remove ? ".remove" : ""),
                 StyleColor.AFFECTED_NEUTRAL
         );
 

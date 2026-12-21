@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.fun;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -63,7 +62,7 @@ public final class CoinflipCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull CoinSide guessedCoinSide
     ) throws CommandSyntaxException {
@@ -78,30 +77,26 @@ public final class CoinflipCommand extends BaseCommand {
         for (ServerPlayer player : playerList) {
             Component guessedSideComponent = new ComponentBuilder(player)
                     .appendTranslatable(
-                            Constants.MOD_ID
-                                    + ".commands.coinflip."
-                                    + guessedCoinSide.name().toLowerCase(Locale.ROOT),
+                            getBaseTranslationKey() + "." + guessedCoinSide.name().toLowerCase(Locale.ROOT),
                             Components.colorStyle(StyleColor.PRIMARY)
                     )
                     .build();
             Component landedSideComponent = new ComponentBuilder(player)
                     .appendTranslatable(
-                            Constants.MOD_ID
-                                    + ".commands.coinflip."
-                                    + landedCoinSide.name().toLowerCase(Locale.ROOT),
+                            getBaseTranslationKey() + "." + landedCoinSide.name().toLowerCase(Locale.ROOT),
                             Components.colorStyle(StyleColor.PRIMARY)
                     )
                     .build();
             Component resultComponent = new ComponentBuilder(player)
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.coinflip." + (won ? "won" : "lost"),
+                            getBaseTranslationKey() + "." + (won ? "won" : "lost"),
                             Components.colorStyle(won ? StyleColor.AFFECTED_POSITIVE : StyleColor.AFFECTED_NEGATIVE)
                     )
                     .build();
 
             ComponentBuilder message = new ComponentBuilder(player)
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.coinflip",
+                            getBaseTranslationKey(),
                             landedSideComponent,
                             Components.player(player.createCommandSourceStack(), sourcePlayer),
                             guessedSideComponent,

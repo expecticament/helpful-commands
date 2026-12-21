@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.entities;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -47,7 +46,10 @@ public final class FeedCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(ctx -> execute(ctx, List.of(requirePlayer(ctx.getSource()))))
+                .executes(ctx -> execute(
+                        ctx,
+                        List.of(requirePlayer(ctx.getSource()))
+                ))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .requires(Commands.hasPermission(FEED_OTHERS))
                         .executes(ctx -> execute(
@@ -57,7 +59,7 @@ public final class FeedCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<ServerPlayer> targets
     ) {
@@ -65,7 +67,7 @@ public final class FeedCommand extends BaseCommand {
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.feed",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_POSITIVE
         );
 

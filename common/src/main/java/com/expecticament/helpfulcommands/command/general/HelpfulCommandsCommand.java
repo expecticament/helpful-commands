@@ -151,8 +151,8 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(HelpfulCommandsCommand::about)
-                .then(Commands.literal("about").executes(HelpfulCommandsCommand::about))
+                .executes(this::about)
+                .then(Commands.literal("about").executes(this::about))
                 .then(Commands.literal("commands")
                         .executes(ctx -> commands(
                                 ctx,
@@ -273,13 +273,13 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     }
 
     //region About
-    private static int about(@NotNull CommandContext<CommandSourceStack> ctx) {
+    private int about(@NotNull CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         StyleManager styleManager = HelpfulCommands.api().getStyleManager();
 
         Component versionEntry = new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.details.version",
+                        getBaseTranslationKey() + ".about.details.version",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         getModVersionComponent(source)
                 )
@@ -287,21 +287,21 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         String apiVersion = HelpfulCommands.api().getApiVersion();
         Component apiVersionEntry = new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.details.api_version",
+                        getBaseTranslationKey() + ".about.details.api_version",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         Component.literal(apiVersion).setStyle(Style.EMPTY.withColor(getVersionColor(apiVersion)))
                 )
                 .build();
         Component authorEntry = new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.details.author",
+                        getBaseTranslationKey() + ".about.details.author",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         Components.link(source, "expecticament", URI.create("https://expecticament.com"))
                 )
                 .build();
         Component minecraftVersionEntry = new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.environment.minecraft_version",
+                        getBaseTranslationKey() + ".about.environment.minecraft_version",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         Component
                                 .literal(SharedConstants.getCurrentVersion().name())
@@ -310,7 +310,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .build();
         Component platformEntry = new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.environment.mod_loader",
+                        getBaseTranslationKey() + ".about.environment.mod_loader",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         Component
                                 .literal(HelpfulCommands.api().getPlatform().getType().getDisplayName())
@@ -319,13 +319,12 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .build();
         Component serverTypeEntry = new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.environment.server_type",
+                        getBaseTranslationKey() + ".about.environment.server_type",
                         Components.colorStyle(StyleColor.LIST_ENTRY),
                         Component
                                 .literal(TranslationManager.translate(
                                         source,
-                                        Constants.MOD_ID
-                                                + ".commands.helpfulcommands.about.environment.server_type."
+                                        getBaseTranslationKey() + ".about.environment.server_type."
                                                 + HelpfulCommands.api()
                                                         .getPlatform()
                                                         .getEnvironmentType()
@@ -339,7 +338,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 source,
                 TranslationManager.translate(
                         source,
-                        Constants.MOD_ID + ".commands.helpfulcommands.about.links.documentation"
+                        getBaseTranslationKey() + ".about.links.documentation"
                 ),
                 URI.create("https://helpfulcommands.expecticament.com")
         );
@@ -365,7 +364,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         ComponentBuilder message = new ComponentBuilder(source)
                 .appendComponent(Components.title(
                         Constants.MOD_NAME,
-                        TranslationManager.translate(source, Constants.MOD_ID + ".commands.helpfulcommands.about"))
+                        TranslationManager.translate(source, getBaseTranslationKey() + ".about"))
                 )
                 .appendWhitespace()
                 .appendTranslatable("modmenu.descriptionTranslation." + Constants.MOD_ID)
@@ -373,7 +372,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .appendComponent(Components.section(
                         TranslationManager.translate(
                                 source,
-                                Constants.MOD_ID + ".commands.helpfulcommands.about.details")
+                                getBaseTranslationKey() + ".about.details")
                         )
                 )
                 .appendComponent(Components.intoBulletedListEntry(versionEntry))
@@ -386,7 +385,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .appendComponent(Components.section(
                         TranslationManager.translate(
                                 source,
-                                Constants.MOD_ID + ".commands.helpfulcommands.about.environment")
+                                getBaseTranslationKey() + ".about.environment")
                         )
                 )
                 .appendComponent(Components.intoBulletedListEntry(minecraftVersionEntry))
@@ -399,7 +398,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .appendComponent(Components.section(
                         TranslationManager.translate(
                                 source,
-                                Constants.MOD_ID + ".commands.helpfulcommands.about.links")
+                                getBaseTranslationKey() + ".about.links")
                         )
                 )
                 .appendComponent(bullet)
@@ -417,22 +416,20 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static @NotNull Component getModVersionComponent(@NotNull CommandSourceStack source) {
+    private @NotNull Component getModVersionComponent(@NotNull CommandSourceStack source) {
         String version = HelpfulCommands.api().getModVersion();
         MutableComponent component = Component.literal(version);
 
         if (version.contains("alpha")) {
             HoverEvent hoverEvent = new HoverEvent.ShowText(new ComponentBuilder(source)
-                    .appendTranslatable(Constants.MOD_ID
-                            + ".commands.helpfulcommands.about.details.version_warning.alpha")
+                    .appendTranslatable(getBaseTranslationKey() + ".about.details.version_warning.alpha")
                     .build()
             );
             return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)).withHoverEvent(hoverEvent));
         }
         if (version.contains("beta")) {
             HoverEvent hoverEvent = new HoverEvent.ShowText(new ComponentBuilder(source)
-                    .appendTranslatable(Constants.MOD_ID
-                            + ".commands.helpfulcommands.about.details.version_warning.beta")
+                    .appendTranslatable(getBaseTranslationKey() + ".about.details.version_warning.beta")
                     .build()
             );
             return component.setStyle(Style.EMPTY.withColor(getVersionColor(version)).withHoverEvent(hoverEvent));
@@ -457,7 +454,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     //endregion
 
     //region Commands
-    private static int commands(
+    private int commands(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
             boolean showAll,
@@ -470,7 +467,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
         MutableComponent message = Component.empty().append(Components.title(
                 Constants.MOD_NAME,
-                TranslationManager.translate(source, Constants.MOD_ID + ".commands.helpfulcommands.commands"))
+                TranslationManager.translate(source, getBaseTranslationKey() + ".commands"))
         );
 
         List<CommandListEntry> entries = new ArrayList<>();
@@ -521,7 +518,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             message.append(Component
                     .literal(TranslationManager.translate(
                             source,
-                            Constants.MOD_ID + ".commands.helpfulcommands.commands.no_available_commands")
+                            getBaseTranslationKey() + ".commands.no_available_commands")
                     )
                     .setStyle(Components.colorStyle(StyleColor.SUBTLE)));
         } else {
@@ -540,7 +537,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         return entries.size();
     }
 
-    private static @NotNull Component renderCommandListEntry(
+    private @NotNull Component renderCommandListEntry(
             @NotNull CommandSourceStack source,
             @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
             @NotNull CommandListEntry entry
@@ -596,7 +593,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .append(name);
     }
 
-    private static @NotNull Component getCommandComponent(
+    private @NotNull Component getCommandComponent(
             @NotNull CommandSourceStack source,
             @NotNull CommandDispatcher<CommandSourceStack> dispatcher,
             @NotNull HcCommand command,
@@ -647,7 +644,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                     )
                     .appendWhitespace()
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.helpfulcommands.commands.command_disabled",
+                            getBaseTranslationKey() + ".commands.command_disabled",
                             Components.colorStyle(StyleColor.UNAVAILABLE)
                     );
         }
@@ -663,7 +660,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         if (!aliases.isEmpty()) {
             ComponentBuilder aliasesHover = new ComponentBuilder(source)
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.helpfulcommands.commands.aliases",
+                            getBaseTranslationKey() + ".commands.aliases",
                             commandNameComponent
                     )
                     .appendNewline();
@@ -687,7 +684,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         if (module != null) {
             Component moduleHover = new ComponentBuilder(source)
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.helpfulcommands.commands.module",
+                            getBaseTranslationKey() + ".commands.module",
                             commandNameComponent,
                             Components.module(source, module)
                     )
@@ -707,7 +704,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     //endregion
 
     //region Modules
-    private static int setModuleEnabled(
+    private int setModuleEnabled(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String moduleId,
             @Nullable Boolean enabled
@@ -730,7 +727,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.helpfulcommands.config.module.set." + newEnabled,
+                getBaseTranslationKey() + ".config.module.set." + newEnabled,
                 Components.module(source, module)
         ), true);
 
@@ -739,7 +736,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     //endregion
 
     //region Styles
-    private static int setActiveStyle(
+    private int setActiveStyle(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Identifier id
     ) throws CommandSyntaxException {
@@ -756,7 +753,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.helpfulcommands.config.style.set",
+                getBaseTranslationKey() + ".config.style.set",
                 Components.style(source, result.getValue())
         ), true);
 

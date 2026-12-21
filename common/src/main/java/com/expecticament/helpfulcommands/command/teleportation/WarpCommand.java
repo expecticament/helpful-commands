@@ -91,7 +91,7 @@ public final class WarpCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name,
             @NotNull Collection<? extends Entity> targets
@@ -117,7 +117,7 @@ public final class WarpCommand extends BaseCommand {
 
         CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.warp",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_NEUTRAL
         );
 

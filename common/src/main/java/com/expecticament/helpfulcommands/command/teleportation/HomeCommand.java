@@ -79,7 +79,7 @@ public final class HomeCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name
     ) throws CommandSyntaxException {
@@ -108,7 +108,7 @@ public final class HomeCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.home",
+                getBaseTranslationKey(),
                 Components.home(source, home)
         ), true);
 

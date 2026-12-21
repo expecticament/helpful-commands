@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.world;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -49,7 +48,7 @@ public final class FireballCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             int power
     ) throws CommandSyntaxException {
@@ -70,10 +69,7 @@ public final class FireballCommand extends BaseCommand {
         fireball.snapTo(spawnPos.x, spawnPos.y + 1.5, spawnPos.z, player.getYRot(), player.getXRot());
         level.addFreshEntity(fireball);
 
-        source.sendSuccess(() -> CommandFeedback.successMessage(
-                source,
-                Constants.MOD_ID + ".commands.fireball"
-        ), true);
+        source.sendSuccess(() -> CommandFeedback.successMessage(source, getBaseTranslationKey()), true);
 
         return Command.SINGLE_SUCCESS;
     }

@@ -1,15 +1,12 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
-import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.api.teleport.HcTeleportRequest;
 import com.expecticament.helpfulcommands.api.teleport.error.TeleportRequestError;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
-import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -35,10 +32,10 @@ public final class TpcancelCommand extends BaseCommand {
             @NotNull CommandBuildContext buildContext,
             @NotNull Commands.CommandSelection commandSelection
     ) {
-        argumentBuilder.executes(TpcancelCommand::execute);
+        argumentBuilder.executes(this::execute);
     }
 
-    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private int execute(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sender = requirePlayer(source);
 
@@ -56,7 +53,7 @@ public final class TpcancelCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.tpcancel",
+                getBaseTranslationKey(),
                 Components.player(source, recipient, request.getRecipientName())
         ), false);
 

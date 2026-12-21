@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.abilities;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -66,7 +65,7 @@ public final class ReachCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             float reach,
             @NotNull Collection<ServerPlayer> targets
@@ -79,7 +78,7 @@ public final class ReachCommand extends BaseCommand {
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.reach" + (reach <= 0 ? ".reset" : ""),
+                getBaseTranslationKey() + (reach <= 0 ? ".reset" : ""),
                 StyleColor.AFFECTED_NEUTRAL
         );
 

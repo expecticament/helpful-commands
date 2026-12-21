@@ -56,7 +56,7 @@ public final class EchestCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .executes(EchestCommand::executeSelf)
+                .executes(this::executeSelf)
                 .then(Commands.argument("target", GameProfileArgument.gameProfile())
                         .requires(Commands.hasPermission(ECHEST_OTHER))
                         .executes(ctx -> execute(
@@ -66,20 +66,20 @@ public final class EchestCommand extends BaseCommand {
                 );
     }
 
-    private static int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private int executeSelf(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer viewer = requirePlayer(source);
         openMenu(viewer, viewer, viewer.getEnderChestInventory(), Component.translatable("container.enderchest"));
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.echest.self"
+                getBaseTranslationKey() + ".self"
         ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<NameAndId> gameProfiles
     ) throws CommandSyntaxException {
@@ -97,7 +97,7 @@ public final class EchestCommand extends BaseCommand {
 
         ComponentBuilder title = new ComponentBuilder(viewer)
                 .setStyle(Style.EMPTY)
-                .appendTranslatable(Constants.MOD_ID + ".commands.echest.screen_title", Component.literal(name));
+                .appendTranslatable(getBaseTranslationKey() + ".screen_title", Component.literal(name));
 
         SimpleContainer inventory;
         if (target != null) {
@@ -115,7 +115,7 @@ public final class EchestCommand extends BaseCommand {
         openMenu(viewer, target, inventory, title.build());
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.echest.other",
+                getBaseTranslationKey() + ".other",
                 Components.player(source, target, name)
         ), true);
 

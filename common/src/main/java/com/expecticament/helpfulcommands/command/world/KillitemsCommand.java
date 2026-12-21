@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.world;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -63,7 +62,7 @@ public final class KillitemsCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             int range,
             @Nullable Predicate<ItemStack> itemPredicate
@@ -94,10 +93,7 @@ public final class KillitemsCommand extends BaseCommand {
                 itemEntity -> itemPredicate == null || itemPredicate.test(itemEntity.getItem())
         );
 
-        CommandFeedback<ItemEntity, Component> feedback = CommandFeedback.items(
-                source,
-                Constants.MOD_ID + ".commands.killitems"
-        );
+        CommandFeedback<ItemEntity, Component> feedback = CommandFeedback.items(source, getBaseTranslationKey());
 
         for (ItemEntity itemEntity : itemEntities) {
             if (itemEntity.getItem().isEmpty()) {

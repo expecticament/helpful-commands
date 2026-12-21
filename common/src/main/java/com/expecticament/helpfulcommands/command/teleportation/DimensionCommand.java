@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -74,7 +73,7 @@ public final class DimensionCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull ServerLevel level,
             @NotNull Collection<? extends Entity> targets
@@ -83,7 +82,7 @@ public final class DimensionCommand extends BaseCommand {
 
         CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.dimension",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_NEUTRAL
         );
 

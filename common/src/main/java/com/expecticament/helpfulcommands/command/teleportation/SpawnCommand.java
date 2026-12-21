@@ -134,16 +134,16 @@ public final class SpawnCommand extends BaseCommand {
                         .requires(Commands.hasPermission(SPAWN_WORLD))
                         .then(Commands.literal("query")
                                 .requires(Commands.hasPermission(SPAWN_WORLD_QUERY))
-                                .executes(SpawnCommand::executeWorldQuery)
+                                .executes(this::executeWorldQuery)
                         )
                         .then(Commands.literal("tp")
                                 .requires(Commands.hasPermission(SPAWN_WORLD_TP))
-                                .executes(SpawnCommand::executeWorldTp)
+                                .executes(this::executeWorldTp)
                         )
                 );
     }
 
-    private static int executePlayerTp(
+    private int executePlayerTp(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable ServerPlayer otherPlayer
     ) throws CommandSyntaxException {
@@ -156,13 +156,10 @@ public final class SpawnCommand extends BaseCommand {
         teleportToRespawn(source, sourcePlayer, respawnData);
 
         Component message = self
-                ? CommandFeedback.successMessage(
-                        source,
-                        Constants.MOD_ID + ".commands.spawn.player.tp.self"
-                )
+                ? CommandFeedback.successMessage(source, getBaseTranslationKey() + ".player.tp.self")
                 : CommandFeedback.successMessage(
                         source,
-                        Constants.MOD_ID + ".commands.spawn.player.tp.other",
+                        getBaseTranslationKey() + ".player.tp.other",
                         Components.player(source, target)
                 );
 
@@ -171,20 +168,20 @@ public final class SpawnCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeWorldTp(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private int executeWorldTp(@NotNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
         teleportToRespawn(source, player, player.level().getRespawnData());
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.spawn.world.tp"
+                getBaseTranslationKey() + ".world.tp"
         ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executePlayerQuery(
+    private int executePlayerQuery(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable ServerPlayer otherPlayer
     ) throws CommandSyntaxException {
@@ -203,7 +200,7 @@ public final class SpawnCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int executeWorldQuery(@NotNull CommandContext<CommandSourceStack> ctx) {
+    private int executeWorldQuery(@NotNull CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         source.sendSystemMessage(infoComponent(
                 source,
@@ -255,7 +252,7 @@ public final class SpawnCommand extends BaseCommand {
         }
     }
 
-    private static @NotNull Component infoComponent(
+    private @NotNull Component infoComponent(
             @NotNull CommandSourceStack source,
             @NotNull LevelData.RespawnData respawnData,
             @NotNull String playerName,
@@ -264,7 +261,7 @@ public final class SpawnCommand extends BaseCommand {
     ) {
         String secondaryTitle = playerSpawn
                 ? playerName
-                : TranslationManager.translate(source, Constants.MOD_ID + ".commands.spawn.info.title.world");
+                : TranslationManager.translate(source, getBaseTranslationKey() + ".info.title.world");
 
         PermissionSet permissions = source.permissions();
         boolean canTeleport = playerSpawn
@@ -310,7 +307,7 @@ public final class SpawnCommand extends BaseCommand {
                 .appendComponent(
                         Components.title(TranslationManager.translate(
                                 source,
-                                Constants.MOD_ID + ".commands.spawn.info.title"),
+                                getBaseTranslationKey() + ".info.title"),
                                 secondaryTitle
                         )
                 )

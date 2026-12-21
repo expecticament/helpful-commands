@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.abilities;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -162,7 +161,7 @@ public final class SpeedCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull SpeedType type,
             float multiplier,
@@ -176,7 +175,7 @@ public final class SpeedCommand extends BaseCommand {
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.speed." + type.getKey(),
+                getBaseTranslationKey() + "." + type.getKey(),
                 StyleColor.AFFECTED_NEUTRAL
         );
 

@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.entities;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -65,7 +64,7 @@ public final class IgniteCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             float duration,
             @NotNull Collection<? extends Entity> targets
@@ -74,7 +73,7 @@ public final class IgniteCommand extends BaseCommand {
 
         CommandFeedback<Entity, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.ignite",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_NEGATIVE
         );
 
@@ -99,10 +98,10 @@ public final class IgniteCommand extends BaseCommand {
         return feedback.getTotal();
     }
 
-    private static @NotNull Component durationComponent(@NotNull CommandSourceStack source, float duration) {
+    private @NotNull Component durationComponent(@NotNull CommandSourceStack source, float duration) {
         return new ComponentBuilder(source)
                 .appendTranslatable(
-                        Constants.MOD_ID + ".commands.ignite.duration",
+                        getBaseTranslationKey() + ".duration",
                         Components.colorStyle(StyleColor.PRIMARY),
                         Component.literal(String.valueOf(duration)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
                 )

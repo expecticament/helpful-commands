@@ -59,7 +59,7 @@ public final class InvseeCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<NameAndId> gameProfiles
     ) throws CommandSyntaxException {
@@ -77,7 +77,7 @@ public final class InvseeCommand extends BaseCommand {
 
         ComponentBuilder title = new ComponentBuilder(viewer)
                 .setStyle(Style.EMPTY)
-                .appendTranslatable(Constants.MOD_ID + ".commands.invsee.screen_title", Component.literal(name));
+                .appendTranslatable(getBaseTranslationKey() + ".screen_title", Component.literal(name));
 
         Container inventory;
         if (target != null) {
@@ -98,7 +98,7 @@ public final class InvseeCommand extends BaseCommand {
         ));
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.invsee",
+                getBaseTranslationKey(),
                 Components.player(source, target, name)
         ), true);
 

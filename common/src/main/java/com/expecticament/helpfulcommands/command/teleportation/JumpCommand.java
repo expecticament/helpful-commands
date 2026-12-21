@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -58,7 +57,7 @@ public final class JumpCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable Double distance,
             boolean checkBlocks
@@ -96,7 +95,7 @@ public final class JumpCommand extends BaseCommand {
         Component location = Components.location(source, safePos, player.level().dimension());
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.jump",
+                getBaseTranslationKey(),
                 location
         ), true);
 

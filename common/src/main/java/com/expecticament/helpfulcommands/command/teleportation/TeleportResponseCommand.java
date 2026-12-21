@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.teleport.HcTeleportRequest;
@@ -67,7 +66,7 @@ public final class TeleportResponseCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands." + getHcCommand().getName(),
+                getBaseTranslationKey(),
                 Components.player(source, sender)
         ), false);
 

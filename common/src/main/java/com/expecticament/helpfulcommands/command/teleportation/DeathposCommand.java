@@ -104,7 +104,7 @@ public final class DeathposCommand extends BaseCommand {
                 );
     }
 
-    private static int query(
+    private int query(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable ServerPlayer target
     ) throws CommandSyntaxException {
@@ -122,11 +122,11 @@ public final class DeathposCommand extends BaseCommand {
         Component message = self
                 ? CommandFeedback.successMessage(
                         source,
-                        Constants.MOD_ID + ".commands.deathpos.query.self",
+                        getBaseTranslationKey() + ".query.self",
                         location)
                 : CommandFeedback.successMessage(
                         source,
-                        Constants.MOD_ID + ".commands.deathpos.query.other",
+                        getBaseTranslationKey() + ".query.other",
                         Components.player(source, player),
                         location
                 );
@@ -136,7 +136,7 @@ public final class DeathposCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int teleport(
+    private int teleport(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable ServerPlayer target
     ) throws CommandSyntaxException {
@@ -164,11 +164,11 @@ public final class DeathposCommand extends BaseCommand {
         Component message = self
                 ? CommandFeedback.successMessage(
                         source,
-                        Constants.MOD_ID + ".commands.deathpos.teleport.self"
+                        getBaseTranslationKey() + ".teleport.self"
                 )
                 : CommandFeedback.successMessage(
                         source,
-                        Constants.MOD_ID + ".commands.deathpos.teleport.other",
+                        getBaseTranslationKey() + ".teleport.other",
                         Components.player(source, player)
                 );
 

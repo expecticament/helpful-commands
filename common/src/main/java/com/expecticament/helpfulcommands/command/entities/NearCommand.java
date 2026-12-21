@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.entities;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -62,7 +61,7 @@ public final class NearCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             int range
     ) throws CommandSyntaxException {
@@ -107,7 +106,7 @@ public final class NearCommand extends BaseCommand {
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
         Component title = CommandFeedback.successMessageSingularOrPlural(
                 source,
-                Constants.MOD_ID + ".commands.near",
+                getBaseTranslationKey(),
                 nearbyPlayers.size(),
                 countComponent,
                 rangeComponent
@@ -123,7 +122,7 @@ public final class NearCommand extends BaseCommand {
             Component entryComponent = Components.intoBulletedListEntry(
                     new ComponentBuilder(source)
                             .appendTranslatable(
-                                    Constants.MOD_ID + ".commands.near.entry",
+                                    getBaseTranslationKey() + ".entry",
                                     playerComponent,
                                     distanceComponent
                             )
@@ -153,7 +152,7 @@ public final class NearCommand extends BaseCommand {
             entries
                     .appendNewline()
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.near.more",
+                            getBaseTranslationKey() + ".more",
                             style,
                             Component.literal(String.valueOf(nearbyPlayers.size() - MAX_ENTRIES)).withStyle(style)
                     );

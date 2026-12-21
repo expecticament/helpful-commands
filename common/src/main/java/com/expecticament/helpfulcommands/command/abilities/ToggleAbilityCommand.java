@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.abilities;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -76,7 +75,7 @@ public abstract class ToggleAbilityCommand extends BaseCommand {
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                getTranslationKey() + "." + state,
+                getBaseTranslationKey() + "." + state,
                 StyleColor.AFFECTED_NEUTRAL
         );
 
@@ -98,9 +97,5 @@ public abstract class ToggleAbilityCommand extends BaseCommand {
         source.sendSuccess(() -> message, true);
 
         return feedback.getTotal();
-    }
-
-    private @NotNull String getTranslationKey() {
-        return Constants.MOD_ID + ".commands." + getHcCommand().getName();
     }
 }

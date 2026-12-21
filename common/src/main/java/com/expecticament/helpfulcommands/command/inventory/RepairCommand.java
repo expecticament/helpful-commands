@@ -68,7 +68,7 @@ public final class RepairCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull Collection<ServerPlayer> targets
     ) throws CommandSyntaxException {
@@ -77,7 +77,7 @@ public final class RepairCommand extends BaseCommand {
 
         CommandFeedback<AffectedItem, Component> feedback = AffectedItem.feedback(
                 source,
-                Constants.MOD_ID + ".commands.repair",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_POSITIVE
         );
 

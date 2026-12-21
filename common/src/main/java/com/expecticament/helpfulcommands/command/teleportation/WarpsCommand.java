@@ -168,7 +168,7 @@ public final class WarpsCommand extends BaseCommand {
                 );
     }
 
-    private static int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) throws CommandSyntaxException {
+    private int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         boolean editPermission = WarpPermissions.WARPS_EDIT.check(source.permissions());
         boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source.permissions());
@@ -184,7 +184,7 @@ public final class WarpsCommand extends BaseCommand {
         }
 
         MutableComponent message = Component.empty()
-                .append(Components.title(TranslationManager.translate(source, Constants.MOD_ID + ".commands.warps.list")))
+                .append(Components.title(TranslationManager.translate(source, getBaseTranslationKey() + ".list")))
                 .append(Pagination.of(
                         source,
                         warps,
@@ -211,7 +211,7 @@ public final class WarpsCommand extends BaseCommand {
                 .append(Components.removeButton(source, removePermission, true, "/warps remove " + warp.getName()));
     }
 
-    private static int info(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name) throws CommandSyntaxException {
+    private int info(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         HcWarp warp = requireSuccess(source, HelpfulCommands.api().getWarpManager().getWarp(name), name);
 
@@ -236,7 +236,7 @@ public final class WarpsCommand extends BaseCommand {
                 .build();
 
         ComponentBuilder builder = new ComponentBuilder(source).appendComponent(Components.title(
-                TranslationManager.translate(source, Constants.MOD_ID + ".commands.warps.info"), warpName)
+                TranslationManager.translate(source, getBaseTranslationKey() + ".info"), warpName)
         );
         String description = warp.getDescription();
         if (!description.isBlank()) {
@@ -264,8 +264,8 @@ public final class WarpsCommand extends BaseCommand {
             HoverEvent hoverEvent = new HoverEvent.ShowText(
                     new ComponentBuilder(source)
                             .appendTranslatable(
-                                    "%s.commands.warps.info.restricted.%s.hover".formatted(
-                                            Constants.MOD_ID,
+                                    "%s.info.restricted.%s.hover".formatted(
+                                            getBaseTranslationKey(),
                                             usesLuckPerms ? "permission" : "op_level"
                                     ),
                                     falseComponent(null, null),
@@ -279,7 +279,7 @@ public final class WarpsCommand extends BaseCommand {
                     : null;
             Component restrictedComponent = new ComponentBuilder(source)
                     .appendTranslatable(
-                            Constants.MOD_ID + ".commands.warps.info.restricted",
+                            getBaseTranslationKey() + ".info.restricted",
                             Components.colorStyle(StyleColor.LIST_ENTRY),
                             warp.isRestricted() ? trueComponent(hoverEvent, clickEvent) : falseComponent(hoverEvent, clickEvent)
                     )
@@ -300,7 +300,7 @@ public final class WarpsCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int add(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @Nullable Vec3 position, @Nullable Coordinates rotation, @Nullable ServerLevel dimension) throws CommandSyntaxException {
+    private int add(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @Nullable Vec3 position, @Nullable Coordinates rotation, @Nullable ServerLevel dimension) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         WarpManagerImpl manager = HelpfulCommands.api().getWarpManager();
         HcLocation location = getLocation(source, position, rotation, dimension);
@@ -315,28 +315,28 @@ public final class WarpsCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.warps.add",
+                getBaseTranslationKey() + ".add",
                 Components.warp(source, warp)
         ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int remove(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name) throws CommandSyntaxException {
+    private int remove(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         Result<HcWarp, WarpError> result = HelpfulCommands.api().getWarpManager().removeWarp(name);
         HcWarp warp = requireSuccess(source, result, name);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.warps.remove",
+                getBaseTranslationKey() + ".remove",
                 Components.warp(warp.getName())
         ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int setName(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @NotNull String newName) throws CommandSyntaxException {
+    private int setName(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @NotNull String newName) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         WarpManagerImpl manager = HelpfulCommands.api().getWarpManager();
         HcWarp current = requireSuccess(source, manager.getWarp(name), name);
@@ -355,7 +355,7 @@ public final class WarpsCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.warps.edit.name",
+                getBaseTranslationKey() + ".edit.name",
                 Components.warp(oldName),
                 Components.warp(source, warp)
         ), true);
@@ -363,14 +363,15 @@ public final class WarpsCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int setDescription(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @NotNull String description) throws CommandSyntaxException {
+    private int setDescription(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @NotNull String description) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         Result<HcWarp, WarpError> result = HelpfulCommands.api().getWarpManager().setWarpDescription(name, description);
         HcWarp warp = requireSuccess(source, result, name);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.warps.edit.description" + (warp.getDescription().isBlank() ? ".removed" : ""),
+                getBaseTranslationKey()
+                        + ".edit.description" + (warp.getDescription().isBlank() ? ".removed" : ""),
                 Components.warp(source, warp),
                 Component.literal(warp.getDescription()).setStyle(Components.colorStyle(StyleColor.PRIMARY))
         ), true);
@@ -378,7 +379,7 @@ public final class WarpsCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int setLocation(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @Nullable Vec3 position, @Nullable Coordinates rotation, @Nullable ServerLevel dimension) throws CommandSyntaxException {
+    private int setLocation(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, @Nullable Vec3 position, @Nullable Coordinates rotation, @Nullable ServerLevel dimension) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
 
         HcLocation location = getLocation(source, position, rotation, dimension);
@@ -387,7 +388,7 @@ public final class WarpsCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.warps.edit.location",
+                getBaseTranslationKey() + ".edit.location",
                 Components.warp(source, warp),
                 Components.location(source, location.position(), location.dimension())
         ), true);
@@ -395,14 +396,14 @@ public final class WarpsCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int setRestricted(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, boolean restricted) throws CommandSyntaxException {
+    private int setRestricted(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull String name, boolean restricted) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         Result<HcWarp, WarpError> result = HelpfulCommands.api().getWarpManager().setWarpRestricted(name, restricted);
         HcWarp warp = requireSuccess(source, result, name);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.warps.edit.restricted",
+                getBaseTranslationKey() + ".edit.restricted",
                 Components.warp(source, warp),
                 Component.literal(String.valueOf(restricted)).setStyle(Components.colorStyle(StyleColor.PRIMARY))
         ), true);

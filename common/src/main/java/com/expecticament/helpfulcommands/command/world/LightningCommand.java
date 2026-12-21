@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.world;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -66,7 +65,7 @@ public final class LightningCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull Vec3 position) {
+    private int execute(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull Vec3 position) {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = source.getLevel();
 
@@ -77,7 +76,7 @@ public final class LightningCommand extends BaseCommand {
         Component location = Components.location(source, position, level.dimension());
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.lightning",
+                getBaseTranslationKey(),
                 location
         ), true);
 

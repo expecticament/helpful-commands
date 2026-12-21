@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.command.inventory;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
@@ -107,7 +106,7 @@ public final class DisenchantCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @Nullable Holder<Enchantment> enchantment,
             @NotNull Collection<? extends Entity> targets
@@ -117,7 +116,7 @@ public final class DisenchantCommand extends BaseCommand {
 
         CommandFeedback<AffectedEntry, AffectedEntry> feedback = new CommandFeedback<>(
                 source,
-                Constants.MOD_ID + ".commands.disenchant",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_NEUTRAL,
                 entry -> entry.removed().size(),
                 AffectedEntry::target,
@@ -161,7 +160,7 @@ public final class DisenchantCommand extends BaseCommand {
         if (entry != null && entry.target() == source.getPlayer()) {
             source.sendSuccess(() -> CommandFeedback.successMessageSingularOrPlural(
                     source,
-                    Constants.MOD_ID + ".commands.disenchant.self",
+                    getBaseTranslationKey() + ".self",
                     feedback.getTotal(),
                     removedCountComponent(source, entry.removed()),
                     entry.item()
@@ -237,7 +236,9 @@ public final class DisenchantCommand extends BaseCommand {
 
         return Component
                 .literal(String.valueOf(removed.size()))
-                .setStyle(Components.colorStyle(StyleColor.PRIMARY).withHoverEvent(new HoverEvent.ShowText(hover.build())));
+                .setStyle(Components
+                        .colorStyle(StyleColor.PRIMARY)
+                        .withHoverEvent(new HoverEvent.ShowText(hover.build())));
     }
 
     private static @NotNull Component hoverEntry(@NotNull CommandSourceStack source, @NotNull AffectedEntry entry) {

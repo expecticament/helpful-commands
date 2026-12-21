@@ -79,7 +79,7 @@ public final class MoreCommand extends BaseCommand {
                 );
     }
 
-    private static int execute(
+    private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             int amount,
             @NotNull Collection<ServerPlayer> targets
@@ -109,7 +109,7 @@ public final class MoreCommand extends BaseCommand {
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                Constants.MOD_ID + ".commands.more",
+                getBaseTranslationKey(),
                 StyleColor.AFFECTED_NEUTRAL
         );
 

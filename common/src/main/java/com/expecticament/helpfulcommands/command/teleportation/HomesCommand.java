@@ -144,7 +144,7 @@ public final class HomesCommand extends BaseCommand {
                 );
     }
 
-    private static int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) throws CommandSyntaxException {
+    private int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
 
@@ -158,10 +158,7 @@ public final class HomesCommand extends BaseCommand {
 
         List<HcHome> homes = result.getValue();
         MutableComponent message = Component.empty()
-                .append(Components.title(TranslationManager.translate(
-                        source,
-                        Constants.MOD_ID + ".commands.homes.list"))
-                )
+                .append(Components.title(TranslationManager.translate(source, getBaseTranslationKey() + ".list")))
                 .append(Pagination.of(
                         source,
                         homes,
@@ -203,7 +200,7 @@ public final class HomesCommand extends BaseCommand {
                 );
     }
 
-    private static int info(
+    private int info(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name
     ) throws CommandSyntaxException {
@@ -233,7 +230,7 @@ public final class HomesCommand extends BaseCommand {
                 .build();
 
         ComponentBuilder builder = new ComponentBuilder(source).appendComponent(Components.title(
-                TranslationManager.translate(source, Constants.MOD_ID + ".commands.homes.info"), homeName)
+                TranslationManager.translate(source, getBaseTranslationKey() + ".info"), homeName)
         );
         builder
                 .appendComponent(Components.intoBulletedListEntry(x))
@@ -271,7 +268,7 @@ public final class HomesCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int add(
+    private int add(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name
     ) throws CommandSyntaxException {
@@ -290,14 +287,14 @@ public final class HomesCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.homes.add",
+                getBaseTranslationKey() + ".add",
                 Components.home(source, home)
         ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int remove(
+    private int remove(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name
     ) throws CommandSyntaxException {
@@ -309,14 +306,14 @@ public final class HomesCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.homes.remove",
+                getBaseTranslationKey() + ".remove",
                 Components.home(home.getName())
         ), true);
 
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int setName(
+    private int setName(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name,
             @NotNull String newName
@@ -341,7 +338,7 @@ public final class HomesCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.homes.edit.name",
+                getBaseTranslationKey() + ".edit.name",
                 Components.home(oldName),
                 Components.home(source, home)
         ), true);
@@ -349,7 +346,7 @@ public final class HomesCommand extends BaseCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int setLocation(
+    private int setLocation(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull String name
     ) throws CommandSyntaxException {
@@ -366,7 +363,7 @@ public final class HomesCommand extends BaseCommand {
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
-                Constants.MOD_ID + ".commands.homes.edit.location",
+                getBaseTranslationKey() + ".edit.location",
                 Components.home(source, home),
                 Components.location(source, location.position(), location.dimension())
         ), true);
