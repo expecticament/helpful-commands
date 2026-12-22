@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
-    public @NotNull PlatformType getPlatformType() {
+    public @NotNull PlatformType getType() {
         return PlatformType.NEO_FORGE;
     }
 
@@ -24,7 +24,7 @@ public final class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public boolean isModLoaded(String modId) {
+    public boolean isModLoaded(@NotNull String modId) {
         return ModList.get().isLoaded(modId);
     }
 

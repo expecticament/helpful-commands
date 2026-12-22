@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class FabricPlatformHelper implements IPlatformHelper {
     @Override
-    public @NotNull PlatformType getPlatformType() {
+    public @NotNull PlatformType getType() {
         return PlatformType.FABRIC;
     }
 
@@ -23,7 +23,7 @@ public final class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public boolean isModLoaded(String modId) {
+    public boolean isModLoaded(@NotNull String modId) {
         return FabricLoader.getInstance().isModLoaded(modId);
     }
 

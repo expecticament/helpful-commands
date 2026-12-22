@@ -2,11 +2,11 @@ package com.expecticament.helpfulcommands.api.internal;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.HelpfulCommandsAPI;
+import com.expecticament.helpfulcommands.api.platform.Platform;
 import com.expecticament.helpfulcommands.command.CommandManagerImpl;
 import com.expecticament.helpfulcommands.event.EventBusImpl;
 import com.expecticament.helpfulcommands.home.HomeManagerImpl;
 import com.expecticament.helpfulcommands.module.ModuleManagerImpl;
-import com.expecticament.helpfulcommands.platform.PlatformImpl;
 import com.expecticament.helpfulcommands.platform.Services;
 import com.expecticament.helpfulcommands.style.StyleManagerImpl;
 import com.expecticament.helpfulcommands.teleport.TeleportRequestManagerImpl;
@@ -22,7 +22,6 @@ public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
 
     private final EventBusImpl eventBus = new EventBusImpl();
 
-    private final PlatformImpl platform = new PlatformImpl();
     private final ModuleManagerImpl moduleManager = new ModuleManagerImpl();
     private final CommandManagerImpl commandManager = new CommandManagerImpl(moduleManager);
     private final StyleManagerImpl styleManager = new StyleManagerImpl();
@@ -46,8 +45,8 @@ public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
     }
 
     @Override
-    public @NotNull PlatformImpl getPlatform() {
-        return platform;
+    public @NotNull Platform getPlatform() {
+        return Services.PLATFORM;
     }
 
     @Override

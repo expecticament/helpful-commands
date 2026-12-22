@@ -1,6 +1,5 @@
 package com.expecticament.helpfulcommands.integration;
 
-import com.expecticament.helpfulcommands.api.platform.EnvironmentType;
 import com.expecticament.helpfulcommands.platform.Services;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;
@@ -11,8 +10,7 @@ import java.util.UUID;
 
 public final class LuckPermsIntegration {
     private static final boolean ENABLED =
-            Services.PLATFORM.isModLoaded("luckperms")
-                    && Services.PLATFORM.getEnvironmentType() == EnvironmentType.DEDICATED;
+            Services.PLATFORM.isModLoaded("luckperms") && Services.PLATFORM.isDedicatedEnvironment();
 
     private LuckPermsIntegration() {
         throw new AssertionError("This class cannot be instantiated");
