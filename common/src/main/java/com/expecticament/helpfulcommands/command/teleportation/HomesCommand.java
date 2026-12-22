@@ -23,9 +23,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -48,16 +45,6 @@ import java.util.UUID;
 public final class HomesCommand extends BaseCommand {
     private static final PermissionCheck HOMES =
             HcPermissions.require("command.homes", PermissionLevel.GAMEMASTERS);
-
-    private static final DynamicCommandExceptionType LIMIT_REACHED =
-            CommandExceptions.simple(Constants.MOD_ID + ".commands.homes.error.limit_reached");
-
-    private static final Dynamic2CommandExceptionType ALREADY_EXISTS =
-            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.homes.error.already_exists");
-
-    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = CommandExceptions.withTwoComponents(
-            Constants.MOD_ID + ".commands.homes.error.invalid_argument"
-    );
 
     private static final int LIST_PAGE_SIZE = 16;
 
@@ -137,7 +124,7 @@ public final class HomesCommand extends BaseCommand {
 
         Result<List<HcHome>, HomeError> result = HelpfulCommands.api().getHomeManager().getHomes(player.getUUID());
         if (result.hasError(HomeError.NOT_INITIALIZED)) {
-            throw HomeCommand.NOT_INITIALIZED.create(source);
+            throw HomeExceptions.NOT_INITIALIZED.create(source);
         }
         if (result.hasError(HomeError.PLAYER_DATA_UNAVAILABLE)) {
             throw CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
@@ -193,7 +180,7 @@ public final class HomesCommand extends BaseCommand {
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = requirePlayer(source);
-        HcHome home = requireSuccess(
+        HcHome home = HomeExceptions.requireSuccess(
                 source,
                 HelpfulCommands.api().getHomeManager().getHome(player.getUUID(), name),
                 name
@@ -267,10 +254,10 @@ public final class HomesCommand extends BaseCommand {
 
         Result<HcHome, HomeError> result = manager.addHome(uuid, name, location);
         if (result.hasError(HomeError.ALREADY_EXISTS)) {
-            HcHome existing = requireSuccess(source, manager.getHome(uuid, name), name);
-            throw ALREADY_EXISTS.create(source, Components.home(existing.getName()));
+            HcHome existing = HomeExceptions.requireSuccess(source, manager.getHome(uuid, name), name);
+            throw HomeExceptions.ALREADY_EXISTS.create(source, Components.home(source, existing));
         }
-        HcHome home = requireSuccess(source, result, name);
+        HcHome home = HomeExceptions.requireSuccess(source, result, name);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
@@ -289,7 +276,7 @@ public final class HomesCommand extends BaseCommand {
         ServerPlayer player = requirePlayer(source);
 
         Result<HcHome, HomeError> result = HelpfulCommands.api().getHomeManager().removeHome(player.getUUID(), name);
-        HcHome home = requireSuccess(source, result, name);
+        HcHome home = HomeExceptions.requireSuccess(source, result, name);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
@@ -309,7 +296,7 @@ public final class HomesCommand extends BaseCommand {
         HomeManager manager = HelpfulCommands.api().getHomeManager();
         ServerPlayer player = requirePlayer(source);
         UUID uuid = player.getUUID();
-        HcHome current = requireSuccess(source, manager.getHome(uuid, name), name);
+        HcHome current = HomeExceptions.requireSuccess(source, manager.getHome(uuid, name), name);
 
         String oldName = current.getName();
         Result<HcHome, HomeError> result = manager.setHomeName(uuid, oldName, newName);
@@ -317,11 +304,11 @@ public final class HomesCommand extends BaseCommand {
             return 0;
         }
         if (result.hasError(HomeError.ALREADY_EXISTS)) {
-            HcHome existing = requireSuccess(source, manager.getHome(uuid, newName), newName);
-            throw ALREADY_EXISTS.create(source, Components.home(existing.getName()));
+            HcHome existing = HomeExceptions.requireSuccess(source, manager.getHome(uuid, newName), newName);
+            throw HomeExceptions.ALREADY_EXISTS.create(source, Components.home(source, existing));
         }
 
-        HcHome home = requireSuccess(source, result, newName);
+        HcHome home = HomeExceptions.requireSuccess(source, result, newName);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
@@ -346,7 +333,7 @@ public final class HomesCommand extends BaseCommand {
                 name,
                 location
         );
-        HcHome home = requireSuccess(source, result, name);
+        HcHome home = HomeExceptions.requireSuccess(source, result, name);
 
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
@@ -364,34 +351,5 @@ public final class HomesCommand extends BaseCommand {
         ServerLevel level = source.getLevel();
 
         return new HcLocation(level.dimension(), pos, rot.y, rot.x);
-    }
-
-    private static @NotNull HcHome requireSuccess(
-            @NotNull CommandSourceStack source,
-            @NotNull Result<HcHome, HomeError> result,
-            @NotNull String name
-    ) throws CommandSyntaxException {
-        if (result.isSuccess()) {
-            return result.getValue();
-        }
-
-        ServerPlayer player = requirePlayer(source);
-        HomeError error = result.getError();
-        throw switch (error) {
-            case NOT_INITIALIZED -> HomeCommand.NOT_INITIALIZED.create(source);
-            case PLAYER_DATA_UNAVAILABLE ->
-                    CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
-            case PLAYER_DATA_SAVE_FAILED ->
-                    CommandExceptions.PLAYER_DATA_SAVE_FAILED.create(source, Components.player(source, player));
-            case NOT_FOUND -> HomeCommand.NOT_FOUND.create(source, Components.home(name));
-            case ALREADY_EXISTS -> ALREADY_EXISTS.create(source, Components.home(name));
-            case SAME_NAME -> throw new IllegalStateException(result.getMessage());
-            case INVALID_ARGUMENT -> INVALID_ARGUMENT.create(
-                    source,
-                    Components.home(name),
-                    Component.literal(result.getMessage()).setStyle(Components.colorStyle(StyleColor.ERROR))
-            );
-            case LIMIT_REACHED -> LIMIT_REACHED.create(source);
-        };
     }
 }

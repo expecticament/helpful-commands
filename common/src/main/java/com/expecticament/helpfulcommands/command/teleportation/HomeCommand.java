@@ -1,12 +1,9 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.home.HcHome;
-import com.expecticament.helpfulcommands.api.home.error.HomeError;
 import com.expecticament.helpfulcommands.api.location.HcLocation;
-import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.HomeSuggestionProvider;
@@ -19,8 +16,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -40,12 +35,6 @@ import java.util.UUID;
 public final class HomeCommand extends BaseCommand {
     public static final PermissionCheck HOME =
             HcPermissions.require("command.home", PermissionLevel.GAMEMASTERS);
-
-    static final DynamicCommandExceptionType NOT_INITIALIZED =
-            CommandExceptions.simple(Constants.MOD_ID + ".commands.home.error.not_initialized");
-
-    static final Dynamic2CommandExceptionType NOT_FOUND =
-            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.home.error.not_found");
 
     public HomeCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HOME);
@@ -78,18 +67,11 @@ public final class HomeCommand extends BaseCommand {
         ServerPlayer player = requirePlayer(source);
         UUID uuid = player.getUUID();
 
-        Result<HcHome, HomeError> result = HelpfulCommands.api().getHomeManager().getHome(uuid, name);
-        if (result.hasError(HomeError.NOT_INITIALIZED)) {
-            throw NOT_INITIALIZED.create(source);
-        }
-        if (result.hasError(HomeError.PLAYER_DATA_UNAVAILABLE)) {
-            throw CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
-        }
-        if (result.hasError(HomeError.NOT_FOUND)) {
-            throw NOT_FOUND.create(source, Components.home(name));
-        }
-
-        HcHome home = result.getValue();
+        HcHome home = HomeExceptions.requireSuccess(
+                source,
+                HelpfulCommands.api().getHomeManager().getHome(uuid, name),
+                name
+        );
         HcLocation location = home.getLocation();
         ServerLevel level = LevelUtil.requireLevel(source, location);
 

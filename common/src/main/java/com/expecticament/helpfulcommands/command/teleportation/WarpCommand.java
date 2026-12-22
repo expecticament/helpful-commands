@@ -1,13 +1,10 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
-import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.location.HcLocation;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
-import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.api.warp.HcWarp;
-import com.expecticament.helpfulcommands.api.warp.error.WarpError;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.WarpSuggestionProvider;
@@ -19,8 +16,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -39,15 +34,6 @@ import java.util.List;
 import java.util.Set;
 
 public final class WarpCommand extends BaseCommand {
-    static final DynamicCommandExceptionType NOT_INITIALIZED =
-            CommandExceptions.simple(Constants.MOD_ID + ".commands.warp.error.not_initialized");
-
-    static final Dynamic2CommandExceptionType NOT_FOUND =
-            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.warp.error.not_found");
-
-    private static final Dynamic2CommandExceptionType NO_PERMISSION =
-            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.warp.error.no_permission");
-
     public WarpCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, WarpPermissions.WARP);
     }
@@ -87,18 +73,14 @@ public final class WarpCommand extends BaseCommand {
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
 
-        Result<HcWarp, WarpError> result = HelpfulCommands.api().getWarpManager().getWarp(name);
-        if (result.hasError(WarpError.NOT_INITIALIZED)) {
-            throw NOT_INITIALIZED.create(source);
-        }
-        if (result.hasError(WarpError.NOT_FOUND)) {
-            throw NOT_FOUND.create(source, Components.warp(name));
-        }
-
-        HcWarp warp = result.getValue();
+        HcWarp warp = WarpExceptions.requireSuccess(
+                source,
+                HelpfulCommands.api().getWarpManager().getWarp(name),
+                name
+        );
 
         if (!WarpPermissions.canTeleport(source.permissions(), warp)) {
-            throw NO_PERMISSION.create(source, Components.warp(warp.getName()));
+            throw WarpExceptions.NO_PERMISSION.create(source, Components.warp(warp.getName()));
         }
 
         HcLocation location = warp.getLocation();
