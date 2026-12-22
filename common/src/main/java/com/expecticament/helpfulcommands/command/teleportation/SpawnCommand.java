@@ -2,7 +2,6 @@ package com.expecticament.helpfulcommands.command.teleportation;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
-import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -258,32 +257,6 @@ public final class SpawnCommand extends BaseCommand {
         );
 
         Vec3 center = Vec3.atCenterOf(respawnData.pos());
-        Component x = Component
-                .literal("x: ")
-                .append(Component
-                        .literal(String.valueOf(center.x()))
-                        .setStyle(Components.colorStyle(StyleColor.AXIS_X))
-                );
-        Component y = Component
-                .literal("y: ")
-                .append(Component
-                        .literal(String.valueOf(center.y()))
-                        .setStyle(Components.colorStyle(StyleColor.AXIS_Y))
-                );
-        Component z = Component
-                .literal("z: ")
-                .append(Component
-                        .literal(String.valueOf(center.z()))
-                        .setStyle(Components.colorStyle(StyleColor.AXIS_Z))
-                );
-        Component dimension = new ComponentBuilder(source)
-                .appendTranslatable(
-                        Constants.MOD_ID + ".common.dimension",
-                        Components.colorStyle(StyleColor.LIST_ENTRY)
-                )
-                .appendLiteral(": ", Components.colorStyle(StyleColor.LIST_ENTRY))
-                .appendComponent(Components.dimension(source, respawnData.dimension()))
-                .build();
 
         ComponentBuilder builder = new ComponentBuilder(source)
                 .appendComponent(
@@ -293,13 +266,7 @@ public final class SpawnCommand extends BaseCommand {
                                 secondaryTitle
                         )
                 )
-                .appendComponent(Components.intoBulletedListEntry(x))
-                .appendNewline()
-                .appendComponent(Components.intoBulletedListEntry(y))
-                .appendNewline()
-                .appendComponent(Components.intoBulletedListEntry(z))
-                .appendNewline()
-                .appendComponent(Components.intoBulletedListEntry(dimension))
+                .appendComponent(Components.locationDetails(source, center, respawnData.dimension()))
                 .appendNewline()
                 .appendNewline()
                 .appendComponent(teleportButton);

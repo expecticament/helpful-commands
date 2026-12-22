@@ -315,6 +315,34 @@ public final class Components {
                 .build();
     }
 
+    public static @NotNull Component locationDetails(
+            @NotNull CommandSourceStack source,
+            @NotNull Vec3 position,
+            @NotNull ResourceKey<Level> levelResourceKey
+    ) {
+        Component x = Component.literal("x: ").append(coordinate(position.x(), StyleColor.AXIS_X));
+        Component y = Component.literal("y: ").append(coordinate(position.y(), StyleColor.AXIS_Y));
+        Component z = Component.literal("z: ").append(coordinate(position.z(), StyleColor.AXIS_Z));
+        Component dimension = new ComponentBuilder(source)
+                .appendTranslatable(
+                        Constants.MOD_ID + ".common.dimension",
+                        colorStyle(StyleColor.LIST_ENTRY)
+                )
+                .appendLiteral(": ", colorStyle(StyleColor.LIST_ENTRY))
+                .appendComponent(dimension(source, levelResourceKey))
+                .build();
+
+        return new ComponentBuilder(source)
+                .appendComponent(intoBulletedListEntry(x))
+                .appendNewline()
+                .appendComponent(intoBulletedListEntry(y))
+                .appendNewline()
+                .appendComponent(intoBulletedListEntry(z))
+                .appendNewline()
+                .appendComponent(intoBulletedListEntry(dimension))
+                .build();
+    }
+
     public static @NotNull Component coordinate(double value, @NotNull StyleColor color) {
         String formatted = BigDecimal.valueOf(value)
                 .setScale(2, RoundingMode.HALF_UP)

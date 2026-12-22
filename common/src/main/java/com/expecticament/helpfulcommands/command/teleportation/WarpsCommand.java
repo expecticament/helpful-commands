@@ -186,15 +186,6 @@ public final class WarpsCommand extends BaseCommand {
         boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source.permissions());
 
         HcLocation location = warp.getLocation();
-        Vec3 position = location.position();
-        Component x = Component.literal("x: ").append(Components.coordinate(position.x(), StyleColor.AXIS_X));
-        Component y = Component.literal("y: ").append(Components.coordinate(position.y(), StyleColor.AXIS_Y));
-        Component z = Component.literal("z: ").append(Components.coordinate(position.z(), StyleColor.AXIS_Z));
-        Component dimension = new ComponentBuilder(source)
-                .appendTranslatable(Constants.MOD_ID + ".common.dimension", Components.colorStyle(StyleColor.LIST_ENTRY))
-                .appendLiteral(": ", Components.colorStyle(StyleColor.LIST_ENTRY))
-                .appendComponent(Components.dimension(source, location.dimension()))
-                .build();
 
         ComponentBuilder builder = new ComponentBuilder(source).appendComponent(Components.title(
                 TranslationManager.translate(source, getBaseTranslationKey() + ".info"), warpName)
@@ -210,13 +201,7 @@ public final class WarpsCommand extends BaseCommand {
             builder.appendComponent(Components.intoBulletedListEntry(descriptionComponent));
         }
         builder
-                .appendComponent(Components.intoBulletedListEntry(x))
-                .appendNewline()
-                .appendComponent(Components.intoBulletedListEntry(y))
-                .appendNewline()
-                .appendComponent(Components.intoBulletedListEntry(z))
-                .appendNewline()
-                .appendComponent(Components.intoBulletedListEntry(dimension))
+                .appendComponent(Components.locationDetails(source, location.position(), location.dimension()))
                 .appendNewline();
         if (editPermission) {
             boolean usesLuckPerms = LuckPermsIntegration.isEnabled();

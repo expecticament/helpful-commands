@@ -84,9 +84,7 @@ public final class TimeCommand extends BaseCommand {
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 Constants.MOD_ID + ".commands.time",
-                Component
-                        .literal(level.dimension().identifier().toString())
-                        .setStyle(Components.colorStyle(StyleColor.PRIMARY)),
+                Components.dimension(source, level.dimension()),
                 timeComponent
         ), true);
 
