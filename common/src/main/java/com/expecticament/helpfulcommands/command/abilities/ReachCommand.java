@@ -26,15 +26,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class ReachCommand extends BaseCommand {
-    private static final PermissionCheck REACH = HcPermissions.require(
-            "command.reach",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck REACH =
+            HcPermissions.require("command.reach", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck REACH_OTHERS = HcPermissions.require(
-            "command.reach.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck REACH_OTHERS =
+            HcPermissions.require("command.reach.others", PermissionLevel.GAMEMASTERS);
 
     public ReachCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, REACH);

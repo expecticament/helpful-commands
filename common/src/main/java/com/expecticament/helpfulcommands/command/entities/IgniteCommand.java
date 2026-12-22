@@ -26,14 +26,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class IgniteCommand extends BaseCommand {
-    private static final PermissionCheck IGNITE = HcPermissions.require(
-            "command.ignite",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck IGNITE_OTHERS = HcPermissions.require(
-            "command.ignite.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck IGNITE =
+            HcPermissions.require("command.ignite", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck IGNITE_OTHERS =
+            HcPermissions.require("command.ignite.others", PermissionLevel.GAMEMASTERS);
 
     public IgniteCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, IGNITE);

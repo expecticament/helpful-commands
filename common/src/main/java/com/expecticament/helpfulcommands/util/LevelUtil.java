@@ -2,25 +2,19 @@ package com.expecticament.helpfulcommands.util;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.location.HcLocation;
-import com.expecticament.helpfulcommands.text.CommandFeedback;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public final class LevelUtil {
-    private static final Dynamic2CommandExceptionType UNKNOWN_DIMENSION = new Dynamic2CommandExceptionType(
-            (source, dimension) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".error.unknown_dimension",
-                    (Component) dimension
-            )
-    );
+    private static final Dynamic2CommandExceptionType UNKNOWN_DIMENSION =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".error.unknown_dimension");
 
     private LevelUtil() {
         throw new AssertionError("This class cannot be instantiated");

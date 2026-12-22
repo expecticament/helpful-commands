@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.inventory;
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.inventory.EchestMenu;
 import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -35,14 +36,11 @@ import java.util.Collection;
 import java.util.UUID;
 
 public final class EchestCommand extends BaseCommand {
-    private static final PermissionCheck ECHEST = HcPermissions.require(
-            "command.echest",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck ECHEST_OTHER = HcPermissions.require(
-            "command.echest.other",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck ECHEST =
+            HcPermissions.require("command.echest", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck ECHEST_OTHER =
+            HcPermissions.require("command.echest.other", PermissionLevel.GAMEMASTERS);
 
     public EchestCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, ECHEST);
@@ -105,7 +103,10 @@ public final class EchestCommand extends BaseCommand {
         } else {
             inventory = OfflinePlayerInventory
                     .open(server, uuid, OfflinePlayerInventory.Type.ENDER_CHEST)
-                    .orElseThrow(() -> PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, name)));
+                    .orElseThrow(() -> CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(
+                            source,
+                            Components.player(source, name)
+                    ));
             title
                     .appendLiteral(" (")
                     .appendTranslatable(Constants.MOD_ID + ".common.offline")

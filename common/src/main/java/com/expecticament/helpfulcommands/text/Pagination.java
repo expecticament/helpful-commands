@@ -5,7 +5,6 @@ import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.api.style.StyleManager;
 import com.expecticament.helpfulcommands.api.style.StyleSymbol;
-import com.expecticament.helpfulcommands.translation.TranslationManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;

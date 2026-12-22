@@ -4,6 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -35,21 +36,14 @@ import java.util.List;
 import java.util.Optional;
 
 public final class SmeltCommand extends BaseCommand {
-    private static final PermissionCheck SMELT = HcPermissions.require(
-            "command.smelt",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SMELT_OTHERS = HcPermissions.require(
-            "command.smelt.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck SMELT =
+            HcPermissions.require("command.smelt", PermissionLevel.GAMEMASTERS);
 
-    private static final DynamicCommandExceptionType ITEM_NOT_SMELTABLE = new DynamicCommandExceptionType(
-            source -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.smelt.error.item_not_smeltable"
-            )
-    );
+    private static final PermissionCheck SMELT_OTHERS =
+            HcPermissions.require("command.smelt.others", PermissionLevel.GAMEMASTERS);
+
+    private static final DynamicCommandExceptionType ITEM_NOT_SMELTABLE =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.smelt.error.item_not_smeltable");
 
     public SmeltCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, SMELT);
@@ -93,7 +87,7 @@ public final class SmeltCommand extends BaseCommand {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
                 if (selfOnly) {
-                    throw EMPTY_MAIN_HAND.create(source);
+                    throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
                 }
                 continue;
             }

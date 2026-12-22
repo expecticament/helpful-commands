@@ -14,6 +14,7 @@ import com.expecticament.helpfulcommands.api.style.StyleSymbol;
 import com.expecticament.helpfulcommands.api.style.error.StyleSetError;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.CommandManagerImpl;
 import com.expecticament.helpfulcommands.command.suggestion.ModuleSuggestionProvider;
 import com.expecticament.helpfulcommands.command.suggestion.StyleSuggestionProvider;
@@ -50,42 +51,26 @@ import java.net.URI;
 import java.util.*;
 
 public final class HelpfulCommandsCommand extends BaseCommand {
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG = HcPermissions.require(
-            "command.helpfulcommands.config",
-            PermissionLevel.ADMINS
-    );
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_SETTING = HcPermissions.require(
-            "command.helpfulcommands.config.setting",
-            PermissionLevel.ADMINS
-    );
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_MODULE = HcPermissions.require(
-            "command.helpfulcommands.config.module",
-            PermissionLevel.ADMINS
-    );
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_STYLE = HcPermissions.require(
-            "command.helpfulcommands.config.style",
-            PermissionLevel.ADMINS
-    );
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG =
+            HcPermissions.require("command.helpfulcommands.config", PermissionLevel.ADMINS);
 
-    private static final DynamicCommandExceptionType CONFIG_NOT_INITIALIZED = new DynamicCommandExceptionType(
-            (source) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.helpfulcommands.config.error.not_initialized"
-            )
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_SETTING =
+            HcPermissions.require("command.helpfulcommands.config.setting", PermissionLevel.ADMINS);
+
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_MODULE =
+            HcPermissions.require("command.helpfulcommands.config.module", PermissionLevel.ADMINS);
+
+    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_STYLE =
+            HcPermissions.require("command.helpfulcommands.config.style", PermissionLevel.ADMINS);
+
+    private static final DynamicCommandExceptionType CONFIG_NOT_INITIALIZED = CommandExceptions.simple(
+            Constants.MOD_ID + ".commands.helpfulcommands.config.error.not_initialized"
     );
-    private static final Dynamic2CommandExceptionType MODULE_NOT_FOUND = new Dynamic2CommandExceptionType(
-            (source, id) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.helpfulcommands.config.module.error.not_found",
-                    Components.module((CommandSourceStack) source, id.toString())
-            )
+    private static final Dynamic2CommandExceptionType MODULE_NOT_FOUND = CommandExceptions.withComponent(
+            Constants.MOD_ID + ".commands.helpfulcommands.config.module.error.not_found"
     );
-    private static final Dynamic2CommandExceptionType STYLE_NOT_FOUND = new Dynamic2CommandExceptionType(
-            (source, id) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.helpfulcommands.config.style.error.not_found",
-                    Components.style((CommandSourceStack) source, id.toString())
-            )
+    private static final Dynamic2CommandExceptionType STYLE_NOT_FOUND = CommandExceptions.withComponent(
+            Constants.MOD_ID + ".commands.helpfulcommands.config.style.error.not_found"
     );
 
     private static final int COMMANDS_PAGE_SIZE = 16;
@@ -714,7 +699,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
         HcModule module = manager.getModule(moduleId);
         if (module == null) {
-            throw MODULE_NOT_FOUND.create(source, moduleId);
+            throw MODULE_NOT_FOUND.create(source, Components.module(source, moduleId));
         }
 
         boolean newEnabled = enabled != null
@@ -748,7 +733,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             throw CONFIG_NOT_INITIALIZED.create(source);
         }
         if (result.hasError(StyleSetError.NOT_FOUND)) {
-            throw STYLE_NOT_FOUND.create(source, id);
+            throw STYLE_NOT_FOUND.create(source, Components.style(source, id.toString()));
         }
 
         source.sendSuccess(() -> CommandFeedback.successMessage(

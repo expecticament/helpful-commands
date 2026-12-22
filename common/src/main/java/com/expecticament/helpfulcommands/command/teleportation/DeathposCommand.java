@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.teleportation;
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -33,40 +34,27 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class DeathposCommand extends BaseCommand {
-    private static final PermissionCheck DEATHPOS = HcPermissions.require(
-            "command.deathpos",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DEATHPOS_TP = HcPermissions.require(
-            "command.deathpos.tp",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DEATHPOS_TP_OTHER = HcPermissions.require(
-            "command.deathpos.tp.other",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DEATHPOS_QUERY = HcPermissions.require(
-            "command.deathpos.query",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DEATHPOS_QUERY_OTHER = HcPermissions.require(
-            "command.deathpos.query.other",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck DEATHPOS =
+            HcPermissions.require("command.deathpos", PermissionLevel.GAMEMASTERS);
 
-    private static final DynamicCommandExceptionType NO_DEATH_POS = new DynamicCommandExceptionType(source ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.self"
-            )
-    );
-    private static final Dynamic2CommandExceptionType NO_DEATH_POS_OTHER = new Dynamic2CommandExceptionType(
-            (source, otherPlayer) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.other",
-                    Components.player((CommandSourceStack) source, (ServerPlayer) otherPlayer)
-            )
-    );
+    private static final PermissionCheck DEATHPOS_TP =
+            HcPermissions.require("command.deathpos.tp", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DEATHPOS_TP_OTHER =
+            HcPermissions.require("command.deathpos.tp.other", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DEATHPOS_QUERY =
+            HcPermissions.require("command.deathpos.query", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DEATHPOS_QUERY_OTHER =
+            HcPermissions.require("command.deathpos.query.other", PermissionLevel.GAMEMASTERS);
+
+    private static final DynamicCommandExceptionType NO_DEATH_POS =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.self");
+
+    private static final Dynamic2CommandExceptionType NO_DEATH_POS_OTHER =
+            CommandExceptions.withComponent(Constants.MOD_ID
+                    + ".commands.deathpos.error.no_death_pos.other");
 
     public DeathposCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, DEATHPOS);
@@ -158,7 +146,7 @@ public final class DeathposCommand extends BaseCommand {
                 sourcePlayer.getYRot(),
                 sourcePlayer.getXRot(),
                 false)) {
-            throw FAILED_TO_TELEPORT.create(source);
+            throw CommandExceptions.FAILED_TO_TELEPORT.create(source);
         }
 
         Component message = self
@@ -188,7 +176,7 @@ public final class DeathposCommand extends BaseCommand {
                 throw NO_DEATH_POS.create(source);
             }
 
-            throw NO_DEATH_POS_OTHER.create(source, player);
+            throw NO_DEATH_POS_OTHER.create(source, Components.player(source, player));
         }
 
         return deathPos.get();

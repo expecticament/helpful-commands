@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.inventory;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -28,14 +29,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class RenameCommand extends BaseCommand {
-    private static final PermissionCheck RENAME = HcPermissions.require(
-            "command.rename",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck RENAME_OTHERS = HcPermissions.require(
-            "command.rename.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck RENAME =
+            HcPermissions.require("command.rename", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck RENAME_OTHERS =
+            HcPermissions.require("command.rename.others", PermissionLevel.GAMEMASTERS);
 
     public RenameCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, RENAME);
@@ -87,7 +85,7 @@ public final class RenameCommand extends BaseCommand {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
                 if (selfOnly) {
-                    throw EMPTY_MAIN_HAND.create(source);
+                    throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
                 }
                 continue;
             }

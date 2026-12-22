@@ -10,10 +10,9 @@ import org.jetbrains.annotations.NotNull;
 
 public final class GodCommand extends ToggleAbilityCommand {
     private static final PermissionCheck GOD = HcPermissions.require("command.god", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck GOD_OTHERS = HcPermissions.require(
-            "command.god.others",
-            PermissionLevel.GAMEMASTERS
-    );
+
+    private static final PermissionCheck GOD_OTHERS =
+            HcPermissions.require("command.god.others", PermissionLevel.GAMEMASTERS);
 
     public GodCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, GOD, GOD_OTHERS);

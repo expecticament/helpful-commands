@@ -4,6 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -27,21 +28,14 @@ import java.util.Collection;
 import java.util.List;
 
 public final class RepairCommand extends BaseCommand {
-    private static final PermissionCheck REPAIR = HcPermissions.require(
-            "command.repair",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck REPAIR_OTHERS = HcPermissions.require(
-            "command.repair.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck REPAIR =
+            HcPermissions.require("command.repair", PermissionLevel.GAMEMASTERS);
 
-    private static final DynamicCommandExceptionType ITEM_NOT_DAMAGEABLE = new DynamicCommandExceptionType(
-            source -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.repair.error.item_not_damageable"
-            )
-    );
+    private static final PermissionCheck REPAIR_OTHERS =
+            HcPermissions.require("command.repair.others", PermissionLevel.GAMEMASTERS);
+
+    private static final DynamicCommandExceptionType ITEM_NOT_DAMAGEABLE =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.repair.error.item_not_damageable");
 
     public RepairCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, REPAIR);
@@ -85,7 +79,7 @@ public final class RepairCommand extends BaseCommand {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
                 if (selfOnly) {
-                    throw EMPTY_MAIN_HAND.create(source);
+                    throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
                 }
                 continue;
             }

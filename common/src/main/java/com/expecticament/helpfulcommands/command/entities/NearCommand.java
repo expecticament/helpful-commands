@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
@@ -32,10 +33,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class NearCommand extends BaseCommand {
-    private static final PermissionCheck NEAR = HcPermissions.require(
-            "command.near",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck NEAR =
+            HcPermissions.require("command.near", PermissionLevel.GAMEMASTERS);
 
     private static final int MAX_ENTRIES = 17;
 
@@ -72,7 +71,10 @@ public final class NearCommand extends BaseCommand {
         if (range < 1) {
             range = maxRange;
         } else if (range > maxRange) {
-            throw RANGE_EXCEEDED.create(source, maxRange);
+            throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
+                    .literal(Integer.toString(maxRange))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
         }
 
         Vec3 center = sourcePlayer.position();

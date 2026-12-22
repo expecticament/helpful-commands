@@ -10,6 +10,7 @@ import com.expecticament.helpfulcommands.api.location.HcLocation;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.HomeSuggestionProvider;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
@@ -45,31 +46,17 @@ import java.util.List;
 import java.util.UUID;
 
 public final class HomesCommand extends BaseCommand {
-    private static final PermissionCheck HOMES = HcPermissions.require(
-            "command.homes",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck HOMES =
+            HcPermissions.require("command.homes", PermissionLevel.GAMEMASTERS);
 
-    private static final Dynamic2CommandExceptionType ALREADY_EXISTS = new Dynamic2CommandExceptionType(
-            (source, name) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.homes.error.already_exists",
-                    Components.home(name.toString())
-            )
-    );
-    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = new Dynamic3CommandExceptionType(
-            (source, name, message) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.homes.error.invalid_argument",
-                    Components.home(name.toString()),
-                    Component.literal(message.toString()).setStyle(Components.colorStyle(StyleColor.ERROR))
-            )
-    );
-    private static final DynamicCommandExceptionType LIMIT_REACHED = new DynamicCommandExceptionType(
-            (source) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.homes.error.limit_reached"
-            )
+    private static final DynamicCommandExceptionType LIMIT_REACHED =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.homes.error.limit_reached");
+
+    private static final Dynamic2CommandExceptionType ALREADY_EXISTS =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.homes.error.already_exists");
+
+    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = CommandExceptions.withTwoComponents(
+            Constants.MOD_ID + ".commands.homes.error.invalid_argument"
     );
 
     private static final int LIST_PAGE_SIZE = 16;
@@ -153,7 +140,7 @@ public final class HomesCommand extends BaseCommand {
             throw HomeCommand.NOT_INITIALIZED.create(source);
         }
         if (result.hasError(HomeError.PLAYER_DATA_UNAVAILABLE)) {
-            throw PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
+            throw CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
         }
 
         List<HcHome> homes = result.getValue();
@@ -281,7 +268,7 @@ public final class HomesCommand extends BaseCommand {
         Result<HcHome, HomeError> result = manager.addHome(uuid, name, location);
         if (result.hasError(HomeError.ALREADY_EXISTS)) {
             HcHome existing = requireSuccess(source, manager.getHome(uuid, name), name);
-            throw ALREADY_EXISTS.create(source, existing.getName());
+            throw ALREADY_EXISTS.create(source, Components.home(existing.getName()));
         }
         HcHome home = requireSuccess(source, result, name);
 
@@ -331,7 +318,7 @@ public final class HomesCommand extends BaseCommand {
         }
         if (result.hasError(HomeError.ALREADY_EXISTS)) {
             HcHome existing = requireSuccess(source, manager.getHome(uuid, newName), newName);
-            throw ALREADY_EXISTS.create(source, existing.getName());
+            throw ALREADY_EXISTS.create(source, Components.home(existing.getName()));
         }
 
         HcHome home = requireSuccess(source, result, newName);
@@ -392,12 +379,18 @@ public final class HomesCommand extends BaseCommand {
         HomeError error = result.getError();
         throw switch (error) {
             case NOT_INITIALIZED -> HomeCommand.NOT_INITIALIZED.create(source);
-            case PLAYER_DATA_UNAVAILABLE -> PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
-            case PLAYER_DATA_SAVE_FAILED -> PLAYER_DATA_SAVE_FAILED.create(source, Components.player(source, player));
-            case NOT_FOUND -> HomeCommand.NOT_FOUND.create(source, name);
-            case ALREADY_EXISTS -> ALREADY_EXISTS.create(source, name);
+            case PLAYER_DATA_UNAVAILABLE ->
+                    CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
+            case PLAYER_DATA_SAVE_FAILED ->
+                    CommandExceptions.PLAYER_DATA_SAVE_FAILED.create(source, Components.player(source, player));
+            case NOT_FOUND -> HomeCommand.NOT_FOUND.create(source, Components.home(name));
+            case ALREADY_EXISTS -> ALREADY_EXISTS.create(source, Components.home(name));
             case SAME_NAME -> throw new IllegalStateException(result.getMessage());
-            case INVALID_ARGUMENT -> INVALID_ARGUMENT.create(source, name, result.getMessage());
+            case INVALID_ARGUMENT -> INVALID_ARGUMENT.create(
+                    source,
+                    Components.home(name),
+                    Component.literal(result.getMessage()).setStyle(Components.colorStyle(StyleColor.ERROR))
+            );
             case LIMIT_REACHED -> LIMIT_REACHED.create(source);
         };
     }

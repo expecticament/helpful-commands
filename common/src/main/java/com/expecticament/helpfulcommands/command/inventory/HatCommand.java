@@ -29,18 +29,14 @@ import java.util.Collection;
 import java.util.List;
 
 public final class HatCommand extends BaseCommand {
-    private static final PermissionCheck HAT = HcPermissions.require(
-            "command.hat",
-            PermissionLevel.ALL
-    );
-    private static final PermissionCheck HAT_ITEM = HcPermissions.require(
-            "command.hat.item",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck HAT_ITEM_OTHERS = HcPermissions.require(
-            "command.hat.item.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck HAT =
+            HcPermissions.require("command.hat", PermissionLevel.ALL);
+
+    private static final PermissionCheck HAT_ITEM =
+            HcPermissions.require("command.hat.item", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck HAT_ITEM_OTHERS =
+            HcPermissions.require("command.hat.item.others", PermissionLevel.GAMEMASTERS);
 
     public HatCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HAT);

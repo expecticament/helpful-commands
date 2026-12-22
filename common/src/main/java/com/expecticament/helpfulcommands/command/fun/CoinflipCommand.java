@@ -28,10 +28,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class CoinflipCommand extends BaseCommand {
-    private static final PermissionCheck COINFLIP = HcPermissions.require(
-            "command.coinflip",
-            PermissionLevel.ALL
-    );
+    private static final PermissionCheck COINFLIP = HcPermissions.require("command.coinflip", PermissionLevel.ALL);
 
     public CoinflipCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, COINFLIP);

@@ -24,42 +24,32 @@ import java.util.Collection;
 import java.util.List;
 
 public final class GmCommand extends BaseCommand {
-    private static final PermissionCheck GM = HcPermissions.require(
-            "command.gm",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_A = HcPermissions.require(
-            "command.gm.a",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_A_OTHERS = HcPermissions.require(
-            "command.gm.a.others",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_C = HcPermissions.require(
-            "command.gm.c",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_C_OTHERS = HcPermissions.require(
-            "command.gm.c.others",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_S = HcPermissions.require(
-            "command.gm.s",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_S_OTHERS = HcPermissions.require(
-            "command.gm.s.others",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_SP = HcPermissions.require(
-            "command.gm.sp",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck GM_SP_OTHERS = HcPermissions.require(
-            "command.gm.sp.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck GM =
+            HcPermissions.require("command.gm", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_A =
+            HcPermissions.require("command.gm.a", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_A_OTHERS =
+            HcPermissions.require("command.gm.a.others", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_C =
+            HcPermissions.require("command.gm.c", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_C_OTHERS =
+            HcPermissions.require("command.gm.c.others", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_S =
+            HcPermissions.require("command.gm.s", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_S_OTHERS =
+            HcPermissions.require("command.gm.s.others", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_SP =
+            HcPermissions.require("command.gm.sp", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck GM_SP_OTHERS =
+            HcPermissions.require("command.gm.sp.others", PermissionLevel.GAMEMASTERS);
 
     public GmCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, GM);

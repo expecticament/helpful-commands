@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.teleportation;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -29,14 +30,11 @@ import java.util.List;
 import java.util.Set;
 
 public final class DimensionCommand extends BaseCommand {
-    private static final PermissionCheck DIMENSION = HcPermissions.require(
-            "command.dimension",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DIMENSION_OTHERS = HcPermissions.require(
-            "command.dimension.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck DIMENSION =
+            HcPermissions.require("command.dimension", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DIMENSION_OTHERS =
+            HcPermissions.require("command.dimension.others", PermissionLevel.GAMEMASTERS);
 
     private enum Result {
         SUCCESS,
@@ -107,7 +105,7 @@ public final class DimensionCommand extends BaseCommand {
 
         if (feedback.isEmpty()) {
             if (failed) {
-                throw FAILED_TO_TELEPORT.create(source);
+                throw CommandExceptions.FAILED_TO_TELEPORT.create(source);
             }
 
             return 0;

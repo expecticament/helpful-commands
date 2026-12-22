@@ -62,8 +62,10 @@ public final class CommandManagerImpl implements CommandManager {
         registerCommand(HcCommand.HOMES, HomesCommand::new);
         registerCommand(HcCommand.WARP, WarpCommand::new);
         registerCommand(HcCommand.WARPS, WarpsCommand::new);
-        registerCommand(HcCommand.TPA, command -> new TeleportRequestCommand(command, TeleportRequestType.TPA));
-        registerCommand(HcCommand.TPAHERE, command -> new TeleportRequestCommand(command, TeleportRequestType.TPAHERE));
+        registerCommand(HcCommand.TPA, command ->
+                new TeleportRequestCommand(command, TeleportRequestType.TPA));
+        registerCommand(HcCommand.TPAHERE, command ->
+                new TeleportRequestCommand(command, TeleportRequestType.TPAHERE));
         registerCommand(HcCommand.TPACCEPT, TeleportResponseCommand::new);
         registerCommand(HcCommand.TPDENY, TeleportResponseCommand::new);
         registerCommand(HcCommand.TPCANCEL, TpcancelCommand::new);
@@ -155,7 +157,7 @@ public final class CommandManagerImpl implements CommandManager {
 
         String name = command.getName();
         if (commands.putIfAbsent(name, command) != null) {
-            throw new IllegalStateException("Command '" + name +"' is already registered");
+            throw new IllegalStateException("Command '" + name + "' is already registered");
         }
 
         factories.put(name, factory);

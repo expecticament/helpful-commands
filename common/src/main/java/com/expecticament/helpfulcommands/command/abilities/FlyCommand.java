@@ -10,10 +10,9 @@ import org.jetbrains.annotations.NotNull;
 
 public final class FlyCommand extends ToggleAbilityCommand {
     private static final PermissionCheck FLY = HcPermissions.require("command.fly", PermissionLevel.GAMEMASTERS);
-    private static final PermissionCheck FLY_OTHERS = HcPermissions.require(
-            "command.fly.others",
-            PermissionLevel.GAMEMASTERS
-    );
+
+    private static final PermissionCheck FLY_OTHERS =
+            HcPermissions.require("command.fly.others", PermissionLevel.GAMEMASTERS);
 
     public FlyCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, FLY, FLY_OTHERS);

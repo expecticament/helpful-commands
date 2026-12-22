@@ -27,26 +27,20 @@ import java.util.Collection;
 import java.util.List;
 
 public final class SpeedCommand extends BaseCommand {
-    private static final PermissionCheck SPEED = HcPermissions.require(
-            "command.speed",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPEED_FLY = HcPermissions.require(
-            "command.speed.fly",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPEED_FLY_OTHERS = HcPermissions.require(
-            "command.speed.fly.others",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPEED_WALK = HcPermissions.require(
-            "command.speed.walk",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPEED_WALK_OTHERS = HcPermissions.require(
-            "command.speed.walk.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck SPEED =
+            HcPermissions.require("command.speed", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPEED_FLY =
+            HcPermissions.require("command.speed.fly", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPEED_FLY_OTHERS =
+            HcPermissions.require("command.speed.fly.others", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPEED_WALK =
+            HcPermissions.require("command.speed.walk", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPEED_WALK_OTHERS =
+            HcPermissions.require("command.speed.walk.others", PermissionLevel.GAMEMASTERS);
 
     private static abstract class SpeedType {
         private final String key;

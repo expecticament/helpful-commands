@@ -4,6 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
@@ -35,57 +36,38 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 public final class SpawnCommand extends BaseCommand {
-    private static final PermissionCheck SPAWN = HcPermissions.require(
-            "command.spawn",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_PLAYER = HcPermissions.require(
-            "command.spawn.player",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_PLAYER_QUERY = HcPermissions.require(
-            "command.spawn.player.query",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_PLAYER_QUERY_OTHER = HcPermissions.require(
-            "command.spawn.player.query.other",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_PLAYER_TP = HcPermissions.require(
-            "command.spawn.player.tp",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_PLAYER_TP_OTHER = HcPermissions.require(
-            "command.spawn.player.tp.other",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_WORLD = HcPermissions.require(
-            "command.spawn.world",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_WORLD_QUERY = HcPermissions.require(
-            "command.spawn.world.query",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck SPAWN_WORLD_TP = HcPermissions.require(
-            "command.spawn.world.tp",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck SPAWN =
+            HcPermissions.require("command.spawn", PermissionLevel.GAMEMASTERS);
 
-    private static final DynamicCommandExceptionType SELF_NOT_SET = new DynamicCommandExceptionType(source ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.spawn.error.self_not_set"
-            )
+    private static final PermissionCheck SPAWN_PLAYER =
+            HcPermissions.require("command.spawn.player", PermissionLevel.GAMEMASTERS);
 
-    );
-    private static final Dynamic2CommandExceptionType TARGET_NOT_SET = new Dynamic2CommandExceptionType(
-            (source, target) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.spawn.error.target_not_set",
-                    Components.player((CommandSourceStack) source, (ServerPlayer) target)
-            )
-    );
+    private static final PermissionCheck SPAWN_PLAYER_QUERY =
+            HcPermissions.require("command.spawn.player.query", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPAWN_PLAYER_QUERY_OTHER =
+            HcPermissions.require("command.spawn.player.query.other", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPAWN_PLAYER_TP =
+            HcPermissions.require("command.spawn.player.tp", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPAWN_PLAYER_TP_OTHER =
+            HcPermissions.require("command.spawn.player.tp.other", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPAWN_WORLD =
+            HcPermissions.require("command.spawn.world", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPAWN_WORLD_QUERY =
+            HcPermissions.require("command.spawn.world.query", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck SPAWN_WORLD_TP =
+            HcPermissions.require("command.spawn.world.tp", PermissionLevel.GAMEMASTERS);
+
+    private static final DynamicCommandExceptionType SELF_NOT_SET =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.spawn.error.self_not_set");
+
+    private static final Dynamic2CommandExceptionType TARGET_NOT_SET =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.spawn.error.target_not_set");
 
     public SpawnCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, SPAWN);
@@ -224,7 +206,7 @@ public final class SpawnCommand extends BaseCommand {
                 throw SELF_NOT_SET.create(source);
             }
 
-            throw TARGET_NOT_SET.create(source, player);
+            throw TARGET_NOT_SET.create(source, Components.player(source, player));
         }
 
         return respawnConfig.respawnData();
@@ -248,7 +230,7 @@ public final class SpawnCommand extends BaseCommand {
                 respawnData.pitch(),
                 false)
         ) {
-            throw FAILED_TO_TELEPORT.create(source);
+            throw CommandExceptions.FAILED_TO_TELEPORT.create(source);
         }
     }
 

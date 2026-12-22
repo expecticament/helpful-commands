@@ -30,22 +30,17 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 
 public final class DmgCommand extends BaseCommand {
-    private static final PermissionCheck DMG = HcPermissions.require(
-            "command.dmg",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DMG_AT = HcPermissions.require(
-            "command.dmg.at",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DMG_BY = HcPermissions.require(
-            "command.dmg.by",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DMG_BY_FROM = HcPermissions.require(
-            "command.dmg.by.from",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck DMG =
+            HcPermissions.require("command.dmg", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DMG_AT =
+            HcPermissions.require("command.dmg.at", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DMG_BY =
+            HcPermissions.require("command.dmg.by", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DMG_BY_FROM =
+            HcPermissions.require("command.dmg.by.from", PermissionLevel.GAMEMASTERS);
 
     private static final SimpleCommandExceptionType ERROR_INVULNERABLE = new SimpleCommandExceptionType(
             Component.translatable("commands.damage.invulnerable")

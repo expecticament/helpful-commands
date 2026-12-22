@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
@@ -25,18 +26,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 
 public final class CoordsCommand extends BaseCommand {
-    private static final PermissionCheck COORDS = HcPermissions.require(
-            "command.coords",
-            PermissionLevel.ALL
-    );
-    private static final PermissionCheck COORDS_SHARE = HcPermissions.require(
-            "command.coords.share",
-            PermissionLevel.ALL
-    );
-    private static final PermissionCheck COORDS_QUERY_OTHER = HcPermissions.require(
-            "command.coords.query.other",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck COORDS =
+            HcPermissions.require("command.coords", PermissionLevel.ALL);
+
+    private static final PermissionCheck COORDS_SHARE =
+            HcPermissions.require("command.coords.share", PermissionLevel.ALL);
+
+    private static final PermissionCheck COORDS_QUERY_OTHER =
+            HcPermissions.require("command.coords.query.other", PermissionLevel.GAMEMASTERS);
 
     public CoordsCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, COORDS);
@@ -140,7 +137,7 @@ public final class CoordsCommand extends BaseCommand {
         }
 
         if (feedback.isEmpty()) {
-            throw TARGET_MUST_BE_OTHER_PLAYER.create(source);
+            throw CommandExceptions.TARGET_MUST_BE_OTHER_PLAYER.create(source);
         }
 
         ServerPlayer target = feedback.getOnlyEntry();

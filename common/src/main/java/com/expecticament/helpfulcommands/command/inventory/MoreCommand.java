@@ -4,6 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -32,22 +33,14 @@ import java.util.Collection;
 import java.util.List;
 
 public final class MoreCommand extends BaseCommand {
-    private static final PermissionCheck MORE = HcPermissions.require(
-            "command.more",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck MORE_OTHERS = HcPermissions.require(
-            "command.more.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck MORE =
+            HcPermissions.require("command.more", PermissionLevel.GAMEMASTERS);
 
-    private static final Dynamic2CommandExceptionType AMOUNT_EXCEEDED = new Dynamic2CommandExceptionType(
-            (source, maxAmount) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.more.error.amount_exceeded",
-                    Component.literal(maxAmount.toString()).setStyle(Components.colorStyle(StyleColor.PRIMARY))
-            )
-    );
+    private static final PermissionCheck MORE_OTHERS =
+            HcPermissions.require("command.more.others", PermissionLevel.GAMEMASTERS);
+
+    private static final Dynamic2CommandExceptionType AMOUNT_EXCEEDED =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.more.error.amount_exceeded");
 
     public MoreCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, MORE);
@@ -89,13 +82,16 @@ public final class MoreCommand extends BaseCommand {
 
         int maxAmount = 63; // TODO: config
         if (amount > maxAmount) {
-            throw AMOUNT_EXCEEDED.create(source, maxAmount);
+            throw AMOUNT_EXCEEDED.create(source, Component
+                    .literal(Integer.toString(maxAmount))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
         }
 
         if (amount == 0) {
             ItemStack stack = requirePlayer(source).getMainHandItem();
             if (stack.isEmpty()) {
-                throw EMPTY_MAIN_HAND.create(source);
+                throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
             }
             amount = Math.min(stack.getMaxStackSize() - stack.getCount(), maxAmount);
             if (amount <= 0) {
@@ -117,7 +113,7 @@ public final class MoreCommand extends BaseCommand {
             ItemStack itemStack = target.getMainHandItem();
             if (itemStack.isEmpty()) {
                 if (selfOnly) {
-                    throw EMPTY_MAIN_HAND.create(source);
+                    throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
                 }
                 continue;
             }

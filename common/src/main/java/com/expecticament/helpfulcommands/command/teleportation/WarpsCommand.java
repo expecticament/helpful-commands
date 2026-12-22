@@ -9,6 +9,7 @@ import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.api.warp.HcWarp;
 import com.expecticament.helpfulcommands.api.warp.error.WarpError;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.WarpSuggestionProvider;
 import com.expecticament.helpfulcommands.integration.LuckPermsIntegration;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
@@ -25,7 +26,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -52,41 +52,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class WarpsCommand extends BaseCommand {
-    private static final DynamicCommandExceptionType NOT_INITIALIZED = new DynamicCommandExceptionType((source) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warp.error.not_initialized"
-            )
+    private static final Dynamic2CommandExceptionType ALREADY_EXISTS =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.warps.error.already_exists");
+
+    private static final Dynamic2CommandExceptionType NO_PERMISSION_INFO =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.warps.error.no_permission.info");
+
+    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = CommandExceptions.withTwoComponents(
+            Constants.MOD_ID + ".commands.warps.error.invalid_argument"
     );
-    private static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType((source, name) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warp.error.not_found",
-                    Components.warp(name.toString())
-            )
-    );
-    private static final Dynamic2CommandExceptionType ALREADY_EXISTS = new Dynamic2CommandExceptionType((source, name) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warps.error.already_exists",
-                    Components.warp(name.toString())
-            )
-    );
-    private static final Dynamic2CommandExceptionType NO_PERMISSION_INFO = new Dynamic2CommandExceptionType((source, name) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warps.error.no_permission.info",
-                    Components.warp(name.toString())
-            )
-    );
-    private static final Dynamic3CommandExceptionType INVALID_ARGUMENT = new Dynamic3CommandExceptionType((source, name, message) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warps.error.invalid_argument",
-                    Components.warp(name.toString()),
-                    Component.literal(message.toString()).setStyle(Components.colorStyle(StyleColor.ERROR))
-            )
-    );
+
 
     private static final int LIST_PAGE_SIZE = 16;
 
@@ -175,7 +150,7 @@ public final class WarpsCommand extends BaseCommand {
 
         Result<List<HcWarp>, WarpError> warpsResult = HelpfulCommands.api().getWarpManager().getWarps();
         if (warpsResult.hasError(WarpError.NOT_INITIALIZED)) {
-            throw NOT_INITIALIZED.create(source);
+            throw WarpCommand.NOT_INITIALIZED.create(source);
         }
 
         List<HcWarp> warps = new ArrayList<>(warpsResult.getValue());
@@ -216,7 +191,7 @@ public final class WarpsCommand extends BaseCommand {
         HcWarp warp = requireSuccess(source, HelpfulCommands.api().getWarpManager().getWarp(name), name);
 
         if (!WarpPermissions.canViewInfo(source.permissions(), warp)) {
-            throw NO_PERMISSION_INFO.create(source, warp.getName());
+            throw NO_PERMISSION_INFO.create(source, Components.warp(warp.getName()));
         }
 
         String warpName = warp.getName();
@@ -308,7 +283,7 @@ public final class WarpsCommand extends BaseCommand {
         Result<HcWarp, WarpError> result = manager.addWarp(name, location);
         if (result.hasError(WarpError.ALREADY_EXISTS)) {
             HcWarp existing = requireSuccess(source, manager.getWarp(name), name);
-            throw ALREADY_EXISTS.create(source, existing.getName());
+            throw ALREADY_EXISTS.create(source, Components.warp(existing.getName()));
         }
 
         HcWarp warp = requireSuccess(source, result, name);
@@ -348,7 +323,7 @@ public final class WarpsCommand extends BaseCommand {
         }
         if (result.hasError(WarpError.ALREADY_EXISTS)) {
             HcWarp existing = requireSuccess(source, manager.getWarp(newName), newName);
-            throw ALREADY_EXISTS.create(source, existing.getName());
+            throw ALREADY_EXISTS.create(source, Components.warp(existing.getName()));
         }
 
         HcWarp warp = requireSuccess(source, result, newName);
@@ -434,11 +409,15 @@ public final class WarpsCommand extends BaseCommand {
 
         WarpError error = result.getError();
         throw switch (error) {
-            case NOT_INITIALIZED -> NOT_INITIALIZED.create(source);
-            case NOT_FOUND -> NOT_FOUND.create(source, name);
-            case ALREADY_EXISTS -> ALREADY_EXISTS.create(source, name);
+            case NOT_INITIALIZED -> WarpCommand.NOT_INITIALIZED.create(source);
+            case NOT_FOUND -> WarpCommand.NOT_FOUND.create(source, Components.warp(name));
+            case ALREADY_EXISTS -> ALREADY_EXISTS.create(source, Components.warp(name));
             case SAME_NAME -> throw new IllegalStateException(result.getMessage());
-            case INVALID_ARGUMENT -> INVALID_ARGUMENT.create(source, name, result.getMessage());
+            case INVALID_ARGUMENT -> INVALID_ARGUMENT.create(
+                    source,
+                    Components.warp(name),
+                    Component.literal(result.getMessage()).setStyle(Components.colorStyle(StyleColor.ERROR))
+            );
         };
     }
 }

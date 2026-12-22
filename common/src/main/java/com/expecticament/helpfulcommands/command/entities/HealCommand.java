@@ -25,14 +25,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class HealCommand extends BaseCommand {
-    private static final PermissionCheck HEAL = HcPermissions.require(
-            "command.heal",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck HEAL_OTHERS = HcPermissions.require(
-            "command.heal.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck HEAL =
+            HcPermissions.require("command.heal", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck HEAL_OTHERS =
+            HcPermissions.require("command.heal.others", PermissionLevel.GAMEMASTERS);
 
     public HealCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HEAL);

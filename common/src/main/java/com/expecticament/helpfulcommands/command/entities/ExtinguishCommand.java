@@ -23,14 +23,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class ExtinguishCommand extends BaseCommand {
-    private static final PermissionCheck EXTINGUISH = HcPermissions.require(
-            "command.extinguish",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck EXTINGUISH_OTHERS = HcPermissions.require(
-            "command.extinguish.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck EXTINGUISH =
+            HcPermissions.require("command.extinguish", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck EXTINGUISH_OTHERS =
+            HcPermissions.require("command.extinguish.others", PermissionLevel.GAMEMASTERS);
 
     public ExtinguishCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, EXTINGUISH);

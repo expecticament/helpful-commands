@@ -25,14 +25,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class FeedCommand extends BaseCommand {
-    private static final PermissionCheck FEED = HcPermissions.require(
-            "command.feed",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck FEED_OTHERS = HcPermissions.require(
-            "command.feed.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck FEED =
+            HcPermissions.require("command.feed", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck FEED_OTHERS =
+            HcPermissions.require("command.feed.others", PermissionLevel.GAMEMASTERS);
 
     public FeedCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, FEED);

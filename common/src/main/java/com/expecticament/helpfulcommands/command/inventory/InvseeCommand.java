@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.inventory;
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.inventory.InvseeMenu;
 import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
@@ -34,10 +35,8 @@ import java.util.Collection;
 import java.util.UUID;
 
 public final class InvseeCommand extends BaseCommand {
-    private static final PermissionCheck INVSEE = HcPermissions.require(
-            "command.invsee",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck INVSEE =
+            HcPermissions.require("command.invsee", PermissionLevel.GAMEMASTERS);
 
     public InvseeCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, INVSEE);
@@ -72,7 +71,7 @@ public final class InvseeCommand extends BaseCommand {
         UUID uuid = server.usesAuthentication() ? profile.id() : UUIDUtil.createOfflinePlayerUUID(name);
         ServerPlayer target = server.getPlayerList().getPlayer(uuid);
         if (target == viewer) {
-            throw TARGET_MUST_BE_OTHER_PLAYER.create(source);
+            throw CommandExceptions.TARGET_MUST_BE_OTHER_PLAYER.create(source);
         }
 
         ComponentBuilder title = new ComponentBuilder(viewer)
@@ -85,7 +84,10 @@ public final class InvseeCommand extends BaseCommand {
         } else {
             inventory = OfflinePlayerInventory
                     .open(server, uuid, OfflinePlayerInventory.Type.INVENTORY)
-                    .orElseThrow(() -> PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, name)));
+                    .orElseThrow(() -> CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(
+                            source,
+                            Components.player(source, name)
+                    ));
             title
                     .appendLiteral(" (")
                     .appendTranslatable(Constants.MOD_ID + ".common.offline")

@@ -1,9 +1,12 @@
 package com.expecticament.helpfulcommands.command.world;
 
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
+import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -28,10 +31,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public final class KillitemsCommand extends BaseCommand {
-    private static final PermissionCheck KILLITEMS = HcPermissions.require(
-            "command.killitems",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck KILLITEMS =
+            HcPermissions.require("command.killitems", PermissionLevel.GAMEMASTERS);
 
     public KillitemsCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, KILLITEMS);
@@ -73,7 +74,10 @@ public final class KillitemsCommand extends BaseCommand {
         if (range < 1) {
             range = maxRange;
         } else if (range > maxRange){
-            throw RANGE_EXCEEDED.create(source, maxRange);
+            throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
+                    .literal(Integer.toString(maxRange))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
         }
 
         Vec3 center = source.getPosition();
@@ -105,7 +109,7 @@ public final class KillitemsCommand extends BaseCommand {
         }
 
         if (feedback.isEmpty()) {
-            throw NO_ITEMS_FOUND.create(source);
+            throw CommandExceptions.NO_ITEMS_FOUND.create(source);
         }
 
         source.sendSuccess(() -> feedback.countSuccessMessage(

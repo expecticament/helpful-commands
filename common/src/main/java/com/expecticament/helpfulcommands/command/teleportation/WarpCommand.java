@@ -9,6 +9,7 @@ import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.api.warp.HcWarp;
 import com.expecticament.helpfulcommands.api.warp.error.WarpError;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.WarpSuggestionProvider;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -38,26 +39,14 @@ import java.util.List;
 import java.util.Set;
 
 public final class WarpCommand extends BaseCommand {
-    private static final DynamicCommandExceptionType NOT_INITIALIZED = new DynamicCommandExceptionType((source) ->
-            CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warp.error.not_initialized"
-            )
-    );
-    private static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType(
-            (source, name) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warp.error.not_found",
-                    Components.warp(name.toString())
-            )
-    );
-    private static final Dynamic2CommandExceptionType NO_PERMISSION = new Dynamic2CommandExceptionType(
-            (source, name) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.warp.error.no_permission",
-                    Components.warp(name.toString())
-            )
-    );
+    static final DynamicCommandExceptionType NOT_INITIALIZED =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.warp.error.not_initialized");
+
+    static final Dynamic2CommandExceptionType NOT_FOUND =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.warp.error.not_found");
+
+    private static final Dynamic2CommandExceptionType NO_PERMISSION =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.warp.error.no_permission");
 
     public WarpCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, WarpPermissions.WARP);
@@ -103,13 +92,13 @@ public final class WarpCommand extends BaseCommand {
             throw NOT_INITIALIZED.create(source);
         }
         if (result.hasError(WarpError.NOT_FOUND)) {
-            throw NOT_FOUND.create(source, name);
+            throw NOT_FOUND.create(source, Components.warp(name));
         }
 
         HcWarp warp = result.getValue();
 
         if (!WarpPermissions.canTeleport(source.permissions(), warp)) {
-            throw NO_PERMISSION.create(source, warp.getName());
+            throw NO_PERMISSION.create(source, Components.warp(warp.getName()));
         }
 
         HcLocation location = warp.getLocation();
@@ -134,7 +123,7 @@ public final class WarpCommand extends BaseCommand {
         }
 
         if (feedback.isEmpty()) {
-            throw FAILED_TO_TELEPORT.create(source);
+            throw CommandExceptions.FAILED_TO_TELEPORT.create(source);
         }
 
         Component warpName = Components.warp(source, warp);

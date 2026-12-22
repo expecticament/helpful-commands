@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.inventory;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
@@ -36,14 +37,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class DisenchantCommand extends BaseCommand {
-    private static final PermissionCheck DISENCHANT = HcPermissions.require(
-            "command.disenchant",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck DISENCHANT_OTHERS = HcPermissions.require(
-            "command.disenchant.others",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck DISENCHANT =
+            HcPermissions.require("command.disenchant", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck DISENCHANT_OTHERS =
+            HcPermissions.require("command.disenchant.others", PermissionLevel.GAMEMASTERS);
 
     private record RemovedEnchantment(@NotNull Holder<Enchantment> enchantment, int level) {
         @NotNull Component name() {
@@ -129,7 +127,7 @@ public final class DisenchantCommand extends BaseCommand {
                     : entity.getWeaponItem();
             if (itemStack == null || itemStack.isEmpty()) {
                 if (selfOnly) {
-                    throw EMPTY_MAIN_HAND.create(source);
+                    throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
                 }
                 continue;
             }

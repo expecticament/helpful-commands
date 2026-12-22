@@ -24,18 +24,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class LightningCommand extends BaseCommand {
-    private static final PermissionCheck LIGHTNING = HcPermissions.require(
-            "command.lightning",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck LIGHTNING_POSITION = HcPermissions.require(
-            "command.lightning.position",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck LIGHTNING_ENTITY = HcPermissions.require(
-            "command.lightning.entity",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck LIGHTNING =
+            HcPermissions.require("command.lightning", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck LIGHTNING_POSITION =
+            HcPermissions.require("command.lightning.position", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck LIGHTNING_ENTITY =
+            HcPermissions.require("command.lightning.entity", PermissionLevel.GAMEMASTERS);
 
     public LightningCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, LIGHTNING);

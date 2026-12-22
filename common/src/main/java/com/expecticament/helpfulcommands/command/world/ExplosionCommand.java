@@ -1,7 +1,9 @@
 package com.expecticament.helpfulcommands.command.world;
 
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -26,18 +28,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class ExplosionCommand extends BaseCommand {
-    private static final PermissionCheck EXPLOSION = HcPermissions.require(
-            "command.explosion",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck EXPLOSION_POSITION = HcPermissions.require(
-            "command.explosion.position",
-            PermissionLevel.GAMEMASTERS
-    );
-    private static final PermissionCheck EXPLOSION_ENTITY = HcPermissions.require(
-            "command.explosion.entity",
-            PermissionLevel.GAMEMASTERS
-    );
+    private static final PermissionCheck EXPLOSION =
+            HcPermissions.require("command.explosion", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck EXPLOSION_POSITION =
+            HcPermissions.require("command.explosion.position", PermissionLevel.GAMEMASTERS);
+
+    private static final PermissionCheck EXPLOSION_ENTITY =
+            HcPermissions.require("command.explosion.entity", PermissionLevel.GAMEMASTERS);
 
     public ExplosionCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, EXPLOSION);
@@ -101,7 +99,10 @@ public final class ExplosionCommand extends BaseCommand {
 
         int maxPower = 5; // TODO: config / permission meta
         if (power > maxPower) {
-            throw POWER_EXCEEDED.create(source, maxPower);
+            throw CommandExceptions.POWER_EXCEEDED.create(source, Component
+                    .literal(Integer.toString(maxPower))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
         }
 
         ServerLevel level = source.getLevel();

@@ -8,6 +8,7 @@ import com.expecticament.helpfulcommands.api.home.error.HomeError;
 import com.expecticament.helpfulcommands.api.location.HcLocation;
 import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.HomeSuggestionProvider;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
@@ -37,24 +38,14 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class HomeCommand extends BaseCommand {
-    public static final PermissionCheck HOME = HcPermissions.require(
-            "command.home",
-            PermissionLevel.GAMEMASTERS
-    );
+    public static final PermissionCheck HOME =
+            HcPermissions.require("command.home", PermissionLevel.GAMEMASTERS);
 
-    public static final DynamicCommandExceptionType NOT_INITIALIZED = new DynamicCommandExceptionType(
-            (source) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.home.error.not_initialized"
-            )
-    );
-    public static final Dynamic2CommandExceptionType NOT_FOUND = new Dynamic2CommandExceptionType(
-            (source, name) -> CommandFeedback.errorMessage(
-                    (CommandSourceStack) source,
-                    Constants.MOD_ID + ".commands.home.error.not_found",
-                    Components.home(name.toString())
-            )
-    );
+    static final DynamicCommandExceptionType NOT_INITIALIZED =
+            CommandExceptions.simple(Constants.MOD_ID + ".commands.home.error.not_initialized");
+
+    static final Dynamic2CommandExceptionType NOT_FOUND =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.home.error.not_found");
 
     public HomeCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HOME);
@@ -92,10 +83,10 @@ public final class HomeCommand extends BaseCommand {
             throw NOT_INITIALIZED.create(source);
         }
         if (result.hasError(HomeError.PLAYER_DATA_UNAVAILABLE)) {
-            throw PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
+            throw CommandExceptions.PLAYER_DATA_UNAVAILABLE.create(source, Components.player(source, player));
         }
         if (result.hasError(HomeError.NOT_FOUND)) {
-            throw NOT_FOUND.create(source, name);
+            throw NOT_FOUND.create(source, Components.home(name));
         }
 
         HcHome home = result.getValue();
@@ -103,7 +94,7 @@ public final class HomeCommand extends BaseCommand {
         ServerLevel level = LevelUtil.requireLevel(source, location);
 
         if (!teleport(player, location, level)) {
-            throw FAILED_TO_TELEPORT.create(source);
+            throw CommandExceptions.FAILED_TO_TELEPORT.create(source);
         }
 
         source.sendSuccess(() -> CommandFeedback.successMessage(

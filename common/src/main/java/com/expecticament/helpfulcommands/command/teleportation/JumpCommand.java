@@ -1,7 +1,9 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.HcPermissions;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
@@ -68,7 +70,10 @@ public final class JumpCommand extends BaseCommand {
         double maxDistance = 256; // TODO: config / permission meta
         double usedDistance = distance == null ? maxDistance : distance;
         if (usedDistance > maxDistance) {
-            throw RANGE_EXCEEDED.create(source, maxDistance);
+            throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
+                    .literal(Double.toString(maxDistance))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
         }
 
         Vec3 eyePos = player.getEyePosition();

@@ -8,30 +8,23 @@ import net.minecraft.server.permissions.PermissionSet;
 import org.jetbrains.annotations.NotNull;
 
 public final class WarpPermissions {
-    public static final PermissionCheck WARP = HcPermissions.require(
-            "command.warp",
-            PermissionLevel.ALL
-    );
-    public static final PermissionCheck WARP_OTHERS = HcPermissions.require(
-            "command.warp.others",
-            PermissionLevel.GAMEMASTERS
-    );
-    public static final PermissionCheck WARPS = HcPermissions.require(
-            "command.warps",
-            PermissionLevel.ALL
-    );
-    public static final PermissionCheck WARPS_ADD = HcPermissions.require(
-            "command.warps.add",
-            PermissionLevel.ADMINS
-    );
-    public static final PermissionCheck WARPS_EDIT = HcPermissions.require(
-            "command.warps.edit",
-            PermissionLevel.ADMINS
-    );
-    public static final PermissionCheck WARPS_REMOVE = HcPermissions.require(
-            "command.warps.remove",
-            PermissionLevel.ADMINS
-    );
+    public static final PermissionCheck WARP =
+            HcPermissions.require("command.warp", PermissionLevel.ALL);
+
+    public static final PermissionCheck WARP_OTHERS =
+            HcPermissions.require("command.warp.others", PermissionLevel.GAMEMASTERS);
+
+    public static final PermissionCheck WARPS =
+            HcPermissions.require("command.warps", PermissionLevel.ALL);
+
+    public static final PermissionCheck WARPS_ADD =
+            HcPermissions.require("command.warps.add", PermissionLevel.ADMINS);
+
+    public static final PermissionCheck WARPS_EDIT =
+            HcPermissions.require("command.warps.edit", PermissionLevel.ADMINS);
+
+    public static final PermissionCheck WARPS_REMOVE =
+            HcPermissions.require("command.warps.remove", PermissionLevel.ADMINS);
 
     private WarpPermissions() {
         throw new AssertionError("This class cannot be instantiated");
