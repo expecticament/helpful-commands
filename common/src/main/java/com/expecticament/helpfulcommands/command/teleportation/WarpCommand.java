@@ -56,7 +56,7 @@ public final class WarpCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .requires(Commands.hasPermission(WarpPermissions.WARP_OTHERS))
+                                .requires(WarpPermissions.WARP_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         StringArgument.getString(ctx, "name"),
@@ -79,8 +79,8 @@ public final class WarpCommand extends BaseCommand {
                 name
         );
 
-        if (!WarpPermissions.canTeleport(source.permissions(), warp)) {
-            throw WarpExceptions.NO_PERMISSION.create(source, Components.warp(warp.getName()));
+        if (!WarpPermissions.canTeleport(source, warp)) {
+            throw WarpExceptions.NO_PERMISSION.create(source, Components.warp(source, warp));
         }
 
         HcLocation location = warp.getLocation();

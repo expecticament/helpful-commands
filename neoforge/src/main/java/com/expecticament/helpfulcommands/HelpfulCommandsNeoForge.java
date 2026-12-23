@@ -1,7 +1,5 @@
 package com.expecticament.helpfulcommands;
 
-import com.expecticament.helpfulcommands.permission.ModulePermissionCheck;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -16,15 +14,12 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 
 @Mod(Constants.MOD_ID)
 public class HelpfulCommandsNeoForge {
-    public HelpfulCommandsNeoForge(@NotNull IEventBus modEventBus) {
+    public HelpfulCommandsNeoForge() {
         HelpfulCommands.init();
-
-        modEventBus.addListener(this::onRegister);
 
         IEventBus eventBus = NeoForge.EVENT_BUS;
         eventBus.addListener(this::onServerStarting);
@@ -35,14 +30,6 @@ public class HelpfulCommandsNeoForge {
         eventBus.addListener(this::onPlayerLoggedIn);
         eventBus.addListener(this::onPlayerLoggedOut);
         eventBus.addListener(EventPriority.LOWEST, this::onLivingDeath);
-    }
-
-    private void onRegister(@NotNull RegisterEvent event) {
-        event.register(
-                Registries.PERMISSION_CHECK_TYPE,
-                ModulePermissionCheck.ID,
-                () -> ModulePermissionCheck.MAP_CODEC
-        );
     }
 
     private void onServerStarting(@NotNull ServerStartingEvent event) {

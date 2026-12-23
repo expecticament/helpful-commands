@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -15,7 +15,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.NotNull;
@@ -24,32 +23,32 @@ import java.util.Collection;
 import java.util.List;
 
 public final class GmCommand extends BaseCommand {
-    private static final PermissionCheck GM =
-            HcPermissions.require("command.gm", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM =
+            new PermissionRequirement("command.gm", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_A =
-            HcPermissions.require("command.gm.a", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_A =
+            new PermissionRequirement("command.gm.a", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_A_OTHERS =
-            HcPermissions.require("command.gm.a.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_A_OTHERS =
+            new PermissionRequirement("command.gm.a.others", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_C =
-            HcPermissions.require("command.gm.c", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_C =
+            new PermissionRequirement("command.gm.c", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_C_OTHERS =
-            HcPermissions.require("command.gm.c.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_C_OTHERS =
+            new PermissionRequirement("command.gm.c.others", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_S =
-            HcPermissions.require("command.gm.s", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_S =
+            new PermissionRequirement("command.gm.s", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_S_OTHERS =
-            HcPermissions.require("command.gm.s.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_S_OTHERS =
+            new PermissionRequirement("command.gm.s.others", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_SP =
-            HcPermissions.require("command.gm.sp", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_SP =
+            new PermissionRequirement("command.gm.sp", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck GM_SP_OTHERS =
-            HcPermissions.require("command.gm.sp.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement GM_SP_OTHERS =
+            new PermissionRequirement("command.gm.sp.others", PermissionLevel.GAMEMASTERS);
 
     public GmCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, GM);
@@ -72,18 +71,18 @@ public final class GmCommand extends BaseCommand {
     private @NotNull LiteralArgumentBuilder<CommandSourceStack> gameModeBranch(
             @NotNull String literal,
             @NotNull GameType gameType,
-            @NotNull PermissionCheck permission,
-            @NotNull PermissionCheck othersPermission
+            @NotNull PermissionRequirement permission,
+            @NotNull PermissionRequirement othersPermission
     ) {
         return Commands.literal(literal)
-                .requires(Commands.hasPermission(permission))
+                .requires(permission.asPredicate())
                 .executes(ctx -> execute(
                         ctx,
                         gameType,
                         List.of(requirePlayer(ctx.getSource()))
                 ))
                 .then(Commands.argument("targets", EntityArgument.players())
-                        .requires(Commands.hasPermission(othersPermission))
+                        .requires(othersPermission.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 gameType,

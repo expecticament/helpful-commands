@@ -5,7 +5,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -20,7 +20,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -36,11 +35,11 @@ import java.util.List;
 import java.util.Optional;
 
 public final class SmeltCommand extends BaseCommand {
-    private static final PermissionCheck SMELT =
-            HcPermissions.require("command.smelt", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SMELT =
+            new PermissionRequirement("command.smelt", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SMELT_OTHERS =
-            HcPermissions.require("command.smelt.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SMELT_OTHERS =
+            new PermissionRequirement("command.smelt.others", PermissionLevel.GAMEMASTERS);
 
     private static final DynamicCommandExceptionType ITEM_NOT_SMELTABLE =
             CommandExceptions.simple(Constants.MOD_ID + ".commands.smelt.error.item_not_smeltable");
@@ -62,7 +61,7 @@ public final class SmeltCommand extends BaseCommand {
                         List.of(requirePlayer(ctx.getSource()))
                 ))
                 .then(Commands.argument("targets", EntityArgument.players())
-                        .requires(Commands.hasPermission(SMELT_OTHERS))
+                        .requires(SMELT_OTHERS.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 EntityArgument.getPlayers(ctx, "targets")

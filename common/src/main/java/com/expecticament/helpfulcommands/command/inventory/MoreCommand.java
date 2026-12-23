@@ -5,7 +5,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -20,7 +20,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,11 +32,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class MoreCommand extends BaseCommand {
-    private static final PermissionCheck MORE =
-            HcPermissions.require("command.more", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement MORE =
+            new PermissionRequirement("command.more", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck MORE_OTHERS =
-            HcPermissions.require("command.more.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement MORE_OTHERS =
+            new PermissionRequirement("command.more.others", PermissionLevel.GAMEMASTERS);
 
     private static final Dynamic2CommandExceptionType AMOUNT_EXCEEDED =
             CommandExceptions.withComponent(Constants.MOD_ID + ".commands.more.error.amount_exceeded");
@@ -62,7 +61,7 @@ public final class MoreCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .requires(Commands.hasPermission(MORE_OTHERS))
+                                .requires(MORE_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         IntegerArgument.getInteger(ctx, "amount"),

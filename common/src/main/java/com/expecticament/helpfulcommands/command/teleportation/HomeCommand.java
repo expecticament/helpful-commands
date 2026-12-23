@@ -7,7 +7,7 @@ import com.expecticament.helpfulcommands.api.location.HcLocation;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.HomeSuggestionProvider;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.util.LevelUtil;
@@ -23,7 +23,6 @@ import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +32,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class HomeCommand extends BaseCommand {
-    public static final PermissionCheck HOME =
-            HcPermissions.require("command.home", PermissionLevel.GAMEMASTERS);
+    public static final PermissionRequirement HOME =
+            new PermissionRequirement("command.home", PermissionLevel.GAMEMASTERS);
 
     public HomeCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HOME);

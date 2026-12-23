@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -14,7 +14,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -23,11 +22,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class ExtinguishCommand extends BaseCommand {
-    private static final PermissionCheck EXTINGUISH =
-            HcPermissions.require("command.extinguish", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement EXTINGUISH =
+            new PermissionRequirement("command.extinguish", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck EXTINGUISH_OTHERS =
-            HcPermissions.require("command.extinguish.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement EXTINGUISH_OTHERS =
+            new PermissionRequirement("command.extinguish.others", PermissionLevel.GAMEMASTERS);
 
     public ExtinguishCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, EXTINGUISH);
@@ -43,7 +42,7 @@ public final class ExtinguishCommand extends BaseCommand {
         argumentBuilder
                 .executes(ctx -> execute(ctx, List.of(requirePlayer(ctx.getSource()))))
                 .then(Commands.argument("targets", EntityArgument.entities())
-                        .requires(Commands.hasPermission(EXTINGUISH_OTHERS))
+                        .requires(EXTINGUISH_OTHERS.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 EntityArgument.getEntities(ctx, "targets")

@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.inventory;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.util.SoundUtil;
@@ -17,7 +17,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -29,14 +28,14 @@ import java.util.Collection;
 import java.util.List;
 
 public final class HatCommand extends BaseCommand {
-    private static final PermissionCheck HAT =
-            HcPermissions.require("command.hat", PermissionLevel.ALL);
+    private static final PermissionRequirement HAT =
+            new PermissionRequirement("command.hat", PermissionLevel.ALL);
 
-    private static final PermissionCheck HAT_ITEM =
-            HcPermissions.require("command.hat.item", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement HAT_ITEM =
+            new PermissionRequirement("command.hat.item", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck HAT_ITEM_OTHERS =
-            HcPermissions.require("command.hat.item.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement HAT_ITEM_OTHERS =
+            new PermissionRequirement("command.hat.item.others", PermissionLevel.GAMEMASTERS);
 
     public HatCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HAT);
@@ -57,14 +56,14 @@ public final class HatCommand extends BaseCommand {
                     return execute(ctx, hat, List.of(player));
                 })
                 .then(Commands.argument("item", ItemArgument.item())
-                        .requires(Commands.hasPermission(HAT_ITEM))
+                        .requires(HAT_ITEM.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 ItemArgument.getItem(ctx, "item").createItemStack(1),
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .requires(Commands.hasPermission(HAT_ITEM_OTHERS))
+                                .requires(HAT_ITEM_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         ItemArgument.getItem(ctx, "item").createItemStack(1),

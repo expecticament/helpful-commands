@@ -5,7 +5,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -19,7 +19,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -28,11 +27,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class RepairCommand extends BaseCommand {
-    private static final PermissionCheck REPAIR =
-            HcPermissions.require("command.repair", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement REPAIR =
+            new PermissionRequirement("command.repair", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck REPAIR_OTHERS =
-            HcPermissions.require("command.repair.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement REPAIR_OTHERS =
+            new PermissionRequirement("command.repair.others", PermissionLevel.GAMEMASTERS);
 
     private static final DynamicCommandExceptionType ITEM_NOT_DAMAGEABLE =
             CommandExceptions.simple(Constants.MOD_ID + ".commands.repair.error.item_not_damageable");
@@ -54,7 +53,7 @@ public final class RepairCommand extends BaseCommand {
                         List.of(requirePlayer(ctx.getSource()))
                 ))
                 .then(Commands.argument("targets", EntityArgument.players())
-                        .requires(Commands.hasPermission(REPAIR_OTHERS))
+                        .requires(REPAIR_OTHERS.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 EntityArgument.getPlayers(ctx, "targets")

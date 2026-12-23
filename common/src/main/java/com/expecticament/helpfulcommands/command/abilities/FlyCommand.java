@@ -1,18 +1,18 @@
 package com.expecticament.helpfulcommands.command.abilities;
 
 import com.expecticament.helpfulcommands.api.command.HcCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.player.Abilities;
 import org.jetbrains.annotations.NotNull;
 
 public final class FlyCommand extends ToggleAbilityCommand {
-    private static final PermissionCheck FLY = HcPermissions.require("command.fly", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement FLY =
+            new PermissionRequirement("command.fly", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck FLY_OTHERS =
-            HcPermissions.require("command.fly.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement FLY_OTHERS =
+            new PermissionRequirement("command.fly.others", PermissionLevel.GAMEMASTERS);
 
     public FlyCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, FLY, FLY_OTHERS);

@@ -6,7 +6,7 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.inventory.EchestMenu;
 import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -24,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.SimpleContainer;
@@ -36,11 +35,11 @@ import java.util.Collection;
 import java.util.UUID;
 
 public final class EchestCommand extends BaseCommand {
-    private static final PermissionCheck ECHEST =
-            HcPermissions.require("command.echest", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement ECHEST =
+            new PermissionRequirement("command.echest", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck ECHEST_OTHER =
-            HcPermissions.require("command.echest.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement ECHEST_OTHER =
+            new PermissionRequirement("command.echest.other", PermissionLevel.GAMEMASTERS);
 
     public EchestCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, ECHEST);
@@ -56,7 +55,7 @@ public final class EchestCommand extends BaseCommand {
         argumentBuilder
                 .executes(this::executeSelf)
                 .then(Commands.argument("target", GameProfileArgument.gameProfile())
-                        .requires(Commands.hasPermission(ECHEST_OTHER))
+                        .requires(ECHEST_OTHER.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 GameProfileArgument.getGameProfiles(ctx, "target")

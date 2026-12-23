@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -20,7 +20,6 @@ import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -29,11 +28,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class RenameCommand extends BaseCommand {
-    private static final PermissionCheck RENAME =
-            HcPermissions.require("command.rename", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement RENAME =
+            new PermissionRequirement("command.rename", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck RENAME_OTHERS =
-            HcPermissions.require("command.rename.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement RENAME_OTHERS =
+            new PermissionRequirement("command.rename.others", PermissionLevel.GAMEMASTERS);
 
     public RenameCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, RENAME);
@@ -55,7 +54,7 @@ public final class RenameCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .requires(Commands.hasPermission(RENAME_OTHERS))
+                                .requires(RENAME_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         StringArgument.getString(ctx, "new_name"),

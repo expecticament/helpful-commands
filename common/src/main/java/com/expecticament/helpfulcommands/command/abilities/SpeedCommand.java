@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.abilities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -16,7 +16,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,30 +26,30 @@ import java.util.Collection;
 import java.util.List;
 
 public final class SpeedCommand extends BaseCommand {
-    private static final PermissionCheck SPEED =
-            HcPermissions.require("command.speed", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPEED =
+            new PermissionRequirement("command.speed", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPEED_FLY =
-            HcPermissions.require("command.speed.fly", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPEED_FLY =
+            new PermissionRequirement("command.speed.fly", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPEED_FLY_OTHERS =
-            HcPermissions.require("command.speed.fly.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPEED_FLY_OTHERS =
+            new PermissionRequirement("command.speed.fly.others", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPEED_WALK =
-            HcPermissions.require("command.speed.walk", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPEED_WALK =
+            new PermissionRequirement("command.speed.walk", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPEED_WALK_OTHERS =
-            HcPermissions.require("command.speed.walk.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPEED_WALK_OTHERS =
+            new PermissionRequirement("command.speed.walk.others", PermissionLevel.GAMEMASTERS);
 
     private static abstract class SpeedType {
         private final String key;
-        private final PermissionCheck permission, othersPermission;
+        private final PermissionRequirement permission, othersPermission;
         private final float defaultSpeed;
 
         public SpeedType(
                 @NotNull String key,
-                @NotNull PermissionCheck permission,
-                @NotNull PermissionCheck othersPermission,
+                @NotNull PermissionRequirement permission,
+                @NotNull PermissionRequirement othersPermission,
                 float defaultSpeed
         ) {
             this.key = key;
@@ -63,11 +62,11 @@ public final class SpeedCommand extends BaseCommand {
             return key;
         }
 
-        public @NotNull PermissionCheck getPermission() {
+        public @NotNull PermissionRequirement getPermission() {
             return permission;
         }
 
-        public @NotNull PermissionCheck getOthersPermission() {
+        public @NotNull PermissionRequirement getOthersPermission() {
             return othersPermission;
         }
 
@@ -135,7 +134,7 @@ public final class SpeedCommand extends BaseCommand {
 
     private @NotNull LiteralArgumentBuilder<CommandSourceStack> speedTypeBranch(@NotNull SpeedType type) {
         return Commands.literal(type.key)
-                .requires(Commands.hasPermission(type.getPermission()))
+                .requires(type.getPermission().asPredicate())
                 .then(Commands.argument("multiplier", FloatArgument.floatArg(0))
                         .executes(ctx -> execute(
                                 ctx,
@@ -144,7 +143,7 @@ public final class SpeedCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .requires(Commands.hasPermission(type.getOthersPermission()))
+                                .requires(type.getOthersPermission().asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         type,

@@ -72,7 +72,7 @@ public final class WarpsCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.literal("add")
-                        .requires(Commands.hasPermission(WarpPermissions.WARPS_ADD))
+                        .requires(WarpPermissions.WARPS_ADD.asPredicate())
                         .then(Commands.argument("name", StringArgument.word())
                                 .executes(ctx -> add(ctx, StringArgument.getString(ctx, "name"), null, null, null))
                                 .then(Commands.argument("position", Vec3Argument.vec3())
@@ -87,7 +87,7 @@ public final class WarpsCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.literal("edit")
-                        .requires(Commands.hasPermission(WarpPermissions.WARPS_EDIT))
+                        .requires(WarpPermissions.WARPS_EDIT.asPredicate())
                         .then(Commands.argument("name", StringArgument.word())
                                 .suggests(SuggestionProviders.serverOnly(new WarpSuggestionProvider((_, _) -> true)))
                                 .then(Commands.literal("name")
@@ -121,7 +121,7 @@ public final class WarpsCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.literal("remove")
-                        .requires(Commands.hasPermission(WarpPermissions.WARPS_REMOVE))
+                        .requires(WarpPermissions.WARPS_REMOVE.asPredicate())
                         .then(Commands.argument("name", StringArgument.word())
                                 .suggests(SuggestionProviders.serverOnly(new WarpSuggestionProvider((_, _) -> true)))
                                 .executes(ctx -> remove(ctx, StringArgument.getString(ctx, "name")))
@@ -131,8 +131,8 @@ public final class WarpsCommand extends BaseCommand {
 
     private int list(@NotNull CommandContext<CommandSourceStack> ctx, int page) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        boolean editPermission = WarpPermissions.WARPS_EDIT.check(source.permissions());
-        boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source.permissions());
+        boolean editPermission = WarpPermissions.WARPS_EDIT.check(source);
+        boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source);
 
         Result<List<HcWarp>, WarpError> warpsResult = HelpfulCommands.api().getWarpManager().getWarps();
         if (warpsResult.hasError(WarpError.NOT_INITIALIZED)) {
@@ -141,7 +141,7 @@ public final class WarpsCommand extends BaseCommand {
 
         List<HcWarp> warps = new ArrayList<>(warpsResult.getValue());
         if (!editPermission) {
-            warps.removeIf(warp -> !WarpPermissions.canViewInfo(source.permissions(), warp));
+            warps.removeIf(warp -> !WarpPermissions.canViewInfo(source, warp));
         }
 
         MutableComponent message = Component.empty()
@@ -165,7 +165,7 @@ public final class WarpsCommand extends BaseCommand {
         return Component.empty()
                 .append(Components.intoBulletedListEntry(Components.warp(source, warp)))
                 .append(" ")
-                .append(Components.teleportButton(source, WarpPermissions.canTeleport(source.permissions(), warp), true, "/warp " + warp.getName()))
+                .append(Components.teleportButton(source, WarpPermissions.canTeleport(source, warp), true, "/warp " + warp.getName()))
                 .append(" ")
                 .append(Components.editButton(source, editPermission, true, "/warps edit " + warp.getName() + " "))
                 .append(" ")
@@ -176,14 +176,14 @@ public final class WarpsCommand extends BaseCommand {
         CommandSourceStack source = ctx.getSource();
         HcWarp warp = WarpExceptions.requireSuccess(source, HelpfulCommands.api().getWarpManager().getWarp(name), name);
 
-        if (!WarpPermissions.canViewInfo(source.permissions(), warp)) {
-            throw WarpExceptions.NO_PERMISSION_INFO.create(source, Components.warp(warp.getName()));
+        if (!WarpPermissions.canViewInfo(source, warp)) {
+            throw WarpExceptions.NO_PERMISSION_INFO.create(source, Components.warp(source, warp));
         }
 
         String warpName = warp.getName();
-        boolean editPermission = WarpPermissions.WARPS_EDIT.check(source.permissions());
-        boolean teleportPermission = WarpPermissions.canTeleport(source.permissions(), warp);
-        boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source.permissions());
+        boolean editPermission = WarpPermissions.WARPS_EDIT.check(source);
+        boolean teleportPermission = WarpPermissions.canTeleport(source, warp);
+        boolean removePermission = WarpPermissions.WARPS_REMOVE.check(source);
 
         HcLocation location = warp.getLocation();
 

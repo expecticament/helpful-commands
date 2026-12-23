@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -15,7 +15,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,11 +24,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class HealCommand extends BaseCommand {
-    private static final PermissionCheck HEAL =
-            HcPermissions.require("command.heal", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement HEAL =
+            new PermissionRequirement("command.heal", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck HEAL_OTHERS =
-            HcPermissions.require("command.heal.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement HEAL_OTHERS =
+            new PermissionRequirement("command.heal.others", PermissionLevel.GAMEMASTERS);
 
     public HealCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, HEAL);
@@ -55,7 +54,7 @@ public final class HealCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .requires(Commands.hasPermission(HEAL_OTHERS))
+                                .requires(HEAL_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         FloatArgument.getFloat(ctx, "hearts"),

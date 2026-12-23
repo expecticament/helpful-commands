@@ -3,6 +3,7 @@ package com.expecticament.helpfulcommands.command.abilities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -15,19 +16,18 @@ import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.List;
 
 public abstract class ToggleAbilityCommand extends BaseCommand {
-    private final PermissionCheck othersPermission;
+    private final PermissionRequirement othersPermission;
 
     protected ToggleAbilityCommand(
             @NotNull HcCommand hcCommand,
-            @NotNull PermissionCheck permission,
-            @NotNull PermissionCheck othersPermission
+            @NotNull PermissionRequirement permission,
+            @NotNull PermissionRequirement othersPermission
     ) {
         this.othersPermission = othersPermission;
         super(hcCommand, permission);
@@ -56,7 +56,7 @@ public abstract class ToggleAbilityCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .requires(Commands.hasPermission(othersPermission))
+                                .requires(othersPermission.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         BooleanArgument.getBool(ctx, "state"),

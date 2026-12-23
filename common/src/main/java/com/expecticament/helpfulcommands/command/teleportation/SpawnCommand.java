@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -24,9 +24,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -35,32 +33,32 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 public final class SpawnCommand extends BaseCommand {
-    private static final PermissionCheck SPAWN =
-            HcPermissions.require("command.spawn", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN =
+            new PermissionRequirement("command.spawn", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_PLAYER =
-            HcPermissions.require("command.spawn.player", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_PLAYER =
+            new PermissionRequirement("command.spawn.player", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_PLAYER_QUERY =
-            HcPermissions.require("command.spawn.player.query", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_PLAYER_QUERY =
+            new PermissionRequirement("command.spawn.player.query", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_PLAYER_QUERY_OTHER =
-            HcPermissions.require("command.spawn.player.query.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_PLAYER_QUERY_OTHER =
+            new PermissionRequirement("command.spawn.player.query.other", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_PLAYER_TP =
-            HcPermissions.require("command.spawn.player.tp", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_PLAYER_TP =
+            new PermissionRequirement("command.spawn.player.tp", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_PLAYER_TP_OTHER =
-            HcPermissions.require("command.spawn.player.tp.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_PLAYER_TP_OTHER =
+            new PermissionRequirement("command.spawn.player.tp.other", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_WORLD =
-            HcPermissions.require("command.spawn.world", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_WORLD =
+            new PermissionRequirement("command.spawn.world", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_WORLD_QUERY =
-            HcPermissions.require("command.spawn.world.query", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_WORLD_QUERY =
+            new PermissionRequirement("command.spawn.world.query", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck SPAWN_WORLD_TP =
-            HcPermissions.require("command.spawn.world.tp", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement SPAWN_WORLD_TP =
+            new PermissionRequirement("command.spawn.world.tp", PermissionLevel.GAMEMASTERS);
 
     private static final DynamicCommandExceptionType SELF_NOT_SET =
             CommandExceptions.simple(Constants.MOD_ID + ".commands.spawn.error.self_not_set");
@@ -81,15 +79,15 @@ public final class SpawnCommand extends BaseCommand {
     ) {
         argumentBuilder
                 .then(Commands.literal("player")
-                        .requires(Commands.hasPermission(SPAWN_PLAYER))
+                        .requires(SPAWN_PLAYER.asPredicate())
                         .then(Commands.literal("query")
-                                .requires(Commands.hasPermission(SPAWN_PLAYER_QUERY))
+                                .requires(SPAWN_PLAYER_QUERY.asPredicate())
                                 .executes(ctx -> executePlayerQuery(
                                         ctx,
                                         null
                                 ))
                                 .then(Commands.argument("target", EntityArgument.player())
-                                        .requires(Commands.hasPermission(SPAWN_PLAYER_QUERY_OTHER))
+                                        .requires(SPAWN_PLAYER_QUERY_OTHER.asPredicate())
                                         .executes(ctx -> executePlayerQuery(
                                                 ctx,
                                                 EntityArgument.getPlayer(ctx, "target")
@@ -97,13 +95,13 @@ public final class SpawnCommand extends BaseCommand {
                                 )
                         )
                         .then(Commands.literal("tp")
-                                .requires(Commands.hasPermission(SPAWN_PLAYER_TP))
+                                .requires(SPAWN_PLAYER_TP.asPredicate())
                                 .executes(ctx -> executePlayerTp(
                                         ctx,
                                         null
                                 ))
                                 .then(Commands.argument("target", EntityArgument.player())
-                                        .requires(Commands.hasPermission(SPAWN_PLAYER_TP_OTHER))
+                                        .requires(SPAWN_PLAYER_TP_OTHER.asPredicate())
                                         .executes(ctx -> executePlayerTp(
                                                 ctx,
                                                 EntityArgument.getPlayer(ctx, "target")
@@ -112,13 +110,13 @@ public final class SpawnCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.literal("world")
-                        .requires(Commands.hasPermission(SPAWN_WORLD))
+                        .requires(SPAWN_WORLD.asPredicate())
                         .then(Commands.literal("query")
-                                .requires(Commands.hasPermission(SPAWN_WORLD_QUERY))
+                                .requires(SPAWN_WORLD_QUERY.asPredicate())
                                 .executes(this::executeWorldQuery)
                         )
                         .then(Commands.literal("tp")
-                                .requires(Commands.hasPermission(SPAWN_WORLD_TP))
+                                .requires(SPAWN_WORLD_TP.asPredicate())
                                 .executes(this::executeWorldTp)
                         )
                 );
@@ -244,10 +242,9 @@ public final class SpawnCommand extends BaseCommand {
                 ? playerName
                 : TranslationManager.translate(source, getBaseTranslationKey() + ".info.title.world");
 
-        PermissionSet permissions = source.permissions();
         boolean canTeleport = playerSpawn
-                ? SPAWN_PLAYER_TP.check(permissions) && (ownSpawn || SPAWN_PLAYER_TP_OTHER.check(permissions))
-                : SPAWN_WORLD_TP.check(permissions);
+                ? SPAWN_PLAYER_TP.check(source) && (ownSpawn || SPAWN_PLAYER_TP_OTHER.check(source))
+                : SPAWN_WORLD_TP.check(source);
         String command = playerSpawn ? "/spawn player tp" + (ownSpawn ? "" : " " + playerName) : "/spawn world tp";
         Component teleportButton = Components.teleportButton(
                 source,

@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.fun;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.util.SoundUtil;
@@ -17,7 +17,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -28,7 +27,8 @@ import java.util.List;
 import java.util.Locale;
 
 public final class CoinflipCommand extends BaseCommand {
-    private static final PermissionCheck COINFLIP = HcPermissions.require("command.coinflip", PermissionLevel.ALL);
+    private static final PermissionRequirement COINFLIP =
+            new PermissionRequirement("command.coinflip", PermissionLevel.ALL);
 
     public CoinflipCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, COINFLIP);

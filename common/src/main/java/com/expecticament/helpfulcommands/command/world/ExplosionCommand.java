@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.Command;
@@ -21,21 +21,20 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class ExplosionCommand extends BaseCommand {
-    private static final PermissionCheck EXPLOSION =
-            HcPermissions.require("command.explosion", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement EXPLOSION =
+            new PermissionRequirement("command.explosion", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck EXPLOSION_POSITION =
-            HcPermissions.require("command.explosion.position", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement EXPLOSION_POSITION =
+            new PermissionRequirement("command.explosion.position", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck EXPLOSION_ENTITY =
-            HcPermissions.require("command.explosion.entity", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement EXPLOSION_ENTITY =
+            new PermissionRequirement("command.explosion.entity", PermissionLevel.GAMEMASTERS);
 
     public ExplosionCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, EXPLOSION);
@@ -50,7 +49,7 @@ public final class ExplosionCommand extends BaseCommand {
     ) {
         argumentBuilder
                 .then(Commands.argument("position", Vec3Argument.vec3())
-                        .requires(Commands.hasPermission(EXPLOSION_POSITION))
+                        .requires(EXPLOSION_POSITION.asPredicate())
                         .then(Commands.argument("power", IntegerArgument.integer(1))
                                 .executes(ctx -> execute(
                                         ctx,
@@ -69,7 +68,7 @@ public final class ExplosionCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.argument("target", EntityArgument.entity())
-                        .requires(Commands.hasPermission(EXPLOSION_ENTITY))
+                        .requires(EXPLOSION_ENTITY.asPredicate())
                         .then(Commands.argument("power", IntegerArgument.integer(1))
                                 .executes(ctx -> execute(
                                         ctx,

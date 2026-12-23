@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -15,7 +15,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.food.FoodData;
@@ -25,11 +24,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class FeedCommand extends BaseCommand {
-    private static final PermissionCheck FEED =
-            HcPermissions.require("command.feed", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement FEED =
+            new PermissionRequirement("command.feed", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck FEED_OTHERS =
-            HcPermissions.require("command.feed.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement FEED_OTHERS =
+            new PermissionRequirement("command.feed.others", PermissionLevel.GAMEMASTERS);
 
     public FeedCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, FEED);
@@ -48,7 +47,7 @@ public final class FeedCommand extends BaseCommand {
                         List.of(requirePlayer(ctx.getSource()))
                 ))
                 .then(Commands.argument("targets", EntityArgument.players())
-                        .requires(Commands.hasPermission(FEED_OTHERS))
+                        .requires(FEED_OTHERS.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 EntityArgument.getPlayers(ctx, "targets")
@@ -56,10 +55,7 @@ public final class FeedCommand extends BaseCommand {
                 );
     }
 
-    private int execute(
-            @NotNull CommandContext<CommandSourceStack> ctx,
-            @NotNull Collection<ServerPlayer> targets
-    ) {
+    private int execute(@NotNull CommandContext<CommandSourceStack> ctx, @NotNull Collection<ServerPlayer> targets) {
         CommandSourceStack source = ctx.getSource();
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(

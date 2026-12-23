@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.expecticament.helpfulcommands.util.LevelUtil;
@@ -24,7 +24,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -34,20 +33,20 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class DeathposCommand extends BaseCommand {
-    private static final PermissionCheck DEATHPOS =
-            HcPermissions.require("command.deathpos", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DEATHPOS =
+            new PermissionRequirement("command.deathpos", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck DEATHPOS_TP =
-            HcPermissions.require("command.deathpos.tp", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DEATHPOS_TP =
+            new PermissionRequirement("command.deathpos.tp", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck DEATHPOS_TP_OTHER =
-            HcPermissions.require("command.deathpos.tp.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DEATHPOS_TP_OTHER =
+            new PermissionRequirement("command.deathpos.tp.other", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck DEATHPOS_QUERY =
-            HcPermissions.require("command.deathpos.query", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DEATHPOS_QUERY =
+            new PermissionRequirement("command.deathpos.query", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck DEATHPOS_QUERY_OTHER =
-            HcPermissions.require("command.deathpos.query.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DEATHPOS_QUERY_OTHER =
+            new PermissionRequirement("command.deathpos.query.other", PermissionLevel.GAMEMASTERS);
 
     private static final DynamicCommandExceptionType NO_DEATH_POS =
             CommandExceptions.simple(Constants.MOD_ID + ".commands.deathpos.error.no_death_pos.self");
@@ -69,10 +68,10 @@ public final class DeathposCommand extends BaseCommand {
     ) {
         argumentBuilder
                 .then(Commands.literal("tp")
-                        .requires(Commands.hasPermission(DEATHPOS_TP))
+                        .requires(DEATHPOS_TP.asPredicate())
                         .executes(ctx -> teleport(ctx, null))
                         .then(Commands.argument("target", EntityArgument.player())
-                                .requires(Commands.hasPermission(DEATHPOS_TP_OTHER))
+                                .requires(DEATHPOS_TP_OTHER.asPredicate())
                                 .executes(ctx -> teleport(
                                         ctx,
                                         EntityArgument.getPlayer(ctx, "target")
@@ -80,10 +79,10 @@ public final class DeathposCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.literal("query")
-                        .requires(Commands.hasPermission(DEATHPOS_QUERY))
+                        .requires(DEATHPOS_QUERY.asPredicate())
                         .executes(ctx -> query(ctx, null))
                         .then(Commands.argument("target", EntityArgument.player())
-                                .requires(Commands.hasPermission(DEATHPOS_QUERY_OTHER))
+                                .requires(DEATHPOS_QUERY_OTHER.asPredicate())
                                 .executes(ctx -> query(
                                         ctx,
                                         EntityArgument.getPlayer(ctx, "target")

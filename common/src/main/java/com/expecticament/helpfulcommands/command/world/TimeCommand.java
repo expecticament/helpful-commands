@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -33,7 +33,7 @@ public final class TimeCommand extends BaseCommand {
 
     public TimeCommand(@NotNull HcCommand hcCommand, int time) {
         this.time = time;
-        super(hcCommand, HcPermissions.require("command." + hcCommand.getName(), PermissionLevel.GAMEMASTERS));
+        super(hcCommand, new PermissionRequirement("command." + hcCommand.getName(), PermissionLevel.GAMEMASTERS));
     }
 
     private static final DynamicCommandExceptionType ERROR_NO_DEFAULT_CLOCK = new DynamicCommandExceptionType(

@@ -3,7 +3,7 @@ package com.expecticament.helpfulcommands.command.entities;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -17,7 +17,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -26,11 +25,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class IgniteCommand extends BaseCommand {
-    private static final PermissionCheck IGNITE =
-            HcPermissions.require("command.ignite", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement IGNITE =
+            new PermissionRequirement("command.ignite", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck IGNITE_OTHERS =
-            HcPermissions.require("command.ignite.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement IGNITE_OTHERS =
+            new PermissionRequirement("command.ignite.others", PermissionLevel.GAMEMASTERS);
 
     public IgniteCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, IGNITE);
@@ -51,7 +50,7 @@ public final class IgniteCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .requires(Commands.hasPermission(IGNITE_OTHERS))
+                                .requires(IGNITE_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         FloatArgument.getFloat(ctx, "duration_seconds"),

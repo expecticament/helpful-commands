@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -19,21 +19,20 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 
 public final class CoordsCommand extends BaseCommand {
-    private static final PermissionCheck COORDS =
-            HcPermissions.require("command.coords", PermissionLevel.ALL);
+    private static final PermissionRequirement COORDS =
+            new PermissionRequirement("command.coords", PermissionLevel.ALL);
 
-    private static final PermissionCheck COORDS_SHARE =
-            HcPermissions.require("command.coords.share", PermissionLevel.ALL);
+    private static final PermissionRequirement COORDS_SHARE =
+            new PermissionRequirement("command.coords.share", PermissionLevel.ALL);
 
-    private static final PermissionCheck COORDS_QUERY_OTHER =
-            HcPermissions.require("command.coords.query.other", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement COORDS_QUERY_OTHER =
+            new PermissionRequirement("command.coords.query.other", PermissionLevel.GAMEMASTERS);
 
     public CoordsCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, COORDS);
@@ -49,7 +48,7 @@ public final class CoordsCommand extends BaseCommand {
         argumentBuilder
                 .executes(this::querySelf)
                 .then(Commands.literal("share")
-                        .requires(Commands.hasPermission(COORDS_SHARE))
+                        .requires(COORDS_SHARE.asPredicate())
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> share(
                                         ctx,
@@ -60,7 +59,7 @@ public final class CoordsCommand extends BaseCommand {
                 .then(Commands.literal("query")
                         .executes(this::querySelf)
                         .then(Commands.argument("target", EntityArgument.player())
-                                .requires(Commands.hasPermission(COORDS_QUERY_OTHER))
+                                .requires(COORDS_QUERY_OTHER.asPredicate())
                                 .executes(ctx -> queryOther(
                                         ctx,
                                         EntityArgument.getPlayer(ctx, "target")

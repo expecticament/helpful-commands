@@ -1,9 +1,11 @@
 package com.expecticament.helpfulcommands.command;
 
 import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.module.HcModule;
-import com.expecticament.helpfulcommands.permission.ModulePermissionCheck;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
+import com.expecticament.helpfulcommands.platform.Services;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -13,20 +15,33 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 public abstract class BaseCommand {
-    private final @NotNull HcCommand hcCommand;
-    private final @NotNull PermissionCheck rootPermissionCheck;
+    private final HcCommand hcCommand;
+    private final Predicate<CommandSourceStack> rootRequirement;
 
-    public BaseCommand(@NotNull HcCommand hcCommand, @NotNull PermissionCheck rootPermissionCheck) {
+    public BaseCommand(@NotNull HcCommand hcCommand) {
+        this(hcCommand, null);
+    }
+
+    public BaseCommand(@NotNull HcCommand hcCommand, @Nullable PermissionRequirement permission) {
         this.hcCommand = hcCommand;
 
         HcModule module = hcCommand.getModule();
-        this.rootPermissionCheck = module == null
-                ? rootPermissionCheck
-                : new ModulePermissionCheck(module.getId(), rootPermissionCheck);
+
+        this.rootRequirement = Services.PLATFORM.createCommandRequirement(
+                (playerUuid, permissions) -> {
+                    if (module != null && !HelpfulCommands.api().getModuleManager().isModuleEnabled(module.getId())) {
+                        return false;
+                    }
+
+                    return permission == null || permission.check(playerUuid, permissions);
+                }
+        );
     }
 
     protected abstract void buildTree(
@@ -48,14 +63,16 @@ public abstract class BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         String commandName = hcCommand.getName();
-        LiteralArgumentBuilder<CommandSourceStack> argumentBuilder = Commands.literal(commandName)
-                .requires(Commands.hasPermission(rootPermissionCheck));
+        LiteralArgumentBuilder<CommandSourceStack> argumentBuilder = Commands
+                .literal(commandName)
+                .requires(rootRequirement);
         buildTree(argumentBuilder, dispatcher, buildContext, commandSelection);
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(argumentBuilder);
 
         if (commandName.equals(HcCommand.HELPFULCOMMANDS.getName())) {
-            LiteralArgumentBuilder<CommandSourceStack> aliasBuilder = Commands.literal(Constants.MOD_SHORT_ID)
-                    .requires(Commands.hasPermission(rootPermissionCheck));
+            LiteralArgumentBuilder<CommandSourceStack> aliasBuilder = Commands
+                    .literal(Constants.MOD_SHORT_ID)
+                    .requires(rootRequirement);
 
             // https://github.com/Mojang/brigadier/issues/46
             Command<CommandSourceStack> command = node.getCommand();
@@ -72,8 +89,8 @@ public abstract class BaseCommand {
         return hcCommand;
     }
 
-    public @NotNull PermissionCheck getRootPermissionCheck() {
-        return rootPermissionCheck;
+    public @NotNull Predicate<CommandSourceStack> getRootRequirement() {
+        return rootRequirement;
     }
 
     protected @NotNull String getBaseTranslationKey() {

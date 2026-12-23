@@ -2,7 +2,7 @@ package com.expecticament.helpfulcommands.command.world;
 
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.command.BaseCommand;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.Command;
@@ -16,7 +16,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
@@ -24,14 +23,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class LightningCommand extends BaseCommand {
-    private static final PermissionCheck LIGHTNING =
-            HcPermissions.require("command.lightning", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement LIGHTNING =
+            new PermissionRequirement("command.lightning", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck LIGHTNING_POSITION =
-            HcPermissions.require("command.lightning.position", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement LIGHTNING_POSITION =
+            new PermissionRequirement("command.lightning.position", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck LIGHTNING_ENTITY =
-            HcPermissions.require("command.lightning.entity", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement LIGHTNING_ENTITY =
+            new PermissionRequirement("command.lightning.entity", PermissionLevel.GAMEMASTERS);
 
     public LightningCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, LIGHTNING);
@@ -46,14 +45,14 @@ public final class LightningCommand extends BaseCommand {
     ) {
         argumentBuilder
                 .then(Commands.argument("position", Vec3Argument.vec3())
-                        .requires(Commands.hasPermission(LIGHTNING_POSITION))
+                        .requires(LIGHTNING_POSITION.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 Vec3Argument.getVec3(ctx, "position")
                         ))
                 )
                 .then(Commands.argument("target", EntityArgument.entity())
-                        .requires(Commands.hasPermission(LIGHTNING_ENTITY))
+                        .requires(LIGHTNING_ENTITY.asPredicate())
                         .executes(ctx -> execute(
                                 ctx,
                                 EntityArgument.getEntity(ctx, "target").position()

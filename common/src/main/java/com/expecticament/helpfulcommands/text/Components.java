@@ -375,7 +375,7 @@ public final class Components {
     }
 
     public static @NotNull Component warp(@NotNull CommandSourceStack source, @NotNull HcWarp warp) {
-        return warp(source, warp, WarpPermissions.canViewInfo(source.permissions(), warp));
+        return warp(source, warp, WarpPermissions.canViewInfo(source, warp));
     }
 
     public static @NotNull Component warp(@NotNull CommandSourceStack source, @NotNull HcWarp warp, boolean hasPermission) {

@@ -86,7 +86,7 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             );
         }
 
-        if (!TeleportPermissions.canSend(sender.permissions(), type)) {
+        if (!TeleportPermissions.canSend(sender, type)) {
             return Result.failure(
                     TeleportRequestError.SENDER_CANNOT_SEND,
                     "Sender does not have permission to send teleport requests of type '"
@@ -102,7 +102,7 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             );
         }
 
-        if (!TeleportPermissions.canRespond(recipient.permissions())) {
+        if (!TeleportPermissions.canRespond(recipient)) {
             return Result.failure(
                     TeleportRequestError.RECIPIENT_CANNOT_RESPOND,
                     "Recipient does not have permission to respond to teleport requests: " + recipient.getUUID()
@@ -145,7 +145,7 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             return Result.failure(TeleportRequestError.RECIPIENT_OFFLINE, "Recipient is offline: " + recipient);
         }
 
-        if (!TeleportPermissions.canRespond(recipientPlayer.permissions())) {
+        if (!TeleportPermissions.canRespond(recipientPlayer)) {
             return Result.failure(
                     TeleportRequestError.RECIPIENT_CANNOT_RESPOND,
                     "Recipient does not have permission to respond to teleport requests: " + recipient
@@ -189,7 +189,7 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             return Result.failure(TeleportRequestError.RECIPIENT_OFFLINE, "Recipient is offline: " + recipient);
         }
 
-        if (!TeleportPermissions.canRespond(recipientPlayer.permissions())) {
+        if (!TeleportPermissions.canRespond(recipientPlayer)) {
             return Result.failure(
                     TeleportRequestError.RECIPIENT_CANNOT_RESPOND,
                     "Recipient does not have permission to respond to teleport requests: " + recipient

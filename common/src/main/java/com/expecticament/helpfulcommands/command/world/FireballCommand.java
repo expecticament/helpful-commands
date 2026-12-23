@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.Command;
@@ -19,15 +19,14 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public final class FireballCommand extends BaseCommand {
-    private static final PermissionCheck FIREBALL =
-            HcPermissions.require("command.fireball", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement FIREBALL =
+            new PermissionRequirement("command.fireball", PermissionLevel.GAMEMASTERS);
 
     public FireballCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, FIREBALL);

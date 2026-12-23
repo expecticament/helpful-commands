@@ -5,8 +5,18 @@ import com.expecticament.helpfulcommands.api.platform.EnvironmentType;
 import com.expecticament.helpfulcommands.api.platform.PlatformType;
 import com.expecticament.helpfulcommands.platform.services.IPlatformHelper;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 public final class FabricPlatformHelper implements IPlatformHelper {
     @Override
@@ -37,5 +47,23 @@ public final class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public boolean isDevelopmentEnvironment() {
         return FabricLoader.getInstance().isDevelopmentEnvironment();
+    }
+
+    @Override
+    public @NotNull Predicate<CommandSourceStack> createCommandRequirement(
+            @NotNull BiPredicate<@Nullable UUID, PermissionSet> check
+    ) {
+        return PermissionPredicates.custom(context -> {
+            CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+            PermissionSet permissions = source != null
+                    ? source.permissions()
+                    : LevelBasedPermissionSet.forLevel(context.permissionLevel());
+
+            UUID playerUuid = context.type() == PermissionContext.Type.PLAYER
+                    ? context.uuid()
+                    : null;
+
+            return check.test(playerUuid, permissions);
+        }, false);
     }
 }

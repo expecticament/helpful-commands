@@ -17,12 +17,11 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import org.jetbrains.annotations.NotNull;
 
 public final class TpcancelCommand extends BaseCommand {
     public TpcancelCommand(@NotNull HcCommand command) {
-        super(command, PermissionCheck.AlwaysPass.INSTANCE);
+        super(command);
     }
 
     @Override

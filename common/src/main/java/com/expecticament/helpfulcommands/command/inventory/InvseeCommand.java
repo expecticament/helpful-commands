@@ -6,7 +6,7 @@ import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.inventory.InvseeMenu;
 import com.expecticament.helpfulcommands.inventory.OfflinePlayerInventory;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -24,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.Container;
@@ -35,8 +34,8 @@ import java.util.Collection;
 import java.util.UUID;
 
 public final class InvseeCommand extends BaseCommand {
-    private static final PermissionCheck INVSEE =
-            HcPermissions.require("command.invsee", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement INVSEE =
+            new PermissionRequirement("command.invsee", PermissionLevel.GAMEMASTERS);
 
     public InvseeCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, INVSEE);

@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
@@ -19,7 +19,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -30,11 +29,11 @@ import java.util.List;
 import java.util.Set;
 
 public final class DimensionCommand extends BaseCommand {
-    private static final PermissionCheck DIMENSION =
-            HcPermissions.require("command.dimension", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DIMENSION =
+            new PermissionRequirement("command.dimension", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck DIMENSION_OTHERS =
-            HcPermissions.require("command.dimension.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DIMENSION_OTHERS =
+            new PermissionRequirement("command.dimension.others", PermissionLevel.GAMEMASTERS);
 
     private enum Result {
         SUCCESS,
@@ -61,7 +60,7 @@ public final class DimensionCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .requires(Commands.hasPermission(DIMENSION_OTHERS))
+                                .requires(DIMENSION_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         DimensionArgument.getDimension(ctx, "dimension"),

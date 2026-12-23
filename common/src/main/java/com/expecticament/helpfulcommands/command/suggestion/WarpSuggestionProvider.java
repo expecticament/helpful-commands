@@ -7,10 +7,11 @@ import com.expecticament.helpfulcommands.api.warp.error.WarpError;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -19,9 +20,9 @@ import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 
 public final class WarpSuggestionProvider implements ServerOnlyCustomSuggestion {
-    private final BiPredicate<PermissionSet, HcWarp> canSuggest;
+    private final BiPredicate<CommandSourceStack, HcWarp> canSuggest;
 
-    public WarpSuggestionProvider(@NotNull BiPredicate<PermissionSet, HcWarp> canSuggest) {
+    public WarpSuggestionProvider(@NotNull BiPredicate<CommandSourceStack, HcWarp> canSuggest) {
         this.canSuggest = canSuggest;
     }
 
@@ -31,13 +32,18 @@ public final class WarpSuggestionProvider implements ServerOnlyCustomSuggestion 
             @NotNull CommandContext<? extends SuggestionContext> context,
             @NotNull SuggestionsBuilder builder
     ) {
+        if (!(context.getSource().entity() instanceof ServerPlayer player)) {
+            return builder.buildFuture();
+        }
+
         Result<List<HcWarp>, WarpError> result = HelpfulCommands.api().getWarpManager().getWarps();
         if (!result.isSuccess()) {
             return builder.buildFuture();
         }
 
+        CommandSourceStack source = player.createCommandSourceStack();
         Stream<String> names = result.getValue().stream()
-                .filter(warp -> canSuggest.test(context.getSource().permissions(), warp))
+                .filter(warp -> canSuggest.test(source, warp))
                 .map(HcWarp::getName);
 
         return SuggestionContext.suggest(names, builder);

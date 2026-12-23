@@ -4,7 +4,7 @@ import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -23,7 +23,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -37,11 +36,11 @@ import java.util.Collection;
 import java.util.List;
 
 public final class DisenchantCommand extends BaseCommand {
-    private static final PermissionCheck DISENCHANT =
-            HcPermissions.require("command.disenchant", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DISENCHANT =
+            new PermissionRequirement("command.disenchant", PermissionLevel.GAMEMASTERS);
 
-    private static final PermissionCheck DISENCHANT_OTHERS =
-            HcPermissions.require("command.disenchant.others", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement DISENCHANT_OTHERS =
+            new PermissionRequirement("command.disenchant.others", PermissionLevel.GAMEMASTERS);
 
     private record RemovedEnchantment(@NotNull Holder<Enchantment> enchantment, int level) {
         @NotNull Component name() {
@@ -79,7 +78,7 @@ public final class DisenchantCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .requires(Commands.hasPermission(DISENCHANT_OTHERS))
+                                .requires(DISENCHANT_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         ResourceArgument.getEnchantment(ctx, "enchantment"),
@@ -94,7 +93,7 @@ public final class DisenchantCommand extends BaseCommand {
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .requires(Commands.hasPermission(DISENCHANT_OTHERS))
+                                .requires(DISENCHANT_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
                                         null,

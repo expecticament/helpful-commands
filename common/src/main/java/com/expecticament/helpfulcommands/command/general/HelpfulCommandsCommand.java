@@ -18,7 +18,7 @@ import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.CommandManagerImpl;
 import com.expecticament.helpfulcommands.command.suggestion.ModuleSuggestionProvider;
 import com.expecticament.helpfulcommands.command.suggestion.StyleSuggestionProvider;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.*;
 import com.expecticament.helpfulcommands.translation.TranslationManager;
 import com.expecticament.helpfulcommands.util.CommandDispatcherUtil;
@@ -42,7 +42,6 @@ import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.*;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -51,17 +50,17 @@ import java.net.URI;
 import java.util.*;
 
 public final class HelpfulCommandsCommand extends BaseCommand {
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG =
-            HcPermissions.require("command.helpfulcommands.config", PermissionLevel.ADMINS);
+    private static final PermissionRequirement HELPFULCOMMANDS_CONFIG =
+            new PermissionRequirement("command.helpfulcommands.config", PermissionLevel.ADMINS);
 
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_SETTING =
-            HcPermissions.require("command.helpfulcommands.config.setting", PermissionLevel.ADMINS);
+    private static final PermissionRequirement HELPFULCOMMANDS_CONFIG_SETTING =
+            new PermissionRequirement("command.helpfulcommands.config.setting", PermissionLevel.ADMINS);
 
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_MODULE =
-            HcPermissions.require("command.helpfulcommands.config.module", PermissionLevel.ADMINS);
+    private static final PermissionRequirement HELPFULCOMMANDS_CONFIG_MODULE =
+            new PermissionRequirement("command.helpfulcommands.config.module", PermissionLevel.ADMINS);
 
-    private static final PermissionCheck HELPFULCOMMANDS_CONFIG_STYLE =
-            HcPermissions.require("command.helpfulcommands.config.style", PermissionLevel.ADMINS);
+    private static final PermissionRequirement HELPFULCOMMANDS_CONFIG_STYLE =
+            new PermissionRequirement("command.helpfulcommands.config.style", PermissionLevel.ADMINS);
 
     private static final DynamicCommandExceptionType CONFIG_NOT_INITIALIZED = CommandExceptions.simple(
             Constants.MOD_ID + ".commands.helpfulcommands.config.error.not_initialized"
@@ -125,7 +124,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     }
 
     public HelpfulCommandsCommand(@NotNull HcCommand hcCommand) {
-        super(hcCommand, PermissionCheck.AlwaysPass.INSTANCE);
+        super(hcCommand);
     }
 
     @Override
@@ -163,9 +162,9 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                         )
                 )
                 .then(Commands.literal("config")
-                        .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG))
+                        .requires(HELPFULCOMMANDS_CONFIG.asPredicate())
                         .then(Commands.literal("setting")
-                                .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG_SETTING))
+                                .requires(HELPFULCOMMANDS_CONFIG_SETTING.asPredicate())
                                 .then(Commands.literal("list")
                                         .then(Commands.argument("page", IntegerArgument.integer(1))
 
@@ -182,7 +181,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                                 )
                         )
                         .then(Commands.literal("module")
-                                .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG_MODULE))
+                                .requires(HELPFULCOMMANDS_CONFIG_MODULE.asPredicate())
                                 .then(Commands.literal("list")
                                         .then(Commands.argument("page", IntegerArgument.integer(1))
 
@@ -221,7 +220,7 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                                 )
                         )
                         .then(Commands.literal("style")
-                                .requires(Commands.hasPermission(HELPFULCOMMANDS_CONFIG_STYLE))
+                                .requires(HELPFULCOMMANDS_CONFIG_STYLE.asPredicate())
                                 .then(Commands.literal("list")
                                         .then(Commands.argument("page", IntegerArgument.integer(1))
 

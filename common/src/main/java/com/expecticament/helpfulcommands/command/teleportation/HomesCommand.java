@@ -10,7 +10,7 @@ import com.expecticament.helpfulcommands.api.util.Result;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.command.suggestion.HomeSuggestionProvider;
-import com.expecticament.helpfulcommands.permission.HcPermissions;
+import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.ComponentBuilder;
 import com.expecticament.helpfulcommands.text.Components;
@@ -31,7 +31,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -41,8 +40,8 @@ import java.util.List;
 import java.util.UUID;
 
 public final class HomesCommand extends BaseCommand {
-    private static final PermissionCheck HOMES =
-            HcPermissions.require("command.homes", PermissionLevel.GAMEMASTERS);
+    private static final PermissionRequirement HOMES =
+            new PermissionRequirement("command.homes", PermissionLevel.GAMEMASTERS);
 
     private static final int LIST_PAGE_SIZE = 16;
 
@@ -152,7 +151,7 @@ public final class HomesCommand extends BaseCommand {
                 .append(" ")
                 .append(Components.teleportButton(
                         source,
-                        HomeCommand.HOME.check(source.permissions()),
+                        HomeCommand.HOME.check(source),
                         true,
                         "/home " + home.getName())
                 )
@@ -185,7 +184,7 @@ public final class HomesCommand extends BaseCommand {
         );
 
         String homeName = home.getName();
-        boolean teleportPermission = HomeCommand.HOME.check(source.permissions());
+        boolean teleportPermission = HomeCommand.HOME.check(source);
         HcLocation location = home.getLocation();
 
         ComponentBuilder builder = new ComponentBuilder(source)
