@@ -98,7 +98,7 @@ public final class WarpsStore {
         }
 
         public @NotNull HcLocation getLocation() {
-            return Objects.requireNonNull(location, "Missing location for warp '" + name + "'");
+            return Objects.requireNonNull(location, "Missing location for warp: " + name);
         }
 
         public void setLocation(@NotNull HcLocation location) {

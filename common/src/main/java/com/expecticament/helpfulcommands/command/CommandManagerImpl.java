@@ -157,7 +157,7 @@ public final class CommandManagerImpl implements CommandManager {
 
         String name = command.getName();
         if (commands.putIfAbsent(name, command) != null) {
-            throw new IllegalStateException("Command '" + name + "' is already registered");
+            throw new IllegalStateException("Command is already registered: " + name);
         }
 
         factories.put(name, factory);
@@ -166,7 +166,7 @@ public final class CommandManagerImpl implements CommandManager {
     private void registerCategory(@NotNull HcCommandCategory category) {
         String id = category.getId();
         if (categories.putIfAbsent(id, category) != null) {
-            throw new IllegalStateException("Command category '" + id + "' is already registered");
+            throw new IllegalStateException("Command category is already registered: " + id);
         }
     }
 }

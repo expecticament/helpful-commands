@@ -62,7 +62,7 @@ public final class ModuleManagerImpl implements ModuleManager {
     private void registerModule(@NotNull HcModule module) {
         String id = module.getId();
         if (modules.putIfAbsent(id, module) != null) {
-            throw new IllegalStateException("Module '" + id + "' is already registered");
+            throw new IllegalStateException("Module is already registered: " + id);
         }
     }
 }

@@ -44,11 +44,11 @@ public final class StyleManagerImpl implements StyleManager {
         String namespace = id.getNamespace();
 
         if (!style.isBuiltIn() && !Services.PLATFORM.isModLoaded(namespace)) {
-            return Result.failure(StyleRegisterError.MOD_NOT_LOADED, "Mod '" + namespace + "' is not loaded");
+            return Result.failure(StyleRegisterError.MOD_NOT_LOADED, "Mod is not loaded: " + namespace);
         }
 
         if (styles.putIfAbsent(id, style) != null) {
-            return Result.failure(StyleRegisterError.ALREADY_REGISTERED, "Style '" + id + "' is already registered");
+            return Result.failure(StyleRegisterError.ALREADY_REGISTERED, "Style is already registered: " + id);
         }
 
         // TODO: read translation keys from the registering mod
@@ -69,7 +69,7 @@ public final class StyleManagerImpl implements StyleManager {
 
         HcStyle style = styles.get(id);
         if (style == null) {
-            return Result.failure(StyleSetError.NOT_FOUND, "Style not found: '" + id + "'");
+            return Result.failure(StyleSetError.NOT_FOUND, "Style not found: " + id);
         }
 
         active = style;
@@ -94,7 +94,7 @@ public final class StyleManagerImpl implements StyleManager {
             return result;
         }
 
-        throw new IllegalStateException("Default style is missing '" + color + "' color");
+        throw new IllegalStateException("Default style is missing color: " + color);
     }
 
     @Override
@@ -108,7 +108,7 @@ public final class StyleManagerImpl implements StyleManager {
             return result;
         }
 
-        throw new IllegalStateException("Default style is missing '" + symbol + "' symbol");
+        throw new IllegalStateException("Default style is missing symbol: " + symbol);
     }
 
     private void registerBuiltInStyle(@NotNull HcStyle style) {

@@ -162,6 +162,8 @@ public final class SpeedCommand extends BaseCommand {
     ) {
         CommandSourceStack source = ctx.getSource();
 
+        // TODO: config / permission meta (multiplier)
+
         Component multiplierComponent = Component
                 .literal(String.valueOf(multiplier))
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));

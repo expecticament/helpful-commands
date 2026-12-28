@@ -1,6 +1,7 @@
 package com.expecticament.helpfulcommands.teleport;
 
 import com.expecticament.helpfulcommands.HelpfulCommands;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
 import com.expecticament.helpfulcommands.api.event.teleport.*;
 import com.expecticament.helpfulcommands.api.teleport.HcTeleportRequest;
 import com.expecticament.helpfulcommands.api.teleport.TeleportRequestManager;
@@ -17,8 +18,6 @@ import java.time.Instant;
 import java.util.*;
 
 public final class TeleportRequestManagerImpl implements TeleportRequestManager {
-    private static final int REQUEST_EXPIRATION_SECONDS = 60; // TODO: config
-
     private final Map<UUID, HcTeleportRequest> requests = new HashMap<>();
 
     @Override
@@ -52,13 +51,14 @@ public final class TeleportRequestManagerImpl implements TeleportRequestManager 
             return Result.failure(TeleportRequestError.NOT_INITIALIZED, "Configuration is not initialized");
         }
 
+        int timeout = HelpfulCommands.api().getSettingManager().getValueOrDefault(HcSetting.TELEPORT_REQUEST_TIMEOUT);
         HcTeleportRequest request;
         try {
             request = new HcTeleportRequest(
                     sender,
                     recipient,
                     type,
-                    Instant.now().plusSeconds(REQUEST_EXPIRATION_SECONDS),
+                    Instant.now().plusSeconds(timeout),
                     comment
             );
         } catch (IllegalArgumentException e) {

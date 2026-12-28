@@ -2,6 +2,7 @@ package com.expecticament.helpfulcommands.text;
 
 import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
 import com.expecticament.helpfulcommands.api.home.HcHome;
 import com.expecticament.helpfulcommands.api.module.HcModule;
 import com.expecticament.helpfulcommands.api.style.HcStyle;
@@ -264,11 +265,17 @@ public final class Components {
     }
 
     public static @NotNull Component player(@NotNull CommandSourceStack source, @NotNull ServerPlayer player) {
-        return new ComponentBuilder(source)
-                .appendComponent(Component.object(
-                        new PlayerSprite(ResolvableProfile.createResolved(player.getGameProfile()), true)
-                ))
-                .appendWhitespace()
+        ComponentBuilder builder = new ComponentBuilder(source);
+
+        if (HelpfulCommands.api().getSettingManager().getValueOrDefault(HcSetting.DISPLAY_PLAYER_HEADS)) {
+            builder
+                    .appendComponent(Component.object(
+                            new PlayerSprite(ResolvableProfile.createResolved(player.getGameProfile()), true)
+                    ))
+                    .appendWhitespace();
+        }
+
+        return builder
                 .appendComponent(player.getDisplayName())
                 .build();
     }

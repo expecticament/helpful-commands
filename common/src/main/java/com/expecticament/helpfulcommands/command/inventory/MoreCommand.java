@@ -79,7 +79,7 @@ public final class MoreCommand extends BaseCommand {
         CommandSourceStack source = ctx.getSource();
         boolean selfOnly = targets.size() == 1 && targets.iterator().next() == source.getPlayer();
 
-        int maxAmount = 63; // TODO: config
+        int maxAmount = 63; // TODO: config / permission meta
         if (amount > maxAmount) {
             throw AMOUNT_EXCEEDED.create(source, Component
                     .literal(Integer.toString(maxAmount))

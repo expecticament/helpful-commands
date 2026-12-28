@@ -4,6 +4,7 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.api.HelpfulCommandsAPI;
 import com.expecticament.helpfulcommands.api.platform.Platform;
 import com.expecticament.helpfulcommands.command.CommandManagerImpl;
+import com.expecticament.helpfulcommands.config.SettingManagerImpl;
 import com.expecticament.helpfulcommands.event.EventBusImpl;
 import com.expecticament.helpfulcommands.home.HomeManagerImpl;
 import com.expecticament.helpfulcommands.module.ModuleManagerImpl;
@@ -24,6 +25,7 @@ public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
 
     private final ModuleManagerImpl moduleManager = new ModuleManagerImpl();
     private final CommandManagerImpl commandManager = new CommandManagerImpl(moduleManager);
+    private final SettingManagerImpl settingManager = new SettingManagerImpl();
     private final StyleManagerImpl styleManager = new StyleManagerImpl();
     private final WarpManagerImpl warpManager = new WarpManagerImpl();
     private final HomeManagerImpl homeManager = new HomeManagerImpl();
@@ -52,6 +54,11 @@ public final class HelpfulCommandsAPIImpl implements HelpfulCommandsAPI {
     @Override
     public @NotNull CommandManagerImpl getCommandManager() {
         return commandManager;
+    }
+
+    @Override
+    public @NotNull SettingManagerImpl getSettingManager() {
+        return settingManager;
     }
 
     @Override

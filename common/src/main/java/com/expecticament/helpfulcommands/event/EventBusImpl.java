@@ -41,7 +41,7 @@ public final class EventBusImpl implements EventBus {
             try {
                 listener.accept(event);
             } catch (RuntimeException e) {
-                Constants.LOGGER.error("Failed to handle event '{}'", event.getClass().getName(), e);
+                Constants.LOGGER.error("Failed to handle event: {}", event.getClass().getName(), e);
             }
         }
     }

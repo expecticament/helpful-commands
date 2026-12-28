@@ -62,23 +62,25 @@ public final class ReachCommand extends BaseCommand {
 
     private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
-            float reach,
+            float range,
             @NotNull Collection<ServerPlayer> targets
     ) {
         CommandSourceStack source = ctx.getSource();
 
+        // TODO: config / permission meta (range)
+
         Component reachComponent = Component
-                .literal(String.valueOf(reach))
+                .literal(String.valueOf(range))
                 .setStyle(Components.colorStyle(StyleColor.PRIMARY));
 
         CommandFeedback<ServerPlayer, CommandFeedback.EntityGroup> feedback = CommandFeedback.entities(
                 source,
-                getBaseTranslationKey() + (reach <= 0 ? ".reset" : ""),
+                getBaseTranslationKey() + (range <= 0 ? ".reset" : ""),
                 StyleColor.AFFECTED_NEUTRAL
         );
 
         for (ServerPlayer target : targets) {
-            if (setReach(target, reach)) {
+            if (setReach(target, range)) {
                 feedback.track(target, reachComponent);
             }
         }
@@ -97,16 +99,16 @@ public final class ReachCommand extends BaseCommand {
         return feedback.getTotal();
     }
 
-    private static boolean setReach(@NotNull ServerPlayer player, float reach) {
+    private static boolean setReach(@NotNull ServerPlayer player, float range) {
         AttributeInstance blockRange = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
         AttributeInstance entityRange = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
         if (blockRange == null || entityRange == null) {
             return false;
         }
 
-        boolean reset = reach <= 0;
-        double newBlockRange = reset ? Attributes.BLOCK_INTERACTION_RANGE.value().getDefaultValue() : reach;
-        double newEntityRange = reset ? Attributes.ENTITY_INTERACTION_RANGE.value().getDefaultValue() : reach;
+        boolean reset = range <= 0;
+        double newBlockRange = reset ? Attributes.BLOCK_INTERACTION_RANGE.value().getDefaultValue() : range;
+        double newEntityRange = reset ? Attributes.ENTITY_INTERACTION_RANGE.value().getDefaultValue() : range;
         if (blockRange.getBaseValue() == newBlockRange && entityRange.getBaseValue() == newEntityRange) {
             return false;
         }

@@ -110,7 +110,7 @@ public final class PlayerDataStore {
                         throw new IllegalArgumentException("Duplicate home name: " + home.getName());
                     }
                 } catch (RuntimeException e) {
-                    throw new IllegalArgumentException("Invalid home entry '" + id + "'", e);
+                    throw new IllegalArgumentException("Invalid home entry: " + id, e);
                 }
             }
         }
@@ -136,7 +136,7 @@ public final class PlayerDataStore {
         }
 
         public @NotNull HcLocation getLocation() {
-            return Objects.requireNonNull(location, "Missing location for home '" + name + "'");
+            return Objects.requireNonNull(location, "Missing location for home: " + name);
         }
 
         public void setLocation(@NotNull HcLocation location) {

@@ -1,6 +1,7 @@
 package com.expecticament.helpfulcommands.api;
 
 import com.expecticament.helpfulcommands.api.command.CommandManager;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.event.EventBus;
 import com.expecticament.helpfulcommands.api.home.HomeManager;
 import com.expecticament.helpfulcommands.api.module.ModuleManager;
@@ -22,6 +23,8 @@ public interface HelpfulCommandsAPI {
     @NotNull Platform getPlatform();
 
     @NotNull CommandManager getCommandManager();
+
+    @NotNull SettingManager getSettingManager();
 
     @NotNull ModuleManager getModuleManager();
 

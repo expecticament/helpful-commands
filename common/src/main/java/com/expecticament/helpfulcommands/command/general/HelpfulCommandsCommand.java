@@ -4,6 +4,8 @@ import com.expecticament.helpfulcommands.Constants;
 import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.command.HcCommandCategory;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingType;
 import com.expecticament.helpfulcommands.api.module.HcModule;
 import com.expecticament.helpfulcommands.api.module.ModuleManager;
 import com.expecticament.helpfulcommands.api.module.error.ModuleError;
@@ -35,10 +37,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.BooleanArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.*;
 import net.minecraft.resources.Identifier;
@@ -134,6 +133,15 @@ public final class HelpfulCommandsCommand extends BaseCommand {
             @NotNull CommandBuildContext buildContext,
             @NotNull Commands.CommandSelection commandSelection
     ) {
+        LiteralArgumentBuilder<CommandSourceStack> configSettingGet = Commands.literal("get");
+        LiteralArgumentBuilder<CommandSourceStack> configSettingSet = Commands.literal("set");
+        LiteralArgumentBuilder<CommandSourceStack> configSettingReset = Commands.literal("reset");
+        for (HcSetting<?> setting : HelpfulCommands.api().getSettingManager().getSettings()) {
+            configSettingGet.then(Commands.literal(setting.getId()));
+            configSettingSet.then(buildSettingSetBranch(setting));
+            configSettingReset.then(Commands.literal(setting.getId()));
+        }
+
         argumentBuilder
                 .executes(this::about)
                 .then(Commands.literal("about").executes(this::about))
@@ -170,15 +178,9 @@ public final class HelpfulCommandsCommand extends BaseCommand {
 
                                         )
                                 )
-                                .then(Commands.literal("get")
-
-                                )
-                                .then(Commands.literal("set")
-
-                                )
-                                .then(Commands.literal("reset")
-
-                                )
+                                .then(configSettingGet)
+                                .then(configSettingSet)
+                                .then(configSettingReset)
                         )
                         .then(Commands.literal("module")
                                 .requires(HELPFULCOMMANDS_CONFIG_MODULE.asPredicate())
@@ -254,6 +256,30 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .then(Commands.literal("preferences")
 
                 );
+    }
+
+    private static <T> @NotNull LiteralArgumentBuilder<CommandSourceStack> buildSettingSetBranch(
+            @NotNull HcSetting<T> setting
+    ) {
+        LiteralArgumentBuilder<CommandSourceStack> branch = Commands.literal(setting.getId());
+
+        switch (setting.getType()) {
+            case SettingType.IntegerType type -> branch.then(
+                    Commands.argument("value", IntegerArgument.integer(type.min(), type.max()))
+            );
+            case SettingType.DoubleType type -> branch.then(
+                    Commands.argument("value", DoubleArgument.doubleArg(type.min(), type.max()))
+            );
+            case SettingType.BooleanType _ -> branch.then(Commands.argument("value", BooleanArgument.bool()));
+            case SettingType.StringType _ -> branch.then(Commands.argument("value", StringArgument.string()));
+            case SettingType.EnumType<?> type -> {
+                for (Enum<?> constant : type.enumClass().getEnumConstants()) {
+                    branch.then(Commands.literal(constant.name().toLowerCase(Locale.ROOT)));
+                }
+            }
+        }
+
+        return branch;
     }
 
     //region About
