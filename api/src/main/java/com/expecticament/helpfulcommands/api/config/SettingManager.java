@@ -25,6 +25,14 @@ public interface SettingManager {
         return result.isSuccess() ? result.getValue() : setting.getDefaultValue();
     }
 
+    default <T> @NotNull T getValueOrDefault(
+            @NotNull HcSetting<T> setting,
+            @NotNull UUID playerUuid
+    ) {
+        Result<T, SettingError> result = getValue(setting, playerUuid);
+        return result.isSuccess() ? result.getValue() : setting.getDefaultValue();
+    }
+
     <T> @NotNull Result<T, SettingError> setValue(
             @NotNull HcSetting<T> setting,
             @NotNull T value

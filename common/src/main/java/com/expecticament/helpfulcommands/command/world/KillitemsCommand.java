@@ -1,6 +1,9 @@
 package com.expecticament.helpfulcommands.command.world;
 
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
@@ -18,6 +21,7 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -68,13 +72,17 @@ public final class KillitemsCommand extends BaseCommand {
             @Nullable Predicate<ItemStack> itemPredicate
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
+        ServerPlayer sourcePlayer = source.getPlayer();
 
-        int maxRange = /*PermissionsUtil.getMetaOrElseConfigValue(src, ConfigManager.CONFIG_FIELD.KILLITEMS_MAX_RANGE)*/ 256; // TODO: config / permission meta
-        if (range < 1) {
-            range = maxRange;
-        } else if (range > maxRange){
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        int limit = sourcePlayer == null
+                ? settingManager.getValueOrDefault(HcSetting.KILLITEMS_RANGE_LIMIT)
+                : settingManager.getValueOrDefault(HcSetting.KILLITEMS_RANGE_LIMIT, sourcePlayer.getUUID());
+        if (range == 0) {
+            range = Math.min(limit, HcSetting.KILLITEMS_RANGE_LIMIT.getDefaultValue());
+        } else if (range > limit) {
             throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
-                    .literal(Integer.toString(maxRange))
+                    .literal(Integer.toString(limit))
                     .setStyle(Components.colorStyle(StyleColor.PRIMARY))
             );
         }

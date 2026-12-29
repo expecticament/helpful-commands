@@ -1,19 +1,24 @@
 package com.expecticament.helpfulcommands.command.abilities;
 
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -135,11 +140,11 @@ public final class SpeedCommand extends BaseCommand {
     private @NotNull LiteralArgumentBuilder<CommandSourceStack> speedTypeBranch(@NotNull SpeedType type) {
         return Commands.literal(type.key)
                 .requires(type.getPermission().asPredicate())
-                .then(Commands.argument("multiplier", FloatArgument.floatArg(0))
+                .then(Commands.argument("multiplier", DoubleArgument.doubleArg(0))
                         .executes(ctx -> execute(
                                 ctx,
                                 type,
-                                FloatArgument.getFloat(ctx, "multiplier"),
+                                DoubleArgument.getDouble(ctx, "multiplier"),
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -147,7 +152,7 @@ public final class SpeedCommand extends BaseCommand {
                                 .executes(ctx -> execute(
                                         ctx,
                                         type,
-                                        FloatArgument.getFloat(ctx, "multiplier"),
+                                        DoubleArgument.getDouble(ctx, "multiplier"),
                                         EntityArgument.getPlayers(ctx, "targets")
                                 ))
                         )
@@ -157,12 +162,22 @@ public final class SpeedCommand extends BaseCommand {
     private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
             @NotNull SpeedType type,
-            float multiplier,
+            double multiplier,
             @NotNull Collection<ServerPlayer> targets
-    ) {
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
+        ServerPlayer sourcePlayer = source.getPlayer();
 
-        // TODO: config / permission meta (multiplier)
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        double limit = sourcePlayer == null
+                ? settingManager.getValueOrDefault(HcSetting.SPEED_MULTIPLIER_LIMIT)
+                : settingManager.getValueOrDefault(HcSetting.SPEED_MULTIPLIER_LIMIT, sourcePlayer.getUUID());
+        if (multiplier > limit) {
+            throw CommandExceptions.MULTIPLIER_EXCEEDED.create(source, Component
+                    .literal(Double.toString(limit))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
+        }
 
         Component multiplierComponent = Component
                 .literal(String.valueOf(multiplier))
@@ -194,9 +209,9 @@ public final class SpeedCommand extends BaseCommand {
         return feedback.getTotal();
     }
 
-    private static boolean setSpeed(@NotNull ServerPlayer player, @NotNull SpeedType type, float multiplier) {
+    private static boolean setSpeed(@NotNull ServerPlayer player, @NotNull SpeedType type, double multiplier) {
         Abilities abilities = player.getAbilities();
-        float target = type.getDefaultSpeed() * multiplier;
+        float target = (float) (type.getDefaultSpeed() * multiplier);
         if (type.getSpeed(abilities) == target) {
             return false;
         }

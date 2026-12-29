@@ -299,6 +299,7 @@
   "helpfulcommands.commands.teleport_request.error.multiple": "You have multiple incoming teleport requests. Specify a player",
 
   "helpfulcommands.commands.jump": "Teleported to %1$s",
+  "helpfulcommands.commands.jump.error.distance_exceeded": "Distance must be at most %1$s",
 
   "helpfulcommands.commands.dimension.self": "Teleported to %1$s",
   "helpfulcommands.commands.dimension.affected": "You have been teleported to %1$s",
@@ -430,8 +431,9 @@
   "helpfulcommands.error.target_must_be_other_player": "You can't target yourself",
   "helpfulcommands.error.failed_to_teleport": "Failed to teleport",
   "helpfulcommands.error.unknown_dimension": "Unknown dimension: %1$s",
-  "helpfulcommands.error.power_exceeded": "Power must be at most %1$s",
   "helpfulcommands.error.range_exceeded": "Range must be at most %1$s",
+  "helpfulcommands.error.multiplier_exceeded": "Multiplier must be at most %1$sx",
+  "helpfulcommands.error.power_exceeded": "Power must be at most %1$s",
   "helpfulcommands.error.player_data_unavailable": "Could not load player data for %1$s",
   "helpfulcommands.error.player_data_save_failed": "Could not save player data for %1$s"
 }

@@ -1,7 +1,10 @@
 package com.expecticament.helpfulcommands.command.inventory;
 
 import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
@@ -77,12 +80,16 @@ public final class MoreCommand extends BaseCommand {
             @NotNull Collection<ServerPlayer> targets
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        boolean selfOnly = targets.size() == 1 && targets.iterator().next() == source.getPlayer();
+        ServerPlayer sourcePlayer = source.getPlayer();
+        boolean selfOnly = targets.size() == 1 && targets.iterator().next() == sourcePlayer;
 
-        int maxAmount = 63; // TODO: config / permission meta
-        if (amount > maxAmount) {
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        int limit = sourcePlayer == null
+                ? settingManager.getValueOrDefault(HcSetting.MORE_AMOUNT_LIMIT)
+                : settingManager.getValueOrDefault(HcSetting.MORE_AMOUNT_LIMIT, sourcePlayer.getUUID());
+        if (amount > limit) {
             throw AMOUNT_EXCEEDED.create(source, Component
-                    .literal(Integer.toString(maxAmount))
+                    .literal(Integer.toString(limit))
                     .setStyle(Components.colorStyle(StyleColor.PRIMARY))
             );
         }
@@ -92,7 +99,7 @@ public final class MoreCommand extends BaseCommand {
             if (stack.isEmpty()) {
                 throw CommandExceptions.EMPTY_MAIN_HAND.create(source);
             }
-            amount = Math.min(stack.getMaxStackSize() - stack.getCount(), maxAmount);
+            amount = Math.min(stack.getMaxStackSize() - stack.getCount(), limit);
             if (amount <= 0) {
                 return 0;
             }

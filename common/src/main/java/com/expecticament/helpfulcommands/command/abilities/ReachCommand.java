@@ -1,19 +1,24 @@
 package com.expecticament.helpfulcommands.command.abilities;
 
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
+import com.expecticament.helpfulcommands.command.CommandExceptions;
 import com.expecticament.helpfulcommands.permission.PermissionRequirement;
 import com.expecticament.helpfulcommands.text.CommandFeedback;
 import com.expecticament.helpfulcommands.text.Components;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -43,17 +48,17 @@ public final class ReachCommand extends BaseCommand {
             @NotNull Commands.CommandSelection commandSelection
     ) {
         argumentBuilder
-                .then(Commands.argument("range", FloatArgument.floatArg(0))
+                .then(Commands.argument("range", DoubleArgument.doubleArg(0))
                         .executes(ctx -> execute(
                                 ctx,
-                                FloatArgument.getFloat(ctx, "range"),
+                                DoubleArgument.getDouble(ctx, "range"),
                                 List.of(requirePlayer(ctx.getSource()))
                         ))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .requires(REACH_OTHERS.asPredicate())
                                 .executes(ctx -> execute(
                                         ctx,
-                                        FloatArgument.getFloat(ctx, "range"),
+                                        DoubleArgument.getDouble(ctx, "range"),
                                         EntityArgument.getPlayers(ctx, "targets")
                                 ))
                         )
@@ -62,12 +67,22 @@ public final class ReachCommand extends BaseCommand {
 
     private int execute(
             @NotNull CommandContext<CommandSourceStack> ctx,
-            float range,
+            double range,
             @NotNull Collection<ServerPlayer> targets
-    ) {
+    ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
+        ServerPlayer sourcePlayer = source.getPlayer();
 
-        // TODO: config / permission meta (range)
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        double limit = sourcePlayer == null
+                ? settingManager.getValueOrDefault(HcSetting.REACH_RANGE_LIMIT)
+                : settingManager.getValueOrDefault(HcSetting.REACH_RANGE_LIMIT, sourcePlayer.getUUID());
+        if (range > limit) {
+            throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
+                    .literal(Double.toString(limit))
+                    .setStyle(Components.colorStyle(StyleColor.PRIMARY))
+            );
+        }
 
         Component reachComponent = Component
                 .literal(String.valueOf(range))
@@ -99,7 +114,7 @@ public final class ReachCommand extends BaseCommand {
         return feedback.getTotal();
     }
 
-    private static boolean setReach(@NotNull ServerPlayer player, float range) {
+    private static boolean setReach(@NotNull ServerPlayer player, double range) {
         AttributeInstance blockRange = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
         AttributeInstance entityRange = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
         if (blockRange == null || entityRange == null) {
@@ -112,7 +127,6 @@ public final class ReachCommand extends BaseCommand {
         if (blockRange.getBaseValue() == newBlockRange && entityRange.getBaseValue() == newEntityRange) {
             return false;
         }
-        
         blockRange.setBaseValue(newBlockRange);
         entityRange.setBaseValue(newEntityRange);
 

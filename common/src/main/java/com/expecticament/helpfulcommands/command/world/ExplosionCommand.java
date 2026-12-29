@@ -1,6 +1,9 @@
 package com.expecticament.helpfulcommands.command.world;
 
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
@@ -21,6 +24,7 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -95,11 +99,15 @@ public final class ExplosionCommand extends BaseCommand {
             boolean destroyBlocks
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
+        ServerPlayer sourcePlayer = source.getPlayer();
 
-        int maxPower = 5; // TODO: config / permission meta
-        if (power > maxPower) {
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        int limit = sourcePlayer == null
+                ? settingManager.getValueOrDefault(HcSetting.EXPLOSION_POWER_LIMIT)
+                : settingManager.getValueOrDefault(HcSetting.EXPLOSION_POWER_LIMIT, sourcePlayer.getUUID());
+        if (power > limit) {
             throw CommandExceptions.POWER_EXCEEDED.create(source, Component
-                    .literal(Integer.toString(maxPower))
+                    .literal(Integer.toString(limit))
                     .setStyle(Components.colorStyle(StyleColor.PRIMARY))
             );
         }

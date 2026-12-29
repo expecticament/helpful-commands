@@ -1,6 +1,9 @@
 package com.expecticament.helpfulcommands.command.entities;
 
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
@@ -66,12 +69,13 @@ public final class NearCommand extends BaseCommand {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer sourcePlayer = requirePlayer(source);
 
-        int maxRange = /*PermissionsUtil.getMetaOrElseConfigValue(src, ConfigManager.CONFIG_FIELD.NEAR_MAX_RANGE)*/ 256; // TODO: config / permission meta
-        if (range < 1) {
-            range = maxRange;
-        } else if (range > maxRange) {
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        int limit = settingManager.getValueOrDefault(HcSetting.NEAR_RANGE_LIMIT, sourcePlayer.getUUID());
+        if (range == 0) {
+            range = Math.min(limit, HcSetting.NEAR_RANGE_LIMIT.getDefaultValue());
+        } else if (range > limit) {
             throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
-                    .literal(Integer.toString(maxRange))
+                    .literal(Integer.toString(limit))
                     .setStyle(Components.colorStyle(StyleColor.PRIMARY))
             );
         }

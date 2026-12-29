@@ -1,5 +1,7 @@
 package com.expecticament.helpfulcommands.home;
 
+import com.expecticament.helpfulcommands.HelpfulCommands;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
 import com.expecticament.helpfulcommands.api.home.HcHome;
 import com.expecticament.helpfulcommands.api.home.HomeManager;
 import com.expecticament.helpfulcommands.api.home.error.HomeError;
@@ -44,11 +46,16 @@ public final class HomeManagerImpl implements HomeManager {
             @NotNull HcLocation location
     ) {
         return withPlayerData(uuid, data -> {
-            // TODO: home limit
+            PlayerDataStore.Homes homes = data.getHomes();
 
-            PlayerDataStore.HomeEntry existing = data.getHomes().get(name);
+            PlayerDataStore.HomeEntry existing = homes.get(name);
             if (existing != null) {
                 return Result.failure(HomeError.ALREADY_EXISTS, "Home already exists: " + existing.getName());
+            }
+
+            int limit = HelpfulCommands.api().getSettingManager().getValueOrDefault(HcSetting.HOME_LIMIT, uuid);
+            if (homes.getEntries().size() >= limit) {
+                return Result.failure(HomeError.LIMIT_REACHED, "Home limit reached: " + limit);
             }
 
             HcHome home;
@@ -58,7 +65,7 @@ public final class HomeManagerImpl implements HomeManager {
                 return Result.failure(HomeError.INVALID_ARGUMENT, e.getMessage());
             }
 
-            data.getHomes().add(new PlayerDataStore.HomeEntry(home));
+            homes.add(new PlayerDataStore.HomeEntry(home));
             if (!PlayerDataStore.write(uuid, data)) {
                 return Result.failure(HomeError.PLAYER_DATA_SAVE_FAILED, "Failed to save player data: " + uuid);
             }

@@ -1,6 +1,10 @@
 package com.expecticament.helpfulcommands.command.teleportation;
 
+import com.expecticament.helpfulcommands.Constants;
+import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
+import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.style.StyleColor;
 import com.expecticament.helpfulcommands.command.BaseCommand;
 import com.expecticament.helpfulcommands.command.CommandExceptions;
@@ -12,6 +16,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -29,6 +34,9 @@ import org.jetbrains.annotations.Nullable;
 public final class JumpCommand extends BaseCommand {
     private static final PermissionRequirement JUMP =
             new PermissionRequirement("command.jump", PermissionLevel.GAMEMASTERS);
+
+    private static final Dynamic2CommandExceptionType DISTANCE_EXCEEDED =
+            CommandExceptions.withComponent(Constants.MOD_ID + ".commands.jump.error.distance_exceeded");
 
     public JumpCommand(@NotNull HcCommand hcCommand) {
         super(hcCommand, JUMP);
@@ -65,39 +73,41 @@ public final class JumpCommand extends BaseCommand {
             boolean checkBlocks
     ) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
-        ServerPlayer player = requirePlayer(source);
+        ServerPlayer sourcePlayer = requirePlayer(source);
 
-        double maxDistance = 256; // TODO: config / permission meta
-        double usedDistance = distance == null ? maxDistance : distance;
-        if (usedDistance > maxDistance) {
-            throw CommandExceptions.RANGE_EXCEEDED.create(source, Component
-                    .literal(Double.toString(maxDistance))
+        SettingManager settingManager = HelpfulCommands.api().getSettingManager();
+        double limit = settingManager.getValueOrDefault(HcSetting.JUMP_DISTANCE_LIMIT, sourcePlayer.getUUID());
+        if (distance == null) {
+            distance = Math.min(limit, HcSetting.JUMP_DISTANCE_LIMIT.getDefaultValue());
+        } else if (distance > limit) {
+            throw DISTANCE_EXCEEDED.create(source, Component
+                    .literal(Double.toString(limit))
                     .setStyle(Components.colorStyle(StyleColor.PRIMARY))
             );
         }
 
-        Vec3 eyePos = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        Vec3 endPos = eyePos.add(look.scale(usedDistance));
+        Vec3 eyePos = sourcePlayer.getEyePosition();
+        Vec3 look = sourcePlayer.getLookAngle();
+        Vec3 endPos = eyePos.add(look.scale(distance));
 
-        Vec3 targetPos;
+        Vec3 targetPos = endPos;
         if (checkBlocks) {
-            HitResult hit = player.level().clip(new ClipContext(
+            HitResult hit = sourcePlayer.level().clip(new ClipContext(
                     eyePos,
                     endPos,
                     ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE,
-                    player)
-            );
-            targetPos = hit.getType() != HitResult.Type.MISS ? hit.getLocation() : endPos;
-        } else {
-            targetPos = endPos;
+                    sourcePlayer
+            ));
+
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                targetPos = hit.getLocation().subtract(look.scale(0.5));
+            }
         }
 
-        Vec3 safePos = targetPos.subtract(look.scale(0.5));
-        player.teleportTo(safePos.x, safePos.y, safePos.z);
+        sourcePlayer.teleportTo(targetPos.x, targetPos.y, targetPos.z);
 
-        Component location = Components.location(source, safePos, player.level().dimension());
+        Component location = Components.location(source, targetPos, sourcePlayer.level().dimension());
         source.sendSuccess(() -> CommandFeedback.successMessage(
                 source,
                 getBaseTranslationKey(),

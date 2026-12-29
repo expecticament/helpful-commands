@@ -25,6 +25,9 @@ public final class CommandExceptions {
     public static final Dynamic2CommandExceptionType RANGE_EXCEEDED =
             withComponent(Constants.MOD_ID + ".error.range_exceeded");
 
+    public static final Dynamic2CommandExceptionType MULTIPLIER_EXCEEDED =
+            withComponent(Constants.MOD_ID + ".error.multiplier_exceeded");
+
     public static final Dynamic2CommandExceptionType POWER_EXCEEDED =
             withComponent(Constants.MOD_ID + ".error.power_exceeded");
 
