@@ -5,7 +5,9 @@ import com.expecticament.helpfulcommands.HelpfulCommands;
 import com.expecticament.helpfulcommands.api.command.HcCommand;
 import com.expecticament.helpfulcommands.api.command.HcCommandCategory;
 import com.expecticament.helpfulcommands.api.config.HcSetting;
+import com.expecticament.helpfulcommands.api.config.SettingManager;
 import com.expecticament.helpfulcommands.api.config.SettingType;
+import com.expecticament.helpfulcommands.api.config.error.SettingError;
 import com.expecticament.helpfulcommands.api.module.HcModule;
 import com.expecticament.helpfulcommands.api.module.ModuleManager;
 import com.expecticament.helpfulcommands.api.module.error.ModuleError;
@@ -64,9 +66,19 @@ public final class HelpfulCommandsCommand extends BaseCommand {
     private static final DynamicCommandExceptionType CONFIG_NOT_INITIALIZED = CommandExceptions.simple(
             Constants.MOD_ID + ".commands.helpfulcommands.config.error.not_initialized"
     );
+
+    private static final Dynamic2CommandExceptionType SETTING_NOT_FOUND = CommandExceptions.withComponent(
+            Constants.MOD_ID + ".commands.helpfulcommands.config.setting.error.not_found"
+    );
+
+    private static final Dynamic2CommandExceptionType SETTING_INVALID_VALUE = CommandExceptions.withComponent(
+            Constants.MOD_ID + ".commands.helpfulcommands.config.setting.error.invalid_value"
+    );
+
     private static final Dynamic2CommandExceptionType MODULE_NOT_FOUND = CommandExceptions.withComponent(
             Constants.MOD_ID + ".commands.helpfulcommands.config.module.error.not_found"
     );
+
     private static final Dynamic2CommandExceptionType STYLE_NOT_FOUND = CommandExceptions.withComponent(
             Constants.MOD_ID + ".commands.helpfulcommands.config.style.error.not_found"
     );
@@ -139,7 +151,9 @@ public final class HelpfulCommandsCommand extends BaseCommand {
         for (HcSetting<?> setting : HelpfulCommands.api().getSettingManager().getSettings()) {
             configSettingGet.then(Commands.literal(setting.getId()));
             configSettingSet.then(buildSettingSetBranch(setting));
-            configSettingReset.then(Commands.literal(setting.getId()));
+            configSettingReset.then(Commands.literal(setting.getId())
+                    .executes(ctx -> resetSettingValue(ctx, setting))
+            );
         }
 
         argumentBuilder
@@ -258,23 +272,42 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 );
     }
 
-    private static <T> @NotNull LiteralArgumentBuilder<CommandSourceStack> buildSettingSetBranch(
+    private <T> @NotNull LiteralArgumentBuilder<CommandSourceStack> buildSettingSetBranch(
             @NotNull HcSetting<T> setting
     ) {
         LiteralArgumentBuilder<CommandSourceStack> branch = Commands.literal(setting.getId());
 
+        Class<T> valueClass = setting.getType().getValueClass();
+        Command<CommandSourceStack> execute = ctx -> setSettingValue(
+                ctx,
+                setting,
+                ctx.getArgument("value", valueClass)
+        );
+
         switch (setting.getType()) {
+            case SettingType.BooleanType _ -> branch.then(
+                    Commands.argument("value", BooleanArgument.bool())
+                            .executes(execute)
+            );
             case SettingType.IntegerType type -> branch.then(
                     Commands.argument("value", IntegerArgument.integer(type.min(), type.max()))
+                            .executes(execute)
             );
             case SettingType.DoubleType type -> branch.then(
                     Commands.argument("value", DoubleArgument.doubleArg(type.min(), type.max()))
+                            .executes(execute)
             );
-            case SettingType.BooleanType _ -> branch.then(Commands.argument("value", BooleanArgument.bool()));
-            case SettingType.StringType _ -> branch.then(Commands.argument("value", StringArgument.string()));
+            case SettingType.StringType _ -> branch.then(
+                    Commands.argument("value", StringArgument.string())
+                            .executes(execute)
+            );
             case SettingType.EnumType<?> type -> {
                 for (Enum<?> constant : type.enumClass().getEnumConstants()) {
-                    branch.then(Commands.literal(constant.name().toLowerCase(Locale.ROOT)));
+                    branch.then(Commands.literal(constant.name().toLowerCase(Locale.ROOT))
+                            .executes(ctx ->
+                                    setSettingValue(ctx, setting, valueClass.cast(constant))
+                            )
+                    );
                 }
             }
         }
@@ -710,6 +743,47 @@ public final class HelpfulCommandsCommand extends BaseCommand {
                 .append(commandNameComponent)
                 .append(commandAliasesComponent)
                 .append(moduleComponent);
+    }
+    //endregion
+
+    //region Settings
+    private <T> int setSettingValue(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull HcSetting<T> setting,
+            @NotNull T value
+    ) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        SettingManager manager = HelpfulCommands.api().getSettingManager();
+
+        Component settingName = Component.literal(setting.getId()).setStyle(Components.colorStyle(StyleColor.PRIMARY));
+
+        Result<T, SettingError> result = manager.setValue(setting, value);
+        if (!result.isSuccess()) {
+            throw switch (result.getError()) {
+                case NOT_INITIALIZED -> CONFIG_NOT_INITIALIZED.create(source);
+                case NOT_FOUND -> SETTING_NOT_FOUND.create(source, settingName);
+                case INVALID_VALUE -> SETTING_INVALID_VALUE.create(source, settingName);
+            };
+        }
+
+        String displayedValue = result.getValue() instanceof Enum<?> constant
+                ? constant.name().toLowerCase(Locale.ROOT)
+                : result.getValue().toString();
+        source.sendSuccess(() -> CommandFeedback.successMessage(
+                source,
+                getBaseTranslationKey() + ".config.setting.set",
+                settingName,
+                Component.literal(displayedValue).setStyle(Components.colorStyle(StyleColor.PRIMARY))
+        ), true);
+
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private <T> int resetSettingValue(
+            @NotNull CommandContext<CommandSourceStack> ctx,
+            @NotNull HcSetting<T> setting
+    ) throws CommandSyntaxException {
+        return setSettingValue(ctx, setting, setting.getDefaultValue());
     }
     //endregion
 
